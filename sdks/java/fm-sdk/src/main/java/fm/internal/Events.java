@@ -236,6 +236,33 @@ public class Events implements Subscription, OrderStream.Listener {
      */
     long reconnectMaxPauseMillis = RECONNECT_MAX_PAUSE_MS;
 
+    /** How long a close waits for the server to answer before it hangs up anyway. */
+    static final long CLOSE_GRACE_MS = 1_000;
+
+    /** {@link #CLOSE_GRACE_MS}, settable so a test of an unanswered close need not wait a second for each. */
+    long closeGraceMillis = CLOSE_GRACE_MS;
+
+    /**
+     * The one HTTP client every socket of this stream is opened with, shut
+     * down by {@link #close}.
+     *
+     * <p>EACH CONNECT USED TO BUILD ITS OWN, AND NONE WAS EVER CLOSED. A JDK
+     * client keeps a selector thread, and its connection with its buffers,
+     * for as long as a socket of it is open, and a close the server never
+     * answers leaves the socket open for good: a half-dead connection, a
+     * proxy that has stopped forwarding, a server that has gone. Twenty
+     * connect/close cycles against such a peer left twenty selector threads
+     * that no GC could free. A host that starts and stops robots -- the
+     * robots server does it for every user -- leaked one per stop.
+     *
+     * <p>NORMAL rather than the JDK's default of NEVER, for the same reason
+     * the REST client uses it: an edge that upgrades plain HTTP to HTTPS
+     * answers the handshake with a 301 the client must follow.
+     */
+    private final HttpClient _http = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
+
     /** Attempts that have failed in a row; with {@link #_connectedAt}, paces {@link #reconnect()}. */
     volatile int _failures;
     /** When the socket last opened ({@link System#nanoTime()}), or {@link Long#MIN_VALUE} before it ever has. */
@@ -290,13 +317,7 @@ public class Events implements Subscription, OrderStream.Listener {
             var listener = new StompListener(connectedLatch);
             _connectRefusal = null;
 
-            // NORMAL rather than the JDK's default of NEVER, for the same reason
-            // the REST client uses it: an edge that upgrades plain HTTP to HTTPS
-            // answers the handshake with a 301 the client must follow.
-            this._webSocket = HttpClient.newBuilder()
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build()
-                .newWebSocketBuilder()
+            this._webSocket = _http.newWebSocketBuilder()
                 .header("Authorization", _presented = _bearerToken.get())
                 .subprotocols("v12.stomp", "v11.stomp", "v10.stomp")
                 // join() below has no limit of its own: a server that took the
@@ -499,6 +520,7 @@ public class Events implements Subscription, OrderStream.Listener {
         _closed = true;
         _closeWebSocket();
         _heartbeats.shutdownNow();
+        _http.shutdownNow();
     }
 
     /**
@@ -557,15 +579,32 @@ public class Events implements Subscription, OrderStream.Listener {
      * answers this close -- is recognised as ours and not as a drop. Reported
      * as a drop, a reconnect the caller asked for queued a StreamDropped and
      * started a second reconnect that tore down the socket just opened.
+     *
+     * <p>Then it hangs up whatever the server does. The close is offered and
+     * the server's answer waited for, {@link #closeGraceMillis} at most, and
+     * then the socket is aborted, which closes the connection under it. A
+     * close alone left the connection open until the server answered, and a
+     * server that never answers -- a dead peer, a stalled proxy -- held it,
+     * its buffers and its client's selector thread for the life of the
+     * process. Abort after a close that was answered does nothing.
      */
     private void _closeWebSocket() {
         _stopHeartbeats();
         var socket = _webSocket;
         _webSocket = null;
-        if (socket != null) {
-            try {
-                socket.sendClose(WebSocket.NORMAL_CLOSURE, "").join();
-            } catch (Exception ignored) {}
+        if (socket == null) return;
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(closeGraceMillis);
+        try {
+            socket.sendClose(WebSocket.NORMAL_CLOSURE, "").get(closeGraceMillis, TimeUnit.MILLISECONDS);
+            while (!socket.isInputClosed() && System.nanoTime() < deadline) {
+                Thread.sleep(10);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Exception ignored) {
+            // Not sent, or not in time: the abort below closes it either way.
+        } finally {
+            socket.abort();
         }
     }
 
