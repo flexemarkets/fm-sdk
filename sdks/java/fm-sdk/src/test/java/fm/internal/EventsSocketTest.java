@@ -790,6 +790,82 @@ class EventsSocketTest {
 
     // --- the least of a WebSocket server a STOMP client needs ---
 
+    /**
+     * A close the server never answers still hangs up: the close is offered,
+     * and after a short wait the connection is closed under it. Before, the
+     * socket stayed open until the server answered, which a dead peer never
+     * does.
+     */
+    @Test
+    @Timeout(20)
+    void aCloseTheServerNeverAnswersStillHangsUp() throws Exception {
+        connected();
+        events.closeGraceMillis = 100;
+        var connection = server.connection(0);
+        connection.answerClose = false;
+
+        events.close();
+
+        assertThat(connection.closedByClient).as("the close was offered").isTrue();
+        assertThat(connection.awaitHungUp()).as("and the connection closed anyway").isTrue();
+    }
+
+    /**
+     * A close on an interrupted thread -- the robots server stops a robot by
+     * interrupting it -- hangs up at once rather than waiting out the grace,
+     * and leaves the interrupt for whoever asked.
+     */
+    @Test
+    @Timeout(20)
+    void aCloseOnAnInterruptedThreadHangsUpAtOnceAndKeepsTheInterrupt() throws Exception {
+        connected();
+        var connection = server.connection(0);
+        connection.answerClose = false;
+
+        long started = System.nanoTime();
+        Thread.currentThread().interrupt();
+        boolean stillInterrupted;
+        try {
+            events.close();
+        } finally {
+            stillInterrupted = Thread.interrupted();
+        }
+
+        assertThat(stillInterrupted).as("the interrupt is kept").isTrue();
+        assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started))
+                .as("no wait for an answer").isLessThan(Events.CLOSE_GRACE_MS / 2);
+        assertThat(connection.awaitHungUp()).as("the connection is closed").isTrue();
+    }
+
+    /**
+     * A stream that is closed takes its HTTP client with it. Each connect
+     * used to build a client of its own and none was closed, so a host that
+     * starts and stops robots kept one selector thread, with its socket and
+     * buffers, for every stop whose close went unanswered: a GC frees none of
+     * them while the socket is open.
+     */
+    @Test
+    @Timeout(30)
+    void closingStreamsLeavesNoClientThreadsBehind() throws Exception {
+        int before = _selectorThreads();
+        for (int i = 0; i < 10; i++) {
+            connected();
+            events.closeGraceMillis = 50;
+            server.connection(i).answerClose = false;
+            events.close();
+        }
+
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (_selectorThreads() > before && System.nanoTime() < deadline) Thread.sleep(20);
+        assertThat(_selectorThreads()).as("selector threads left by ten closed streams").isLessThanOrEqualTo(before);
+    }
+
+    private static int _selectorThreads() {
+        return (int) Thread.getAllStackTraces().keySet().stream()
+                .filter(t -> t.isAlive() && t.getName().matches("HttpClient-\\d+-SelectorManager"))
+                .count();
+    }
+
     static final class _Server implements AutoCloseable {
         private static final String GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 
@@ -925,12 +1001,22 @@ class EventsSocketTest {
         final java.util.concurrent.atomic.AtomicInteger heartbeats = new java.util.concurrent.atomic.AtomicInteger();
         /** Whether the client sent a close frame, which is how it says it is done. */
         volatile boolean closedByClient;
+        /** False: take the client's close and say nothing, the way a dead peer or a stalled proxy does. */
+        volatile boolean answerClose = true;
+        /** The client closed the connection itself. */
+        volatile boolean hungUp;
         private final boolean answerConnect;
 
         _Connection(Socket socket, Map<String, String> headers, boolean answerConnect) {
             this.socket = socket;
             this.headers = headers;
             this.answerConnect = answerConnect;
+        }
+
+        boolean awaitHungUp() throws InterruptedException {
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while (!hungUp && System.nanoTime() < deadline) Thread.sleep(10);
+            return hungUp;
         }
 
         /** Everything the client has sent on this connection so far, in order. */
@@ -955,7 +1041,7 @@ class EventsSocketTest {
             ByteArrayOutputStream message = new ByteArrayOutputStream();
             while (true) {
                 int first = in.read();
-                if (first < 0) return;
+                if (first < 0) { hungUp = true; return; }
                 int second = in.read();
                 boolean fin = (first & 0x80) != 0;
                 int opcode = first & 0x0F;
@@ -965,7 +1051,12 @@ class EventsSocketTest {
                 byte[] mask = (second & 0x80) != 0 ? in.readNBytes(4) : new byte[4];
                 byte[] payload = in.readNBytes((int) length);
                 for (int i = 0; i < payload.length; i++) payload[i] ^= mask[i % 4];
-                if (opcode == 0x8) { closedByClient = true; close(); return; }
+                if (opcode == 0x8) {
+                    closedByClient = true;
+                    if (!answerClose) continue;
+                    close();
+                    return;
+                }
                 if (opcode == 0xA) { pongs.add(new String(payload, StandardCharsets.UTF_8)); continue; }
                 if (opcode != 0x1 && opcode != 0x0) continue;
                 message.write(payload);
