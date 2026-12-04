@@ -41,6 +41,13 @@ _INBOUND_MESSAGE_SIZE = 128 * 1024 * 1024  # 128 MB
 # and a reconnect too, which then neither retried nor said anything.
 _CONNECTED_TIMEOUT_SECONDS = 10.0
 
+# How long a close waits for the server to answer before the socket is closed
+# anyway. websockets defaults to 10 s, and close() blocks for it: a peer that
+# never answered -- a dead connection, a stalled proxy -- held each close, and
+# each reconnect after such a drop, that long. Java (Events.CLOSE_GRACE_MS) and
+# TypeScript wait the same 1 s.
+_CLOSE_GRACE_SECONDS = 1.0
+
 # Reconnecting after a drop. The first attempt is at once; each that fails
 # waits longer, doubling from 2 s to a minute, and each wait is drawn from the
 # upper half of its range, so clients dropped together -- every robot in a
@@ -751,6 +758,7 @@ class EventListener:
             },
             subprotocols=[Subprotocol("v12.stomp"), Subprotocol("v11.stomp"), Subprotocol("v10.stomp")],
             max_size=_INBOUND_MESSAGE_SIZE,
+            close_timeout=_CLOSE_GRACE_SECONDS,
         ).__enter__()
 
     def _disconnect(self) -> None:

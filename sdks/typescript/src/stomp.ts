@@ -40,6 +40,14 @@ const NULL = "\x00";
 // history and was closed again did so every 2 s for as long as it ran.
 export const RECONNECT_FIRST_PAUSE_MS = 2_000;
 export const RECONNECT_MAX_PAUSE_MS = 60_000;
+
+/**
+ * How long a close waits for the server to answer before the socket is
+ * destroyed anyway. `ws` defaults to 30 s, so a peer that never answered --
+ * a dead connection, a stalled proxy -- held each closed socket that long.
+ * Java (Events.CLOSE_GRACE_MS) and Python wait the same 1 s.
+ */
+export const CLOSE_GRACE_MS = 1_000;
 export const STABLE_CONNECTION_MS = 60_000;
 
 /** The wait before the next attempt, after `failures` in a row (one or more), at `most` ms. */
@@ -774,12 +782,16 @@ export class EventListener {
   // -- WebSocket connection --------------------------------------------------
 
   private _connect(): WebSocket {
-    return new WebSocket(this._wsUrl, ["v12.stomp", "v11.stomp", "v10.stomp"], {
+    // closeTimeout is ws's own option since 8.19.0 (hence the ^8.19.0 range);
+    // @types/ws, at 8.18.2, does not declare it yet.
+    const options: WebSocket.ClientOptions & { closeTimeout: number } = {
       headers: {
         Authorization: (this._presented = this._bearerToken()),
       },
       maxPayload: 128 * 1024 * 1024,
-    });
+      closeTimeout: CLOSE_GRACE_MS,
+    };
+    return new WebSocket(this._wsUrl, ["v12.stomp", "v11.stomp", "v10.stomp"], options);
   }
 
   private _disconnect(): void {
