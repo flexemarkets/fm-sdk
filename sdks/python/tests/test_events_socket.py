@@ -9,8 +9,11 @@ library already brings.
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import logging
 import queue
+import socket
 import threading
 import time
 from http import HTTPStatus
@@ -390,6 +393,63 @@ def test_frames_reach_the_queue_in_the_order_they_were_sent(server, events, list
 
     received = [_next(events).seq for _ in range(300)]
     assert received == sorted(received)
+
+
+class _DeafPeer:
+    """A server that answers the upgrade and CONNECT, then reads everything and
+    answers nothing more -- the client's close included -- and never hangs up
+    itself: a dead peer, or a stalled proxy. websockets' own server cannot play
+    it, since it closes the connection once it has read a close, answered or not."""
+
+    def __init__(self) -> None:
+        self._listener = socket.create_server(("127.0.0.1", 0))
+        self._held: list[socket.socket] = []
+        threading.Thread(target=self._accept, daemon=True).start()
+
+    @property
+    def url(self) -> str:
+        return f"ws://127.0.0.1:{self._listener.getsockname()[1]}/api/v1/events"
+
+    def _accept(self) -> None:
+        try:
+            client, _ = self._listener.accept()
+        except OSError:
+            return
+        self._held.append(client)
+        request = b""
+        while b"\r\n\r\n" not in request:
+            request += client.recv(4096)
+        key = next(line.split(b":", 1)[1].strip() for line in request.split(b"\r\n")
+                   if line.lower().startswith(b"sec-websocket-key"))
+        accept = base64.b64encode(hashlib.sha1(key + b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest())
+        client.sendall(b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                       b"Sec-WebSocket-Accept: " + accept + b"\r\nSec-WebSocket-Protocol: v12.stomp\r\n\r\n")
+        client.recv(4096)  # the STOMP CONNECT
+        connected = b"CONNECTED\nversion:1.2\nheart-beat:0,0\n\n\0"
+        client.sendall(bytes([0x81, len(connected)]) + connected)
+        while client.recv(4096):
+            pass
+
+    def close(self) -> None:
+        for held in self._held:
+            held.close()
+        self._listener.close()
+
+
+def test_a_close_the_server_never_answers_returns_within_the_grace(events):
+    peer = _DeafPeer()
+    try:
+        l = EventListener(peer.url, "Bearer the-token", MP, events, "fm-sdk-test")
+        l.start()
+
+        started = time.monotonic()
+        l.close()
+        took = time.monotonic() - started
+
+        assert took < fm_events._CLOSE_GRACE_SECONDS * 3, \
+            f"close() took {took:.1f} s; websockets' own default is 10 s"
+    finally:
+        peer.close()
 
 
 def test_a_server_close_is_a_drop_that_reconnects_and_says_so(server, events, listener, quick_reconnects):
