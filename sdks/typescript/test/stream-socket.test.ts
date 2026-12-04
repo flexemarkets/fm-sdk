@@ -17,7 +17,7 @@ import type { FmEvent, OrdersUpdate } from "../src/stomp.ts";
 import { Flexemarkets, parseHolding, parseOrder } from "../src/client.ts";
 import type { CallIndicative, Holding, MarketCall, Session, Version } from "../src/types.ts";
 import type { FrameUnreadable, StreamDropped } from "../src/stomp.ts";
-import { connectWait, HEARTBEAT_INTERVAL_MS } from "../src/stomp.ts";
+import { CLOSE_GRACE_MS, connectWait, HEARTBEAT_INTERVAL_MS } from "../src/stomp.ts";
 import { ApiError, ConnectionFailedError } from "../src/client.ts";
 import net from "node:net";
 
@@ -397,6 +397,20 @@ test("a STOMP ERROR frame is reported with the server's message", async () => {
     assert.equal(named!.body, "what went wrong");
     assert.equal(bare!.exception.message, "STOMP ERROR");
     assert.equal(s.sockets.length, 1, "no reconnect for an ERROR frame");
+  } finally { await done(); }
+});
+
+test("a close the server never answers still lets the socket go within the grace", async () => {
+  // Paused, the server reads nothing more, so it never answers the close.
+  const { s, listener, done } = await listening();
+  try {
+    (s.sockets[0] as unknown as { _socket: { pause(): void } })._socket.pause();
+    const socket = listener["_ws"] as unknown as { readyState: number };
+    const started = Date.now();
+    listener.close();
+    await until("the socket closed", () => socket.readyState === 3 /* CLOSED */);
+    assert.ok(Date.now() - started < CLOSE_GRACE_MS * 3,
+              `closed after ${Date.now() - started} ms; ws's own default is 30 s`);
   } finally { await done(); }
 });
 
