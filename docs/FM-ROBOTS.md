@@ -222,7 +222,7 @@ fm -E 2540 trader replay run.csv --step          # ENTER between rows
 ```bash
 fm -E 2540 trader zi \
   --markets AAPL,IBM --users p1@example.com,p2@example.com \
-  --duration 120 --price-min 90 --price-max 110 \
+  --duration 120 --price-min 0.90 --price-max 1.10 \
   --arrivals 0.5 --cancels 0.2 --cancel-delay 2 --units-max 5
 ```
 
@@ -233,7 +233,7 @@ cleans up:
 
 ```bash
 fm trader load --marketplaces 2 --users 10 --markets AAPL \
-  --events 200 --price-min 90 --price-max 110 --keep
+  --events 200 --price-min 0.90 --price-max 1.10 --keep
 ```
 
 `--events=n` bounds the run by orders per user (`0` = time-bounded only);
