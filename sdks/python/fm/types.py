@@ -351,6 +351,9 @@ class MarketCall:
     # For a RATIONING_RANDOM call, the seed its margin was drawn with, below
     # 2^53; None for any other. The same book and seed clear to the same trades.
     seed: int | None = None
+    # The id of the first call of a Clear all, on every call it made together;
+    # None for a call of one market (fm-server 4.48).
+    call_group: int | None = None
 
     TRIGGER_MANUAL = "MANUAL"
     TRIGGER_INTERVAL = "INTERVAL"
@@ -404,6 +407,9 @@ class Marketplace:
     # The decimal places cash, available cash, starting capital and payoffs
     # carry: at 2, cash of 5000 is 50.00. 2 when the server does not say.
     cash_decimals: int = Decimals.DEFAULT_CASH_DECIMALS
+    # The schedule its call markets share, in seconds, or None when each keeps
+    # its own (fm-server 4.48).
+    call_interval_seconds: int | None = None
 
 
 @dataclass

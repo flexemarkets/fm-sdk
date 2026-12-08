@@ -297,6 +297,7 @@ def _parse_market_call(data: dict[str, Any]) -> MarketCall:
         carry=data.get("carry", True),
         rationing=data.get("rationing") or Market.RATIONING_TIME,
         seed=data.get("seed"),
+        call_group=data.get("callGroup"),
     )
 
 
@@ -308,6 +309,7 @@ def _parse_marketplace(data: dict[str, Any]) -> Marketplace:
         description=data.get("description"),
         markets=[_parse_market(m) for m in (data.get("markets") or [])],
         cash_decimals=_or_default(data.get("cashDecimals"), Decimals.DEFAULT_CASH_DECIMALS),
+        call_interval_seconds=data.get("callIntervalSeconds"),
     )
 
 
@@ -2305,6 +2307,19 @@ class Flexemarkets:
         # Created where the calls are listed (fm-server 4.17); the market's own route is superseded.
         url = _marketplace(self._endpoint, marketplace_id) + "/calls"
         return _parse_market_call(_json(self._create(lambda key: self._post(url, {"marketId": market_id}, key))))
+
+    def clear_all(self, marketplace_id: int) -> list[MarketCall]:
+        """Clear all: every call market of the marketplace clears now, together --
+        one transaction, one timestamp. Each call carries the same
+        ``call_group``, the id of the first; they come back in the
+        marketplace's order.
+
+        Only while a session is open; needs fm-server 4.48. The trades arrive as
+        orders on the stream, as every trade does.
+        """
+        # A route of its own beside .../calls (fm-server#1054), so each answers one type.
+        url = _marketplace(self._endpoint, marketplace_id) + "/calls/all"
+        return [_parse_market_call(c) for c in _rows(_json(self._create(lambda key: self._post(url, {}, key))))]
 
     def calls(self, marketplace_id: int, session_id: int | None = None) -> list[MarketCall]:
         """Every call the marketplace's call markets have made, oldest first;
