@@ -13,6 +13,7 @@ package fm.error;
  */
 public final class OrderRefusedLocallyException extends InvalidArgumentException {
 
+    /** The server's name for the refusal: {@code SESSION_CLOSED} or {@code ORDER_NOT_ALLOWED}. */
     private final String _reason;
 
     /**

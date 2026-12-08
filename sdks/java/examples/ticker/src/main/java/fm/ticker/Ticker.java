@@ -18,6 +18,10 @@ import fm.Flexemarkets;
 import fm.Book;
 import fm.Desk;
 
+/**
+ * A terminal ticker: a marketplace's markets, each book's best prices and its
+ * latest trades, redrawn as they change.
+ */
 public class Ticker {
     private static final int TRADE_DISPLAY_COUNT = 5;
 
@@ -31,6 +35,14 @@ public class Ticker {
     private Screen _screen;
     private String _endpointUrl;
 
+    /**
+     * Run the ticker until the terminal closes.
+     *
+     * @param args {@code -C} a credential and {@code -E} an endpoint, each
+     *             optional; without them, {@code ~/.fm/credential} and
+     *             {@code ~/.fm/endpoint} (or {@code $FM_API_URL})
+     * @throws Exception when the marketplace cannot be read or the terminal opened
+     */
     public static void main(String[] args) throws Exception {
         String credential = null;
         String endpoint = null;
