@@ -356,6 +356,7 @@ export function parseMarketCall(data: JsonObject): MarketCall {
     carry: (data.carry as boolean) ?? true,
     rationing: (data.rationing as string) || MARKET_RATIONING_TIME,
     seed: (data.seed as number) ?? null,
+    callGroup: (data.callGroup as number) ?? null,
   };
 }
 
@@ -367,6 +368,7 @@ export function parseMarketplace(data: JsonObject): Marketplace {
     description: (data.description as string) ?? null,
     markets: rows(data.markets ?? []).map(parseMarket),
     cashDecimals: (data.cashDecimals as number) ?? Decimals.DEFAULT_CASH_DECIMALS,
+    callIntervalSeconds: (data.callIntervalSeconds as number) ?? null,
   };
 }
 
@@ -2496,6 +2498,20 @@ export class Flexemarkets {
     // Created where the calls are listed (fm-server 4.17); the market's own route is superseded.
     return parseMarketCall(await this._create((key) =>
       this._post(`${this._marketplace(marketplaceId)}/calls`, { marketId }, key)));
+  }
+
+  /**
+   * Clear all: every call market of the marketplace clears now, together --
+   * one transaction, one timestamp. Each call carries the same `callGroup`,
+   * the id of the first; they come back in the marketplace's order.
+   *
+   * Only while a session is open; needs fm-server 4.48. The trades arrive as
+   * orders on the stream, as every trade does.
+   */
+  async clearAll(marketplaceId: number): Promise<MarketCall[]> {
+    // A route of its own beside .../calls (fm-server#1054), so each answers one type.
+    return rows(await this._create((key) =>
+      this._post(`${this._marketplace(marketplaceId)}/calls/all`, {}, key))).map(parseMarketCall);
   }
 
   /** Every call the marketplace's call markets have made, oldest first; one session's with `sessionId`. */

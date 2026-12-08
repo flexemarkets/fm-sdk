@@ -385,6 +385,7 @@ export function parseMarketCall(data: Record<string, unknown>): MarketCall {
     carry: (data.carry as boolean) ?? true,
     rationing: (data.rationing as string) || MARKET_RATIONING_TIME,
     seed: (data.seed as number) ?? null,
+    callGroup: (data.callGroup as number) ?? null,
   };
 }
 

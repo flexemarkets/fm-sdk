@@ -134,6 +134,7 @@ const RUNNERS: Record<string, (fm: Flexemarkets, a: Args) => Promise<unknown>> =
   createCallMarket: (fm, a) =>
     fm.createCallMarket(a.marketplaceId, a.symbol, a.name, a.price, a.units, a.intervalSeconds, a.carry, a.callBook, a.callRationing),
   clearNow: (fm, a) => fm.clearNow(a.marketplaceId, a.marketId),
+  clearAll: (fm, a) => fm.clearAll(a.marketplaceId),
   indicative: (fm, a) => fm.indicative(a.marketplaceId, a.marketId),
   calls: (fm, a) => fm.calls(a.marketplaceId, a.sessionId),
   marketplacesPage: async (fm, a) => ids(await fm.marketplacesPage(a.limit, a.before)),

@@ -26,6 +26,7 @@ const CALL = {
 
 function answerTo(path: string): unknown {
   if (path.endsWith("/calls")) return CALL;
+  if (path.endsWith("/calls/all")) return [CALL];
   if (path.endsWith("/allocations") || path.endsWith("/widgets")) return [];
   if (path.endsWith("/otp/manager")) return { otps: [] };
   return { id: 5 };
@@ -94,6 +95,7 @@ test("every create names its own key", async () => {
     await fm.uploadHoldingsCsv(1, "name,cash\nalice,100\n");
     await fm.pushWidgets(1, []);
     await fm.clearNow(1, 12);
+    await fm.clearAll(1);
   } finally {
     await done();
   }
@@ -108,6 +110,7 @@ test("every create names its own key", async () => {
     "/api/v1/marketplaces/1/allocations",
     "/api/v1/marketplaces/1/widgets",
     "/api/v1/marketplaces/1/calls",
+    "/api/v1/marketplaces/1/calls/all",
   ]);
   const keys = sent.map(([, key]) => key);
   assert.ok(keys.every((key) => key !== undefined));
