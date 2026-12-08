@@ -125,7 +125,9 @@ public interface Flexemarkets
      * not a grant. Since fm-server 4.7 it also asks for the administrator's
      * password again, for a fifteen-minute token sent beside the account: the
      * connection gets one at connect and renews it as it runs, so impersonating
-     * needs a credential file with a password, not a token.
+     * needs a credential file with a password, not a token. The token is asked
+     * for writing as well as reading, which fm-server wants for a change made
+     * as the account.
      *
      * <p>A provider that claims the endpoint is handed the plain connect: these
      * two are properties of the HTTP exchange, and a provider that does not
