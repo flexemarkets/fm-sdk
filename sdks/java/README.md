@@ -29,14 +29,14 @@ Maven:
 <dependency>
     <groupId>com.flexemarkets</groupId>
     <artifactId>fm-sdk</artifactId>
-    <version>0.26.1</version><!-- fm-readme-version -->
+    <version>0.27.0</version><!-- fm-readme-version -->
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("com.flexemarkets:fm-sdk:0.26.1") // fm-readme-version
+implementation("com.flexemarkets:fm-sdk:0.27.0") // fm-readme-version
 ```
 
 ## Configuration
