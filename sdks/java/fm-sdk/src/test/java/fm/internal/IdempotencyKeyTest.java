@@ -86,6 +86,9 @@ class IdempotencyKeyTest {
         if (path.endsWith("/calls")) {
             return CALL;
         }
+        if (path.endsWith("/calls/all")) {
+            return "[" + CALL + "]";
+        }
         if (path.endsWith("/allocations") || path.endsWith("/widgets")) {
             return "[]";
         }
@@ -133,6 +136,7 @@ class IdempotencyKeyTest {
             fm.uploadHoldingsCsv(1, "name,cash\nalice,100\n");
             fm.pushWidgets(1, List.of());
             fm.clearNow(1, 12);
+            fm.clearAll(1);
         }
 
         assertThat(sent).extracting(r -> r.substring(0, r.lastIndexOf(' '))).containsExactly(
@@ -144,7 +148,8 @@ class IdempotencyKeyTest {
                 "POST /api/v1/marketplaces/1/allocations",
                 "POST /api/v1/marketplaces/1/allocations",
                 "POST /api/v1/marketplaces/1/widgets",
-                "POST /api/v1/marketplaces/1/calls");
+                "POST /api/v1/marketplaces/1/calls",
+                "POST /api/v1/marketplaces/1/calls/all");
         assertThat(sent).extracting(IdempotencyKeyTest::keyOf)
                 .doesNotContain("-")
                 .doesNotHaveDuplicates();

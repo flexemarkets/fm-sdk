@@ -353,6 +353,11 @@ export interface MarketCall {
    * exactly: the same book and seed clear to the same trades.
    */
   seed: number | null;
+  /**
+   * The id of the first call of a Clear all, on every call it made together;
+   * null for a call of one market (fm-server 4.48).
+   */
+  callGroup: number | null;
 }
 
 export const MARKET_CALL_TRIGGER_MANUAL = "MANUAL";
@@ -488,6 +493,11 @@ export interface Marketplace {
    * carry: at 2, cash of 5000 is 50.00. 2 when the server does not say.
    */
   cashDecimals: number;
+  /**
+   * The schedule its call markets share, in seconds, or null when each keeps
+   * its own (fm-server 4.48).
+   */
+  callIntervalSeconds: number | null;
 }
 
 export const SESSION_STATE_INIT = "INIT";

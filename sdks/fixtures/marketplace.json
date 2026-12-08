@@ -1,6 +1,6 @@
 {
   "type": "Marketplace",
-  "why": "Nested markets, which is where a list parser is easiest to get wrong: an absent list must be empty, not null. Captured before the server sent any decimals, so it also pins their defaults: cash and prices in cents, whole units.",
+  "why": "Nested markets, which is where a list parser is easiest to get wrong: an absent list must be empty, not null. Captured before the server sent any decimals, so it also pins their defaults: cash and prices in cents, whole units. Sent before the shared call interval, it also pins an absent callIntervalSeconds as null: each call market keeps its own schedule.",
   "source": {
     "captured": {
       "path": "/v1/marketplaces",
@@ -39,6 +39,7 @@
         "priceDecimals": 2,
         "unitDecimals": 0
       }
-    ]
+    ],
+    "callIntervalSeconds": null
   }
 }

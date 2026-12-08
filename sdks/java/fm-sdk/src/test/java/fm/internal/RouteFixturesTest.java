@@ -266,6 +266,7 @@ class RouteFixturesTest {
                     a.has("callBook") ? a.get("callBook").asString() : null,
                     a.has("callRationing") ? a.get("callRationing").asString() : null);
             case "clearNow" -> fm.clearNow(mp, a.get("marketId").asLong());
+            case "clearAll" -> fm.clearAll(mp);
             case "indicative" -> fm.indicative(mp, a.get("marketId").asLong());
             case "calls" -> a.has("sessionId") ? fm.calls(mp, a.get("sessionId").asLong()) : fm.calls(mp);
             case "marketplacesPage" -> _page(a.has("before") ? fm.marketplacesPage(_limit(a), _before(a))

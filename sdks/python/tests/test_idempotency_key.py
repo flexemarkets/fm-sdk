@@ -35,6 +35,8 @@ plan: list[object] = []
 def _answer_to(path: str) -> object:
     if path.endswith("/calls"):
         return CALL
+    if path.endswith("/calls/all"):
+        return [CALL]
     if path.endswith("/allocations") or path.endswith("/widgets"):
         return []
     if path.endswith("/otp/manager"):
@@ -104,6 +106,7 @@ def test_every_create_names_its_own_key(client, tmp_path):
     client.upload_holdings_csv(1, "name,cash\nalice,100\n")
     client.push_widgets(1, [])
     client.clear_now(1, 12)
+    client.clear_all(1)
 
     assert [path for path, _ in sent] == [
         "/api/v1/marketplaces",
@@ -115,6 +118,7 @@ def test_every_create_names_its_own_key(client, tmp_path):
         "/api/v1/marketplaces/1/allocations",
         "/api/v1/marketplaces/1/widgets",
         "/api/v1/marketplaces/1/calls",
+        "/api/v1/marketplaces/1/calls/all",
     ]
     keys = [key for _, key in sent]
     assert all(keys) and len(set(keys)) == len(keys)

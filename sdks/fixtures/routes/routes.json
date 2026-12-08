@@ -1908,6 +1908,57 @@
       ]
     },
     {
+      "call": "clearAll",
+      "args": {
+        "marketplaceId": 1
+      },
+      "why": "Clear all is a route of its own beside the marketplace's calls (fm-server 4.48, #1054), so each route answers one type: POSTed to .../calls it would need a marketId and answer one call. It answers every call it made, in the marketplace's order, each carrying the group.",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/v1/marketplaces/1/calls/all",
+          "body": {},
+          "response": {
+            "status": 201,
+            "body": [
+              {
+                "id": 91,
+                "marketplaceId": 1,
+                "marketId": 12,
+                "sessionId": 77,
+                "calledDate": "2026-10-25T09:00:05",
+                "trigger": "MANUAL",
+                "price": 550,
+                "volume": 2,
+                "demand": 3,
+                "supply": 2,
+                "buyOrders": 2,
+                "sellOrders": 1,
+                "carry": true,
+                "callGroup": 91
+              },
+              {
+                "id": 92,
+                "marketplaceId": 1,
+                "marketId": 13,
+                "sessionId": 77,
+                "calledDate": "2026-10-25T09:00:05",
+                "trigger": "MANUAL",
+                "price": 550,
+                "volume": 2,
+                "demand": 3,
+                "supply": 2,
+                "buyOrders": 2,
+                "sellOrders": 1,
+                "carry": true,
+                "callGroup": 91
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "call": "indicative",
       "args": {
         "marketplaceId": 1,
