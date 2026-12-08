@@ -293,11 +293,18 @@ and whole units -- and every SDK reads them so: `price_decimals` and so on in
 Python. `Decimals.format` and `Decimals.parse` convert exactly, and `parse`
 refuses text with more decimal places than the scale rather than rounding it.
 
-| | add a call market | Clear now | the calls |
-|---|---|---|---|
-| Java | `createCallMarket(marketplaceId, symbol, name, price, units, Integer intervalSeconds, boolean carry[, String callBook[, String callRationing]])` | `MarketCall clearNow(marketplaceId, marketId)` | `List<MarketCall> calls(marketplaceId)`, and `(…, long sessionId)` |
-| Python | `create_call_market(marketplace_id, symbol, name, price, units=None, interval_seconds=None, carry=True, call_book=None, call_rationing=None)` | `clear_now(marketplace_id, market_id)` | `calls(marketplace_id, session_id=None)` |
-| TypeScript | `createCallMarket(marketplaceId, symbol, name, price, units?, intervalSeconds?, carry?, callBook?, callRationing?)` | `clearNow(marketplaceId, marketId)` | `calls(marketplaceId, sessionId?)` |
+| | add a call market | Clear now | Clear all | the calls |
+|---|---|---|---|---|
+| Java | `createCallMarket(marketplaceId, symbol, name, price, units, Integer intervalSeconds, boolean carry[, String callBook[, String callRationing]])` | `MarketCall clearNow(marketplaceId, marketId)` | `List<MarketCall> clearAll(marketplaceId)` | `List<MarketCall> calls(marketplaceId)`, and `(…, long sessionId)` |
+| Python | `create_call_market(marketplace_id, symbol, name, price, units=None, interval_seconds=None, carry=True, call_book=None, call_rationing=None)` | `clear_now(marketplace_id, market_id)` | `clear_all(marketplace_id)` | `calls(marketplace_id, session_id=None)` |
+| TypeScript | `createCallMarket(marketplaceId, symbol, name, price, units?, intervalSeconds?, carry?, callBook?, callRationing?)` | `clearNow(marketplaceId, marketId)` | `clearAll(marketplaceId)` | `calls(marketplaceId, sessionId?)` |
+
+Clear all (fm-server 4.48) clears every call market of the marketplace at
+once, in one transaction at one timestamp, and answers their calls in the
+marketplace's order. Each carries `callGroup` (`call_group`), the id of the
+first; a call of one market carries null. `Marketplace.callIntervalSeconds`
+(`call_interval_seconds`) is a schedule its call markets share, null when each
+keeps its own.
 
 `Market.isCall()` (Java), `Market.is_call()` (Python) and `isCall(market)`
 (TypeScript) say whether a market is a call auction;

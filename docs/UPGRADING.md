@@ -6,6 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
+| [0.27](#027-from-026x) | additive: Clear all (`clearAll`) and the calls it groups (`MarketCall.callGroup`), and a marketplace's shared call interval (fm-server 4.48); a close the server never answers lets go after 1 s in Python and TypeScript; TypeScript needs `ws` 8.19 or later; required fields on TypeScript's `MarketCall` and `Marketplace`; Java record patterns over both break |
 | [0.26](#026-from-025x) | additive: `signup` can name the legal documents the owner accepts; a server that publishes Terms of Service (fm-server 4.37) refuses a sign-up that accepts none, so code that signs up must pass them; Java implementers of `Administration` inherit a default that refuses |
 | [0.25](#025-from-024x) | no change for a robot or a client; for a study, fm-spi 0.0.20 (contract 0.6) adds `StudyProvider.facts` and `atSettle`, with defaults, result lines, a reveal and a carry event, and draws from the run's seed; Java record patterns over `Payoff`, `Settlement` and `Carry` break |
 | [0.24](#024-from-023x) | no signature changes; a desk's books hold only the current session's orders, empty while it is closed, and a new session starts with empty books and tapes |
@@ -32,6 +33,48 @@ moving to, oldest first: from the bottom up.
 | [0.3](#03-from-02x) | which is additive, and says so |
 | [0.2](#02-from-01x) | the package moves, the renames, and the five changes that are not renames |
 | [0.1](#01-from-00x) | Migrating a codebase from 0.0.x to 0.1.x, in all three languages |
+
+---
+
+## 0.27: from 0.26.x
+
+fm-server 4.48 clears every call market of a marketplace together, in one
+transaction at one timestamp (fm-server#1054), and lets a marketplace's call
+markets share one schedule. 0.27 reads both and can ask for the first.
+
+### Additive
+
+- **Clear all.** `clearAll(marketplaceId)` (`clear_all` in Python) clears every
+  call market now and answers their calls in the marketplace's order. Only
+  while a session is open; a server before 4.48 answers 404. Java
+  implementations of `Management` of your own inherit a default that throws
+  `UnsupportedOperationException`, so they still compile.
+- **Which calls went together.** `MarketCall.callGroup` (`call_group`) is the
+  id of the first call of a Clear all, on every call it made; null for a call
+  of one market and from a server before 4.48.
+- **A shared schedule.** `Marketplace.callIntervalSeconds`
+  (`call_interval_seconds`) is the interval its call markets share, in
+  seconds, or null when each keeps its own. Set it on create through
+  `createMarketplaceFromJson`; there is no typed setter.
+
+### Changed
+
+- **A close the server never answers.** Python's and TypeScript's socket close
+  now lets go after 1 s, as Java's did, rather than 10 s (Python) or 30 s
+  (TypeScript). A robot that stops while the server is unreachable stops
+  sooner; nothing else changes.
+- **TypeScript:** `ws` 8.19 or later, up from 8.18.
+
+### What breaks
+
+- **TypeScript:** `MarketCall` has one more required field, `callGroup`, and
+  `Marketplace` one more, `callIntervalSeconds`, both `number | null`. Code that
+  builds either itself -- fakes in tests, mostly -- must pass them.
+- **Java:** `MarketCall` and `Marketplace` are records with one more component
+  at the end. Their previous canonical constructors remain, so code that builds
+  them compiles as before; a record pattern over either must name the new one.
+  `Management.clearAll` is a default method (see above).
+- **Python:** nothing. Both fields default to `None`.
 
 ---
 
