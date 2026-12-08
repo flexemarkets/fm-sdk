@@ -1,0 +1,35 @@
+{
+  "type": "MarketCall",
+  "why": "A call made by Clear all carries the id of the group's first call (fm-server#1054), and a call of one market carries null. Without it a caller cannot tell which calls cleared together, and a missing group read as 0 would put every single-market call in one group.",
+  "source": {
+    "constructed": "fm-server's MarketCall record (4.48.0) as POST /marketplaces/{id}/calls/all, GET /marketplaces/{id}/calls and the CALL-UPDATE frame send it: the second call of a Clear all, which cleared, calledDate zone-less in UTC."
+  },
+  "payload": {
+    "id": 95,
+    "marketplaceId": 3050,
+    "marketId": 13,
+    "sessionId": 77,
+    "calledDate": "2026-11-29T18:00:00.250",
+    "trigger": "MANUAL",
+    "price": 420,
+    "volume": 3,
+    "demand": 3,
+    "supply": 5,
+    "buyOrders": 2,
+    "sellOrders": 2,
+    "carry": true,
+    "rationing": "TIME",
+    "seed": null,
+    "callGroup": 94
+  },
+  "expect": {
+    "id": 95,
+    "marketId": 13,
+    "calledDate": {
+      "epochMilli": 1795975200250
+    },
+    "trigger": "MANUAL",
+    "price": 420,
+    "callGroup": 94
+  }
+}

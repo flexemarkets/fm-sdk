@@ -1,0 +1,37 @@
+{
+  "type": "Marketplace",
+  "why": "A marketplace whose call markets share one schedule says so in callIntervalSeconds (fm-server#1054); fm-ui shows it and a manager script reads it to know when the next Clear all comes. Without the field the SDKs drop it and the shared schedule is invisible.",
+  "source": {
+    "constructed": "fm-server's Marketplace (4.48.0) as GET /marketplaces/{id} sends it, trimmed to one call market: a shared 60-second interval."
+  },
+  "payload": {
+    "id": 3052,
+    "name": "Calls",
+    "description": "two call markets, cleared together",
+    "cashDecimals": 2,
+    "callIntervalSeconds": 60,
+    "markets": [
+      {
+        "id": 31,
+        "marketplaceId": 3052,
+        "symbol": "CA",
+        "priceMinimum": 1,
+        "priceMaximum": 1000,
+        "priceTick": 1,
+        "unitMinimum": 1,
+        "unitMaximum": 100,
+        "unitTick": 1
+      }
+    ]
+  },
+  "expect": {
+    "id": 3052,
+    "callIntervalSeconds": 60,
+    "markets": [
+      {
+        "id": 31,
+        "symbol": "CA"
+      }
+    ]
+  }
+}
