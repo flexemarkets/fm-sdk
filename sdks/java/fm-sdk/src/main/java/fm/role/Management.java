@@ -222,6 +222,24 @@ public interface Management {
     MarketCall clearNow(long marketplaceId, long marketId);
 
     /**
+     * Clear all: every call market of the marketplace clears now, together --
+     * one transaction, one timestamp. Each call carries the same
+     * {@link MarketCall#callGroup()}, the id of the first.
+     *
+     * <p>Only while a session is open; needs fm-server 4.48. The trades arrive
+     * as orders on the stream, as every trade does. An implementation of your
+     * own inherits a default that throws, so it still compiles (0.27).
+     *
+     * @param marketplaceId the marketplace
+     * @return the calls, one per call market, in the marketplace's order
+     * @throws UnsupportedOperationException from an implementation that has not
+     *         added it
+     */
+    default List<MarketCall> clearAll(long marketplaceId) {
+        throw new UnsupportedOperationException(getClass().getSimpleName() + " cannot clear all");
+    }
+
+    /**
      * Every call the marketplace's call markets have made, oldest first.
      *
      * @param marketplaceId the marketplace to read

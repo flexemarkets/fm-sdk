@@ -1368,6 +1368,13 @@ public class HttpFlexemarkets implements Flexemarkets {
     }
 
     @Override
+    public List<MarketCall> clearAll(long marketplaceId) {
+        // A route of its own beside .../calls (fm-server#1054), so each answers one type.
+        return List.copyOf(_create(key -> _post(_marketplace(marketplaceId) + "/calls/all", Map.of(),
+                MARKET_CALLS_TYPE, key)));
+    }
+
+    @Override
     public List<MarketCall> calls(long marketplaceId) {
         return List.copyOf(_get(_marketplace(marketplaceId) + "/calls", MARKET_CALLS_TYPE));
     }

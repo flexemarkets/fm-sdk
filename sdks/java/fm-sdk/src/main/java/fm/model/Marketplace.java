@@ -16,6 +16,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  * @param cashDecimals the decimal places cash, available cash, starting capital
  *                    and payoffs carry: at 2, cash of 5000 is 50.00; 2 when the
  *                    server does not say. {@link Decimals} converts
+ * @param callIntervalSeconds the schedule its call markets share, in seconds,
+ *                    or null when each keeps its own (fm-server 4.48)
  */
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -24,7 +26,8 @@ public record Marketplace(
     String name,
     String description,
     List<Market> markets,
-    Integer cashDecimals) {
+    Integer cashDecimals,
+    Integer callIntervalSeconds) {
 
     /** A marketplace from a server older than the cash scale counts cents. */
     public Marketplace {
@@ -42,6 +45,21 @@ public record Marketplace(
      * @param markets     the markets it contains
      */
     public Marketplace(long id, String name, String description, List<Market> markets) {
-        this(id, name, description, markets, null);
+        this(id, name, description, markets, null, null);
+    }
+
+    /**
+     * A marketplace whose call markets keep their own schedules: the shape
+     * before the shared call interval, kept so code built against it
+     * (fm-robots' fakes) still compiles.
+     *
+     * @param id           the marketplace's id
+     * @param name         its name
+     * @param description  its description
+     * @param markets      the markets it contains
+     * @param cashDecimals the decimal places cash carries; 2 when null
+     */
+    public Marketplace(long id, String name, String description, List<Market> markets, Integer cashDecimals) {
+        this(id, name, description, markets, cashDecimals, null);
     }
 }

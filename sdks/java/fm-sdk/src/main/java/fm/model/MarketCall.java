@@ -37,6 +37,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param seed          for a {@link Market#RATIONING_RANDOM} call, the seed its
  *                      margin was drawn with, below 2^53; null for any other.
  *                      The same book and seed clear to the same trades
+ * @param callGroup     the id of the first call of a Clear all, on every call
+ *                      it made together; null for a call of one market
+ *                      (fm-server 4.48)
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record MarketCall(
@@ -54,7 +57,8 @@ public record MarketCall(
     int sellOrders,
     boolean carry,
     String rationing,
-    Long seed) {
+    Long seed,
+    Long callGroup) {
 
     /** A manager's call: Clear now. */
     public static final String TRIGGER_MANUAL = "MANUAL";
@@ -89,7 +93,34 @@ public record MarketCall(
             String trigger, Long price, long volume, long demand, long supply, int buyOrders, int sellOrders,
             boolean carry) {
         this(id, marketplaceId, marketId, sessionId, calledDate, trigger, price, volume, demand, supply,
-                buyOrders, sellOrders, carry, null, null);
+                buyOrders, sellOrders, carry, null, null, null);
+    }
+
+    /**
+     * A call of one market, in no Clear all's group: the shape before
+     * {@code callGroup} (0.27), kept so code built against it still compiles.
+     *
+     * @param id            the call's id
+     * @param marketplaceId the marketplace
+     * @param marketId      the market called
+     * @param sessionId     the session it was made in
+     * @param calledDate    when it was made
+     * @param trigger       what made it
+     * @param price         the clearing price, or null
+     * @param volume        units traded
+     * @param demand        units bid at or above the price
+     * @param supply        units offered at or below it
+     * @param buyOrders     bids in the book
+     * @param sellOrders    asks in it
+     * @param carry         whether what it left unfilled waits for the next call
+     * @param rationing     who traded at the margin; time when null
+     * @param seed          a random call's seed, or null
+     */
+    public MarketCall(long id, long marketplaceId, long marketId, long sessionId, Instant calledDate,
+            String trigger, Long price, long volume, long demand, long supply, int buyOrders, int sellOrders,
+            boolean carry, String rationing, Long seed) {
+        this(id, marketplaceId, marketId, sessionId, calledDate, trigger, price, volume, demand, supply,
+                buyOrders, sellOrders, carry, rationing, seed, null);
     }
 
     /**
@@ -113,8 +144,9 @@ public record MarketCall(
             @JsonProperty("sellOrders") int sellOrders,
             @JsonProperty("carry") boolean carry,
             @JsonProperty("rationing") String rationing,
-            @JsonProperty("seed") Long seed) {
+            @JsonProperty("seed") Long seed,
+            @JsonProperty("callGroup") Long callGroup) {
         return new MarketCall(id, marketplaceId, marketId, sessionId, Timestamps.parse(calledDate), trigger, price,
-                volume, demand, supply, buyOrders, sellOrders, carry, rationing, seed);
+                volume, demand, supply, buyOrders, sellOrders, carry, rationing, seed, callGroup);
     }
 }
