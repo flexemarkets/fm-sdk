@@ -6,6 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
+| [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break |
 | [0.28](#028-from-027x) | additive: a sign-in kept outside the process renews through the caller (`RefreshTokens`); a robot parameter control with no bounds opens it for participants (fm-server 4.61), and one read back keeps null bounds; acting as another account asks for a token that may write, which fm-server 4.61 requires for a change; TypeScript's `RobotParameterControl` bounds may be null |
 | [0.27](#027-from-026x) | additive: Clear all (`clearAll`) and the calls it groups (`MarketCall.callGroup`), and a marketplace's shared call interval (fm-server 4.48); a close the server never answers lets go after 1 s in Python and TypeScript; TypeScript needs `ws` 8.19 or later; required fields on TypeScript's `MarketCall` and `Marketplace`; Java record patterns over both break |
 | [0.26](#026-from-025x) | additive: `signup` can name the legal documents the owner accepts; a server that publishes Terms of Service (fm-server 4.37) refuses a sign-up that accepts none, so code that signs up must pass them; Java implementers of `Administration` inherit a default that refuses |
@@ -36,6 +37,20 @@ moving to, oldest first: from the bottom up.
 | [0.1](#01-from-00x) | Migrating a codebase from 0.0.x to 0.1.x, in all three languages |
 
 ---
+
+## 0.29: from 0.28.x
+
+fm-spi's `ParameterSpec` gains `choices`: the only values a string parameter
+may take, such as a trader's `role` (`buyer`, `seller`). A host may offer
+them to participants as a choice, and `CliBuilder.merge` refuses any other
+value, whoever supplies it, as it refuses a number outside the robot's hard
+bounds. A manifest without `choices` reads as before.
+
+- **A robot:** declare `"choices": ["buyer", "seller"]` on the parameter. An
+  older host ignores the field and keeps the parameter the manager's.
+- **Code that builds a `ParameterSpec`:** the fourteen-argument constructor
+  stays and declares no choices. A record pattern over `ParameterSpec` gains a
+  fifteenth component.
 
 ## 0.28: from 0.27.x
 
