@@ -139,6 +139,25 @@ returns in its place, all under whatever lock its storage needs::
     fm = Flexemarkets.connect(endpoint=endpoint, refresh_tokens=keep)
 """
 
+Logger = logging.Logger | logging.LoggerAdapter[Any]
+"""Where a client says what it cannot keep to itself: a stream lost or
+dropped, a frame it could not read, a sequence gap, a reseed that failed, a
+desk handler that threw -- a warning, or an error when a desk is left stale or
+will not update again.
+
+Without one a client writes to the ``fm.desk`` and ``fm.events`` loggers, which
+follow whatever the application configured. A host that keeps its own logger,
+or one adapter per robot carrying the robot's name, passes it as *logger* to
+:class:`Flexemarkets` and every line goes to it instead::
+
+    fm = Flexemarkets.connect(client_description="my robot",
+                              logger=logging.LoggerAdapter(log, {"robot": "mvo-1"}))
+
+The typed hooks -- :meth:`~fm.desk.Desk.on_gap`, ``on_recovery``,
+``on_stream_dropped`` -- are where a caller acts on these; the logger is only
+where they are written.
+"""
+
 log = logging.getLogger(__name__)
 
 _BCRYPT_RE = re.compile(r"^\$2[abxy]?\$\d{2}\$[./A-Za-z0-9]{53}$")
@@ -949,8 +968,14 @@ class Flexemarkets:
         password: str | None = None,
         order_route: OrderRoute | str = OrderRoute.SOCKET,
         refresh_tokens: RefreshTokens | None = None,
+        logger: Logger | None = None,
     ):
         """Connect and sign in.
+
+        *logger* is where this client's desks and streams write what they
+        cannot keep to themselves -- a stream dropped, a sequence gap, a reseed
+        that failed -- in place of the ``fm.desk`` and ``fm.events`` loggers
+        (see :data:`Logger`).
 
         *refresh_tokens* is where a sign-in kept outside the process is kept --
         a login file every run of a tool shares -- in place of a credential:
@@ -974,6 +999,11 @@ class Flexemarkets:
         supply the endpoint when *endpoint* is not given.
         """
         self._client_description = client_description or "Unspecified client"
+        if logger is not None and not all(
+                callable(getattr(logger, m, None)) for m in ("warning", "error", "exception")):
+            raise InvalidArgumentError("logger is a logging.Logger or LoggerAdapter")
+        # None: the desk and the stream write to their own modules' loggers.
+        self._logger = logger
         try:
             self._order_route = OrderRoute(str(order_route).strip().upper())
         except ValueError:
@@ -1078,6 +1108,7 @@ class Flexemarkets:
         *,
         order_route: OrderRoute | str = OrderRoute.SOCKET,
         refresh_tokens: RefreshTokens | None = None,
+        logger: Logger | None = None,
     ) -> Flexemarkets:
         return cls(
             credential=credential,
@@ -1085,6 +1116,7 @@ class Flexemarkets:
             client_description=client_description,
             order_route=order_route,
             refresh_tokens=refresh_tokens,
+            logger=logger,
         )
 
     # -- properties --------------------------------------------------------
@@ -2569,6 +2601,7 @@ class Flexemarkets:
             client_description=self._client_description,
             renew=self._renew_token,
             history=history,
+            logger=self._logger,
             **({} if reconnect_max_seconds is None else {"reconnect_max_seconds": reconnect_max_seconds}),
         )
         ev.start()
