@@ -6,6 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
+| [0.28](#028-from-027x) | additive: a robot parameter control with no bounds opens it for participants (fm-server 4.61), and one read back keeps null bounds; acting as another account asks for a token that may write, which fm-server 4.61 requires for a change; TypeScript's `RobotParameterControl` bounds may be null |
 | [0.27](#027-from-026x) | additive: Clear all (`clearAll`) and the calls it groups (`MarketCall.callGroup`), and a marketplace's shared call interval (fm-server 4.48); a close the server never answers lets go after 1 s in Python and TypeScript; TypeScript needs `ws` 8.19 or later; required fields on TypeScript's `MarketCall` and `Marketplace`; Java record patterns over both break |
 | [0.26](#026-from-025x) | additive: `signup` can name the legal documents the owner accepts; a server that publishes Terms of Service (fm-server 4.37) refuses a sign-up that accepts none, so code that signs up must pass them; Java implementers of `Administration` inherit a default that refuses |
 | [0.25](#025-from-024x) | no change for a robot or a client; for a study, fm-spi 0.0.20 (contract 0.6) adds `StudyProvider.facts` and `atSettle`, with defaults, result lines, a reveal and a carry event, and draws from the run's seed; Java record patterns over `Payoff`, `Settlement` and `Carry` break |
@@ -35,6 +36,43 @@ moving to, oldest first: from the bottom up.
 | [0.1](#01-from-00x) | Migrating a codebase from 0.0.x to 0.1.x, in all three languages |
 
 ---
+
+## 0.28: from 0.27.x
+
+fm-server 4.61 lets a manager open a robot parameter that is not a number --
+a market symbol, or a group such as fm-maker's SIDE SYMBOL PRICE rows -- for
+participants to choose among what the marketplace has, and takes a change made
+while an administrator acts as another account only with a token issued for
+writing. 0.28 can do both.
+
+### Additive
+
+- **An open robot parameter.** A `RobotParameterControl` with no bounds at all
+  (null, or `None` in Python) passed to `configureRobotParameter`
+  (`configure_robot_parameter`) opens the parameter: the SDK sends
+  `open: true`, which a server before 4.61 ignores, fixing the value instead.
+  Reading an open parameter back gives a control with null bounds and
+  `exposed` true.
+
+### Changed
+
+- **Acting as another account** (Java's `impersonateAccount`) asks for an
+  impersonation token that may write. fm-server 4.61 refuses a change made as
+  the account with a read-only token, so 0.27 and earlier can still read there
+  but no longer change anything. Earlier servers ignore the request's `write`.
+
+### Fixed
+
+- **Python:** listing a marketplace's robots raised `TypeError` once a manager
+  had opened a parameter, reading `float(None)`.
+- **TypeScript:** an open parameter's bounds read as `0`; they are `null`.
+
+### What breaks
+
+- **TypeScript:** `RobotParameterControl`'s `min`, `max` and `step` are
+  `number | null`. Code that reads them as `number` must handle null.
+- **Java** and **Python:** nothing. The types are unchanged; Python's
+  annotations now admit `None`.
 
 ## 0.27: from 0.26.x
 
