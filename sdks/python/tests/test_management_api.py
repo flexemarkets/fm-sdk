@@ -132,11 +132,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_PUT(self):
         self._record()
-        # Answered with what was stored: exposed exactly when the body carried bounds.
+        # Answered with what was stored: exposed when the body carried bounds,
+        # or open, which fm-server 4.61 stores as a control with null bounds.
         body = json.loads(bodies[f"PUT {self.path}"])
+        is_open = body.get("open") is True
         stored = {"id": 4, "marketplaceId": 1, "robotId": "fm-maker-mvo",
-                  "paramName": "penalty", "value": body["value"], "exposed": "min" in body}
-        if "min" in body:
+                  "paramName": "penalty", "value": body["value"], "exposed": "min" in body or is_open}
+        if is_open:
+            stored["control"] = {"min": None, "max": None, "step": None}
+        elif "min" in body:
             stored["control"] = {"min": body["min"], "max": body["max"], "step": body["step"]}
         self._send(stored)
 
@@ -445,6 +449,20 @@ def test_configure_robot_parameter_sends_the_control_flat(fm):
         "value": "0.03", "min": 0.01, "max": 0.05, "step": 0.01}
     assert stored.exposed is True
     assert stored.control == RobotParameterControl(min=0.01, max=0.05, step=0.01)
+
+
+def test_configure_robot_parameter_opens_a_control_with_no_bounds(fm):
+    """The server reads no bounds as fixed unless the body says open, so
+    without it the manager's open became a fix; reading it back keeps None
+    bounds, where float(None) raised."""
+    stored = fm.configure_robot_parameter(
+        1, "fm-maker-mvo", "penalty", "0.03",
+        RobotParameterControl(min=None, max=None, step=None))
+
+    path = "/api/v1/marketplaces/1/robots/fm-maker-mvo/parameters/penalty"
+    assert json.loads(bodies[f"PUT {path}"]) == {"value": "0.03", "open": True}
+    assert stored.exposed is True
+    assert stored.control == RobotParameterControl(min=None, max=None, step=None)
 
 
 def test_remove_widget_answers_whether_anything_was_there(fm):

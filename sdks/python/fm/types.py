@@ -640,10 +640,15 @@ class RobotParameterControl:
 
     Both ends are inclusive. ``step`` is how the participant's control moves;
     the server refuses a launch value outside the range, not one off the step.
+
+    A control with no bounds at all (each None) is open: the parameter is not
+    a number -- a market symbol, or a group such as fm-maker's SIDE SYMBOL
+    PRICE rows -- and the participant chooses among what the marketplace has
+    (fm-server 4.61).
     """
-    min: float
-    max: float
-    step: float
+    min: float | None
+    max: float | None
+    step: float | None
 
 
 @dataclass
@@ -652,7 +657,7 @@ class RobotParameterConfig:
 
     ``value`` is always present. ``control`` None means the value is fixed and
     the participant's launch form shows it read-only; ``exposed`` is True
-    exactly when there is a control.
+    exactly when there is a control, bounded or open.
     """
     marketplace_id: int | None = None
     robot_id: str = ""
