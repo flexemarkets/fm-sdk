@@ -1043,6 +1043,22 @@ async function fetchWithin(url: string, init: RequestInit): Promise<Response> {
   }
 }
 
+/** A path with its numeric ids as `{id}`, so each marketplace's call is one route. */
+export function supersededRoute(path: string): string {
+  return path.replace(/\/\d+(?=\/|$)/g, "/{id}");
+}
+
+/** What a client says of a superseded route: since when, and its successor if a `Link` names one. */
+export function supersededWarning(route: string, deprecation: string, link: string | null): string {
+  let warning = `fm-server has superseded ${route}`;
+  const since = /^\s*@(\d+)\s*$/.exec(deprecation);
+  const date = since === null ? null : new Date(Number(since[1]) * 1000);
+  if (date !== null && !Number.isNaN(date.getTime())) warning += ` since ${date.toISOString().slice(0, 10)}`;
+  const successor = link === null ? null : /<([^>]*)>\s*;[^,]*\brel\s*=\s*"?successor-version"?/.exec(link);
+  if (successor !== null) warning += `; its successor is ${successor[1]}`;
+  return `${warning}. It answers until it is removed: upgrade fm-sdk before then.`;
+}
+
 export class Flexemarkets {
   private readonly _clientDescription: string;
   private readonly _endpoint: string;
@@ -1064,6 +1080,8 @@ export class Flexemarkets {
   private _refreshTokens: RefreshTokens | null = null;
   /** Where this client's desks write what they cannot keep to themselves; see {@link Logger}. */
   _logger: Logger = console;
+  /** The routes already said to be superseded, as {@link supersededRoute}s: once each. */
+  private _supersededWarned = new Set<string>();
   private _account!: Account;
   private _user!: Person;
   private _eventListener: EventListener | null = null;
@@ -1254,10 +1272,30 @@ export class Flexemarkets {
    */
   private async _fetch(url: string, init: RequestInit): Promise<Response> {
     const presented = this._bearerToken;
-    const resp = await this._timedFetch(url, init);
-    if (!(await tokenExpired(resp)) || !(await this._renewToken(presented))) return resp;
-    const headers = { ...(init.headers as Record<string, string>), Authorization: this._bearerToken };
-    return this._timedFetch(url, { ...init, headers });
+    let resp = await this._timedFetch(url, init);
+    if ((await tokenExpired(resp)) && (await this._renewToken(presented))) {
+      const headers = { ...(init.headers as Record<string, string>), Authorization: this._bearerToken };
+      resp = await this._timedFetch(url, { ...init, headers });
+    }
+    this._warnIfSuperseded(init.method ?? "GET", url, resp);
+    return resp;
+  }
+
+  /**
+   * Say once per route that the server has superseded it (fm-server#1012).
+   *
+   * fm-server marks a route it means to remove with `Deprecation` (RFC 9745)
+   * and, where it can name one, a `Link` to its successor. The route answers
+   * until it is removed, so this line is how a robot's owner hears of it
+   * first, from their own logs rather than from a robot that stopped.
+   */
+  private _warnIfSuperseded(method: string, url: string, resp: Response): void {
+    const deprecation = resp.headers.get("Deprecation");
+    if (deprecation === null) return;
+    const route = `${method.toUpperCase()} ${supersededRoute(new URL(url).pathname)}`;
+    if (this._supersededWarned.has(route)) return;
+    this._supersededWarned.add(route);
+    this._logger.warn(supersededWarning(route, deprecation, resp.headers.get("Link")));
   }
 
   /**
@@ -2673,9 +2711,11 @@ export class Flexemarkets {
    * A null `control` fixes the value: participants launching the robot see it
    * read-only. A control exposes it within that range, starting at `value`,
    * which must lie inside it; one with no bounds opens a market symbol or group
-   * for participants to choose. The server refuses a parameter the robot does
-   * not declare, a platform parameter, and a range outside the robot's own
-   * bounds.
+   * for participants to choose. An empty `value` with a range gives no starting
+   * point: each participant picks their own, and a launch without one is
+   * refused, naming the range (fm-server 4.61). The server refuses a parameter
+   * the robot does not declare, a platform parameter, and a range outside the
+   * robot's own bounds.
    *
    * The control goes up flat beside the value, and a fixed parameter sends the
    * value alone: the server reads any bound as a control, and no bounds as

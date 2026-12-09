@@ -188,6 +188,14 @@ should not start there. A superseded V1 route says so in a `Deprecation`
 header, with a `Link: <...>; rel="successor-version"` naming its replacement
 where the request lets the server spell it.
 
+Each SDK reads that header on every answer, from 0.29, and warns once per route
+the first time it sees it: the route with its ids as `{id}`, the date the
+server superseded it, and its successor where the `Link` names one. Java writes
+it through `System.Logger`, Python through the logger passed to `connect`
+(else `fm.client`'s), and TypeScript through the `logger` option (else
+`console`). The route keeps answering until it is removed, so the warning is
+the time to upgrade.
+
 ### Conventions
 
 The same rules hold on every route, so a route you have not read yet works the
@@ -585,10 +593,16 @@ fm.configureRobotParameter(marketplaceId, "fm-maker-mvo", "penalty", "0.03", nul
 // Or exposed between 0.01 and 0.05, starting at 0.03.
 fm.configureRobotParameter(marketplaceId, "fm-maker-mvo", "penalty", "0.03",
         new RobotParameterControl(new BigDecimal("0.01"), new BigDecimal("0.05"), new BigDecimal("0.01")));
+
+// Or exposed with no starting value: each participant picks their own.
+fm.configureRobotParameter(marketplaceId, "fm-maker-mvo", "penalty", "",
+        new RobotParameterControl(new BigDecimal("0.01"), new BigDecimal("0.05"), new BigDecimal("0.01")));
 ```
 
 A null `control` is fixed, and the SDK then sends the value alone: the server
-reads any bound as a control. `MarketplaceRobot.configuration` lists only the
+reads any bound as a control. An empty value with a range (fm-server 4.61) gives no
+starting point: a launch is refused, naming the range, until the participant
+picks a value. `MarketplaceRobot.configuration` lists only the
 parameters a manager has set; one with no entry runs on the manifest's
 `defaultValue` (the wire's `default`) and is not shown to participants.
 `RobotParameter.min`/`max` are the robot's hard bounds, null when it declares

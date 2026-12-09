@@ -293,14 +293,18 @@ public interface Management {
      *
      * <p>A null {@code control} fixes the value: participants launching the
      * robot see it read-only and cannot change it. A control exposes it within
-     * that range, starting at {@code value}, which must lie inside it. The
-     * server refuses a parameter the robot does not declare, a platform
-     * parameter, and a range outside the robot's own bounds.
+     * that range, starting at {@code value}, which must lie inside it. An
+     * empty {@code value} with a range gives no starting point: each
+     * participant picks their own, and a launch without one is refused,
+     * naming the range (fm-server 4.61). The server refuses a parameter the
+     * robot does not declare, a platform parameter, and a range outside the
+     * robot's own bounds.
      *
      * @param marketplaceId the marketplace to configure
      * @param robotId       the robot, e.g. {@code fm-maker-mvo}
      * @param paramName     the parameter, e.g. {@code penalty}
-     * @param value         the value, as the robot reads it
+     * @param value         the value, as the robot reads it; empty, with a
+     *                      range, for no starting value
      * @param control       the range participants may choose within, one with
      *                      no bounds to open a market symbol or group for them
      *                      to choose, or null to fix the value

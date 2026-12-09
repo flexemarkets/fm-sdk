@@ -13,6 +13,7 @@ import threading
 import time
 import uuid
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 from collections.abc import Callable, Mapping, Sequence
@@ -161,6 +162,28 @@ where they are written.
 """
 
 log = logging.getLogger(__name__)
+
+
+def _superseded_route(path: str) -> str:
+    """A path with its numeric ids as ``{id}``, so each marketplace's call is one route."""
+    return re.sub(r"/\d+(?=/|$)", "/{id}", path)
+
+
+def _superseded_warning(route: str, deprecation: str, link: str | None) -> str:
+    """What a client says of a superseded route: since when, and its successor if a Link names one."""
+    warning = f"fm-server has superseded {route}"
+    since = re.fullmatch(r"\s*@(\d+)\s*", deprecation)
+    if since is not None:
+        try:
+            day = datetime.fromtimestamp(int(since.group(1)), tz=timezone.utc).date()
+            warning += f" since {day.isoformat()}"
+        except (OverflowError, OSError, ValueError):
+            pass
+    successor = None if link is None else re.search(
+        r'<([^>]*)>\s*;[^,]*\brel\s*=\s*"?successor-version"?', link)
+    if successor is not None:
+        warning += f"; its successor is {successor.group(1)}"
+    return f"{warning}. It answers until it is removed: upgrade fm-sdk before then."
 
 _BCRYPT_RE = re.compile(r"^\$2[abxy]?\$\d{2}\$[./A-Za-z0-9]{53}$")
 _JWT_RE = re.compile(r"^[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+$")
@@ -1036,6 +1059,8 @@ class Flexemarkets:
             raise InvalidArgumentError("logger is a logging.Logger or LoggerAdapter")
         # None: the desk and the stream write to their own modules' loggers.
         self._logger = logger
+        # The routes already said to be superseded, once each (_superseded_route).
+        self._superseded_warned: set[str] = set()
         try:
             self._order_route = OrderRoute(str(order_route).strip().upper())
         except ValueError:
@@ -1256,9 +1281,28 @@ class Flexemarkets:
         if self._http.is_closed:
             raise ConnectionFailedError("The client is closed; the request was not sent.")
         try:
-            return self._http.request(method, url, **kwargs)
+            resp = self._http.request(method, url, **kwargs)
         except httpx.RequestError as lost:
             raise ApiError(f"HTTP request failed: {lost!r}") from lost
+        self._warn_if_superseded(resp)
+        return resp
+
+    def _warn_if_superseded(self, resp: httpx.Response) -> None:
+        """Say once per route that the server has superseded it (fm-server#1012).
+
+        fm-server marks a route it means to remove with ``Deprecation`` (RFC
+        9745) and, where it can name one, a ``Link`` to its successor. The route
+        answers until it is removed, so this line is how a robot's owner hears
+        of it first, from their own logs rather than from a robot that stopped.
+        """
+        deprecation = resp.headers.get("Deprecation")
+        if deprecation is None:
+            return
+        route = f"{resp.request.method} {_superseded_route(resp.request.url.path)}"
+        if route in self._superseded_warned:
+            return
+        self._superseded_warned.add(route)
+        (self._logger or log).warning(_superseded_warning(route, deprecation, resp.headers.get("Link")))
 
     def _send(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
         """Send with this client's token; if it has expired, renew it once and send again.
@@ -2544,9 +2588,11 @@ class Flexemarkets:
         ``control`` None fixes the value: participants launching the robot see
         it read-only. A control exposes it within that range, starting at
         ``value``, which must lie inside it; one with no bounds opens a market
-        symbol or group for participants to choose. The server refuses a
-        parameter the robot does not declare, a platform parameter, and a
-        range outside the robot's own bounds.
+        symbol or group for participants to choose. An empty ``value`` with a
+        range gives no starting point: each participant picks their own, and a
+        launch without one is refused, naming the range (fm-server 4.61). The
+        server refuses a parameter the robot does not declare, a platform
+        parameter, and a range outside the robot's own bounds.
 
         The control goes up flat beside the value, and a fixed parameter sends
         the value alone: the server reads any bound as a control, and no bounds
