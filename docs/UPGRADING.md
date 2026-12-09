@@ -6,7 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
-| [0.28](#028-from-027x) | additive: a robot parameter control with no bounds opens it for participants (fm-server 4.61), and one read back keeps null bounds; acting as another account asks for a token that may write, which fm-server 4.61 requires for a change; TypeScript's `RobotParameterControl` bounds may be null |
+| [0.28](#028-from-027x) | additive: a sign-in kept outside the process renews through the caller (`RefreshTokens`); a robot parameter control with no bounds opens it for participants (fm-server 4.61), and one read back keeps null bounds; acting as another account asks for a token that may write, which fm-server 4.61 requires for a change; TypeScript's `RobotParameterControl` bounds may be null |
 | [0.27](#027-from-026x) | additive: Clear all (`clearAll`) and the calls it groups (`MarketCall.callGroup`), and a marketplace's shared call interval (fm-server 4.48); a close the server never answers lets go after 1 s in Python and TypeScript; TypeScript needs `ws` 8.19 or later; required fields on TypeScript's `MarketCall` and `Marketplace`; Java record patterns over both break |
 | [0.26](#026-from-025x) | additive: `signup` can name the legal documents the owner accepts; a server that publishes Terms of Service (fm-server 4.37) refuses a sign-up that accepts none, so code that signs up must pass them; Java implementers of `Administration` inherit a default that refuses |
 | [0.25](#025-from-024x) | no change for a robot or a client; for a study, fm-spi 0.0.20 (contract 0.6) adds `StudyProvider.facts` and `atSettle`, with defaults, result lines, a reveal and a carry event, and draws from the run's seed; Java record patterns over `Payoff`, `Settlement` and `Carry` break |
@@ -47,6 +47,19 @@ writing. 0.28 can do both.
 
 ### Additive
 
+- **A sign-in kept outside the process.** A tool that saves one sign-in for
+  every run -- the `fm` command line's login file -- can hand the SDK where
+  the refresh token is kept rather than the token itself:
+  `Flexemarkets.connectKept(refreshTokens, endpoint, description)` in Java,
+  `connect(..., refresh_tokens=...)` in Python, and
+  `connect(null, endpoint, description, { refreshTokens })` in TypeScript.
+  `RefreshTokens` is called at connect and each time the access token runs
+  out; under its own lock it reads the kept refresh token, exchanges it once,
+  and keeps the next. Handed the token itself, a connection keeps the next in
+  memory, and a second run renewing meanwhile left it a spent token, which
+  ends the sign-in when presented. Java's is a method of its own:
+  a `connect` overload would make `connect(null, endpoint, description)`
+  ambiguous.
 - **An open robot parameter.** A `RobotParameterControl` with no bounds at all
   (null, or `None` in Python) passed to `configureRobotParameter`
   (`configure_robot_parameter`) opens the parameter: the SDK sends
