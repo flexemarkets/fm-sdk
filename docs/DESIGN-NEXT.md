@@ -129,6 +129,13 @@ never subscribed until 2026-09-23.
 So this is a convenience question, not a capability one, and it should be priced
 that way.
 
+**Decided 2026-12-09: yes, in TypeScript and Python (fm-sdk#15, 0.29).**
+TypeScript's `connect` takes `options.logger` (`warn` and `error`, which
+`console` has and stays the default); Python's takes `logger=`, a
+`logging.Logger` or `LoggerAdapter`, in place of the module loggers -- so an
+adapter per robot can name it on every line. Java's `System.Logger` already
+defers to the application and is unchanged.
+
 ### 3. Per-market subscriptions have no all-markets form
 
 *New in 0.4. Raised while reviewing the Desk surface on 2026-09-23.*
