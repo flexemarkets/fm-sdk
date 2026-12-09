@@ -247,6 +247,43 @@ Done when: FMClient's burst benchmark has fm-sdk over REST above the existing
 transport in the same run (B, 409 a second on 4.18.1), with nothing out of
 order.
 
+## The window under load (W3, fm-sdk#14)
+
+`tools/socket_orders.py load` on 2026-12-09, against a local fm-server 4.60.0
+(12 cores, the local postgres). Each client keeps `--window` orders in flight
+per socket, sending one as each is answered, as the SDKs' order streams do.
+Each process makes a marketplace of its own; orders never cross.
+
+| Clients | Sockets | Window | Orders/s | p50 ms | p99 ms | Max ms | Server cores |
+|---------|--------:|-------:|---------:|-------:|-------:|-------:|-------------:|
+| 4 processes x 5 | 20 | 1 | 1,404 | 12 | 27 | 96 | 4.8 |
+| 4 processes x 5 | 20 | 64 | 1,502 | 826 | 1,116 | 1,189 | 3.6 |
+| 8 processes x 5 | 40 | 1 | 1,171 | 33 | 46 | 60 | 5.6 |
+| 8 processes x 5 | 40 | 64 | 1,128 | 595 | 3,085 | 3,859 | 5.3 |
+
+In every run, about 80,000 orders in all: no order came back out of the
+order its socket sent it in, none went unanswered, and the server closed no
+socket (`SessionLimitExceeded`, a send buffer past 4 MB, never happened).
+
+- **Order is kept per socket under contention.** fm-server's per-session
+  sequencing (`setPreserveReceiveOrder` stays off) holds at 40 sockets with
+  64 in flight each.
+- **The window buys latency, not throughput, once the server is busy.**
+  Twenty sockets one order at a time already reach the server's rate; 64 in
+  flight added 7% and made each order wait 70 times as long, as Little's law
+  says (1,280 in flight at 1,500 a second is 0.85 s).
+- **Where the window pays is distance.** One socket from Melbourne, 240 ms a
+  round trip, places 4 orders a second one at a time; Nitin's maker needs 9.
+  A window lets it send without waiting, and costs nothing while the caller
+  sends slower than the server answers.
+- **The default stays 64.** It is a ceiling on what one client may queue, not
+  a rate: no close at 64 or 128, and a robot that sends faster than the server
+  answers is held at the window, not refused.
+- One Python process is a poor load generator: twenty sockets in one
+  marketplace saturated the client (1.2 cores, the GIL, each socket parsing
+  every `ORDERS-UPDATE`) at about 300 orders a second, with the server at 1.5
+  cores. The table is from several processes.
+
 ## Open
 
 - One at a time, the socket was slower than REST (8.3 against ~6 ms): the
@@ -259,7 +296,7 @@ order.
   0.97-1.11), a burst placed 0.81x as many orders (0.67-1.01), and the
   client's CPU per order was 1.12x (1.05-1.23). Not taken: the reply goes
   through the same broker send, under the same lock, as the fan-out.
-- The default window: 64 is a guess. W3 (load run, 20+ sockets) should set
-  it, and watch for `SessionLimitExceeded` closes.
+- The benchmark host: W3 ran locally only (below). Rerun it there before a
+  number in this section is quoted as production's.
 - Whether `send_limit` should become what robots reach for first once it has
   run in a course.
