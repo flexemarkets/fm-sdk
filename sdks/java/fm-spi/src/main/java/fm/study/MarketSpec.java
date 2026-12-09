@@ -15,15 +15,22 @@ package fm.study;
  * @param unitMaximum   the largest order, in units
  * @param unitTick      the step order sizes move in, in units
  * @param mechanism     {@link #CONTINUOUS}, an order trading the moment it
- *                      crosses, or {@link #CALL}, a call auction: orders
+ *                      crosses; {@link #CALL}, a call auction: orders
  *                      collect, and a call clears them all at one price
- *                      (contract 0.4)
+ *                      (contract 0.4); or {@link #LMSR}, every order trading
+ *                      with the host's house at prices from Hanson's
+ *                      logarithmic market scoring rule (contract 0.8)
  * @param callIntervalSeconds for a call market, the seconds between calls
  *                      while a session is open, or null for calls only when
  *                      a manager clears
  * @param callCarry     for a call market, whether what a call leaves
  *                      unfilled waits for the next one, rather than being
  *                      cancelled
+ * @param lmsrDepth     for an LMSR market, b in units: how many move the
+ *                      price from one half to about 0.73; null for the
+ *                      host's default
+ * @param lmsrLevels    for an LMSR market, how many of the house's prices
+ *                      its book shows each way; null for the host's default
  */
 public record MarketSpec(
         String symbol,
@@ -37,13 +44,45 @@ public record MarketSpec(
         long unitTick,
         String mechanism,
         Integer callIntervalSeconds,
-        boolean callCarry) {
+        boolean callCarry,
+        Integer lmsrDepth,
+        Integer lmsrLevels) {
 
     /** The market trades continuously: an order trades when it crosses. */
     public static final String CONTINUOUS = "CONTINUOUS";
 
     /** The market is a call auction: orders collect, and a call clears them together. */
     public static final String CALL = "CALL";
+
+    /**
+     * The market trades with a house: every order trades at once with the
+     * host's market maker, at prices from its LMSR cost curve, or not at all.
+     */
+    public static final String LMSR = "LMSR";
+
+    /**
+     * A market as contract 0.4 to 0.7 described it, with no LMSR curve: kept
+     * so a study built against fm-spi 0.0.18 to 0.0.20 still loads and runs.
+     *
+     * @param symbol              the ticker
+     * @param name                a display name
+     * @param privateMarket       whether participants see only their own orders
+     * @param priceMinimum        the lowest price, in cents
+     * @param priceMaximum        the highest price, in cents
+     * @param priceTick           the price step, in cents
+     * @param unitMinimum         the smallest order, in units
+     * @param unitMaximum         the largest order, in units
+     * @param unitTick            the size step, in units
+     * @param mechanism           CONTINUOUS or CALL
+     * @param callIntervalSeconds for a call market, the seconds between calls
+     * @param callCarry           for a call market, whether unfilled orders wait
+     */
+    public MarketSpec(String symbol, String name, boolean privateMarket, long priceMinimum, long priceMaximum,
+            long priceTick, long unitMinimum, long unitMaximum, long unitTick, String mechanism,
+            Integer callIntervalSeconds, boolean callCarry) {
+        this(symbol, name, privateMarket, priceMinimum, priceMaximum, priceTick, unitMinimum, unitMaximum, unitTick,
+                mechanism, callIntervalSeconds, callCarry, null, null);
+    }
 
     /** A market that does not say how it trades is continuous. */
     public MarketSpec {
@@ -111,5 +150,30 @@ public record MarketSpec(
     public MarketSpec asCall(Integer intervalSeconds, boolean carry) {
         return new MarketSpec(symbol, name, privateMarket, priceMinimum, priceMaximum, priceTick, unitMinimum,
                 unitMaximum, unitTick, CALL, intervalSeconds, carry);
+    }
+
+    /**
+     * The same market traded with a house (contract 0.8): the host makes a
+     * market maker of its own, allots it enough to trade the whole curve,
+     * and every order trades with it at once, a unit at a time at the
+     * curve's price, or is cancelled. Every market opens at one half, so it
+     * suits a contract paying one if an event happens: its price reads as
+     * the event's chance.
+     *
+     * <p>An LMSR market is public, trades whole units at a unit tick of 1,
+     * and its prices run from above 0 to below one contract's payment with
+     * one half between; the host refuses anything else when it sets the
+     * study up. The house is one of the study's robots at close
+     * ({@link Close#HOUSE}).
+     *
+     * @param depth  b, in units: how many move the price from one half to
+     *               about 0.73; null for the host's default (20)
+     * @param levels how many of the house's prices the book shows each way;
+     *               null for the host's default (5)
+     * @return a copy that is an LMSR market
+     */
+    public MarketSpec asLmsr(Integer depth, Integer levels) {
+        return new MarketSpec(symbol, name, false, priceMinimum, priceMaximum, priceTick, unitMinimum, unitMaximum,
+                unitTick, LMSR, null, true, depth, levels);
     }
 }

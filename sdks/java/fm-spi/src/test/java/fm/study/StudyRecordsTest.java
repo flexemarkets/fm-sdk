@@ -47,6 +47,31 @@ class StudyRecordsTest {
     }
 
     @Test
+    void aMarketMadeLmsrTradesWithTheHouseAndIsPublic() {
+        MarketSpec contract = new MarketSpec("RAIN", "It rains", true, 1, 99, 1, 1, 100, 1);
+        MarketSpec lmsr = contract.asLmsr(40, 8);
+        assertThat(lmsr.mechanism()).isEqualTo(MarketSpec.LMSR);
+        assertThat(lmsr.lmsrDepth()).isEqualTo(40);
+        assertThat(lmsr.lmsrLevels()).isEqualTo(8);
+        assertThat(lmsr.privateMarket()).as("every order trades with the house, so nobody's is private").isFalse();
+        assertThat(lmsr.callIntervalSeconds()).isNull();
+        assertThat(contract.asLmsr(null, null).lmsrDepth()).as("the host's default").isNull();
+
+        // A study built against 0.0.20 names twelve fields, and has no curve.
+        MarketSpec call = new MarketSpec("A", "A", false, 0, 100, 1, 1, 10, 1, MarketSpec.CALL, 3, true);
+        assertThat(call.lmsrDepth()).isNull();
+        assertThat(call.lmsrLevels()).isNull();
+        assertThat(MarketSpec.of("STK", "Stock").asCall(3, true).lmsrDepth()).isNull();
+    }
+
+    @Test
+    void theHouseIsOneOfTheStudysRobotsAtClose() {
+        Close close = new Close(List.of(), List.of(), Map.of(Close.HOUSE, "lmsr-house-7@robots.invalid"));
+        assertThat(close.isRobot("LMSR-House-7@robots.invalid")).isTrue();
+        assertThat(close.isRobot("p1@example.com")).isFalse();
+    }
+
+    @Test
     void aMarketIsContinuousUnlessItIsMadeACallAuction() {
         MarketSpec continuous = MarketSpec.of("STK", "Stock");
         assertThat(continuous.mechanism()).isEqualTo(MarketSpec.CONTINUOUS);
