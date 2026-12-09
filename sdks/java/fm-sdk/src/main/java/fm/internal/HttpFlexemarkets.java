@@ -139,6 +139,34 @@ public class HttpFlexemarkets implements Flexemarkets {
     }
 
     /**
+     * A connection whose refresh token the caller keeps: signs in, and renews,
+     * through {@code refreshTokens}. Any credential in {@code ~/.fm/credential}
+     * is left out, so the connection is the kept sign-in's and nobody else's.
+     *
+     * @param refreshTokens     where the refresh token is kept
+     * @param endpoint          the endpoint to connect to
+     * @param clientDescription how this client identifies itself
+     * @return an open connection, which the caller must close
+     * @throws IOException if the connection cannot be established, or
+     *                     {@code refreshTokens} fails
+     */
+    public static Flexemarkets open(fm.RefreshTokens refreshTokens, String endpoint, String clientDescription)
+            throws IOException {
+        java.util.Objects.requireNonNull(refreshTokens, "refreshTokens");
+        var properties = loadProperties(null, endpoint, clientDescription);
+        properties.setProperty("account", "");
+        properties.setProperty("email", "");
+        properties.setProperty("password", "");
+        properties.remove("token");
+        properties.remove(REFRESH_TOKEN_PROPERTY);
+        try {
+            return new HttpFlexemarkets(properties, refreshTokens);
+        } catch (KeptRenewalFailed failed) {
+            throw failed.getCause();
+        }
+    }
+
+    /**
      * {@link #open(String, String, String, boolean, String)}, sending
      * {@code sendLimit} and {@code sendCancel} orders by {@code orderRoute}.
      *
@@ -381,6 +409,8 @@ public class HttpFlexemarkets implements Flexemarkets {
      * ends every token renewed from it. Null for a client that has none.
      */
     private volatile String _refreshToken;
+    /** Where the caller keeps the refresh token, in place of {@link #_refreshToken}; null when it does not. */
+    private final fm.RefreshTokens _refreshTokens;
     private final Object _renewLock = new Object();
     private final Account _account;
     private final Person _user;
@@ -397,7 +427,12 @@ public class HttpFlexemarkets implements Flexemarkets {
     private volatile boolean _closed;
 
     HttpFlexemarkets(Properties properties) {
+        this(properties, null);
+    }
+
+    HttpFlexemarkets(Properties properties, fm.RefreshTokens refreshTokens) {
         this._properties = properties;
+        this._refreshTokens = refreshTokens;
         // NORMAL, not the JDK's default of NEVER. The edge in front of
         // production answers plain HTTP with a 301 to the same host on HTTPS,
         // and a client that does not follow it reads the edge's HTML error page
@@ -419,7 +454,7 @@ public class HttpFlexemarkets implements Flexemarkets {
 
         var refreshToken = properties.getProperty(REFRESH_TOKEN_PROPERTY);
         this._refreshToken = _isBlank(refreshToken) ? null : refreshToken.trim();
-        this._canRenew = this._refreshToken != null
+        this._canRenew = this._refreshToken != null || refreshTokens != null
                 || (_isBlank(properties.getProperty("token"))
                     && !_isBlank(properties.getProperty("account"))
                     && !_isBlank(properties.getProperty("email"))
@@ -1728,7 +1763,7 @@ public class HttpFlexemarkets implements Flexemarkets {
             try {
                 _token = _signIn();
                 return true;
-            } catch (FlexemarketsException refused) {
+            } catch (FlexemarketsException | KeptRenewalFailed refused) {
                 return false;
             }
         }
@@ -2117,6 +2152,9 @@ public class HttpFlexemarkets implements Flexemarkets {
         // /api/v1/tokens, as every route the SDK calls is V1 (fm-server
         // 4.16.0); /api/tokens answers the same for older clients.
         var endpoint = _v1("/tokens");
+        if (_refreshTokens != null) {
+            return _renewThroughKeeper(endpoint);
+        }
         if (_refreshToken != null) {
             return _renewWithRefreshToken(endpoint);
         }
@@ -2175,8 +2213,57 @@ public class HttpFlexemarkets implements Flexemarkets {
      * which stops working after hours while the robot runs on.
      */
     private Token _renewWithRefreshToken(String endpoint) {
+        var renewed = _renewal(endpoint, _refreshToken);
+        if (!_isBlank(renewed.refreshToken())) {
+            _refreshToken = renewed.refreshToken();
+        }
+        return new Token(renewed.requestUrl(), renewed.person(), renewed.account(), renewed.token());
+    }
+
+    /**
+     * Renew through the caller's {@link fm.RefreshTokens}, which reads the kept
+     * refresh token, has it exchanged here, and keeps the next: all three under
+     * its own lock, so two processes sharing a sign-in never present one twice.
+     */
+    private Token _renewThroughKeeper(String endpoint) {
+        var renewals = new java.util.ArrayList<Renewed>(1);
+        try {
+            _refreshTokens.renew(refreshToken -> {
+                if (!renewals.isEmpty()) {
+                    throw new IllegalStateException("RefreshTokens.renew exchanged twice; it must exchange once");
+                }
+                if (_isBlank(refreshToken)) {
+                    throw new ConfigurationException("RefreshTokens.renew gave no refresh token to exchange");
+                }
+                var renewed = _renewal(endpoint, refreshToken.trim());
+                renewals.add(renewed);
+                return renewed.refreshToken();
+            });
+        } catch (IOException e) {
+            throw new KeptRenewalFailed(e);
+        }
+        if (renewals.isEmpty()) {
+            throw new ConfigurationException("RefreshTokens.renew returned without exchanging a refresh token");
+        }
+        var renewed = renewals.getFirst();
+        return new Token(renewed.requestUrl(), renewed.person(), renewed.account(), renewed.token());
+    }
+
+    /**
+     * The caller's storage failed while renewing: unchecked inside the client,
+     * handed back as the {@link IOException} it was at connect, and a failed
+     * renewal mid-run, as a refused one is.
+     */
+    private static final class KeptRenewalFailed extends java.io.UncheckedIOException {
+        KeptRenewalFailed(IOException cause) {
+            super("Renewing the kept sign-in failed: " + cause.getMessage(), cause);
+        }
+    }
+
+    /** Present {@code refreshToken} once to {@code /tokens/renew}: a sign-in, and the next refresh token. */
+    private Renewed _renewal(String endpoint, String refreshToken) {
         // A string in a map: there is nothing here Jackson cannot write.
-        var json = MAPPER.writeValueAsString(Map.of("refreshToken", _refreshToken));
+        var json = MAPPER.writeValueAsString(Map.of("refreshToken", refreshToken));
         var request = HttpRequest.newBuilder()
             .timeout(DEFAULT_REQUEST_TIMEOUT)
             .uri(URI.create(endpoint + "/renew"))
@@ -2185,11 +2272,7 @@ public class HttpFlexemarkets implements Flexemarkets {
             .header("User-Agent", FM_SDK_CLIENT)
             .POST(HttpRequest.BodyPublishers.ofString(json))
             .build();
-        var renewed = _credentialExchange(request, RENEWAL_TYPE, "Renewal");
-        if (!_isBlank(renewed.refreshToken())) {
-            _refreshToken = renewed.refreshToken();
-        }
-        return new Token(renewed.requestUrl(), renewed.person(), renewed.account(), renewed.token());
+        return _credentialExchange(request, RENEWAL_TYPE, "Renewal");
     }
 
     /** What {@code POST /tokens/renew} answers: a sign-in, and the next refresh token. */

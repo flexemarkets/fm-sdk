@@ -37,6 +37,7 @@ import type {
   MarketplaceRobot,
   RobotParameter,
   RobotParameterConfig,
+  RefreshTokens,
   RobotParameterControl,
 } from "./types.js";
 import { EventListener, NO_SEQ, type EventCallback } from "./stomp.js";
@@ -1027,6 +1028,8 @@ export class Flexemarkets {
    */
   private _credentials: Record<string, string> | null = null;
   private _renewing: Promise<boolean> | null = null;
+  /** Where the caller keeps the refresh token, in place of `_credentials`; null when it does not. */
+  private _refreshTokens: RefreshTokens | null = null;
   private _account!: Account;
   private _user!: Person;
   private _eventListener: EventListener | null = null;
@@ -1051,12 +1054,19 @@ export class Flexemarkets {
    * this client's orders, for its whole life: `"SOCKET"`, the default, or
    * `"REST"`, batches over REST for a caller that cannot hold a socket open
    * (see {@link OrderRoute}).
+   *
+   * `options.refreshTokens` is where a sign-in kept outside the process is
+   * kept -- a login file every run of a tool shares -- in place of a
+   * credential: the client renews through it at connect and each time its
+   * access token runs out, so a refresh token is never presented twice (see
+   * {@link RefreshTokens}). It takes the place of every credential, the
+   * argument's and `~/.fm/credential`'s.
    */
   static async connect(
     credential?: string | null,
     endpoint?: string | null,
     clientDescription?: string | null,
-    options: { orderRoute?: OrderRoute | string } = {},
+    options: { orderRoute?: OrderRoute | string; refreshTokens?: RefreshTokens } = {},
   ): Promise<Flexemarkets> {
     const desc = clientDescription ?? "Unspecified client";
     const orderRoute = (options.orderRoute ?? "SOCKET").trim().toUpperCase();
@@ -1064,6 +1074,15 @@ export class Flexemarkets {
       throw new InvalidArgumentError(`orderRoute is SOCKET or REST, not '${options.orderRoute}'`);
     }
     const config = loadConfig();
+    const keeper = options.refreshTokens ?? null;
+    if (keeper !== null && credential != null) {
+      throw new ConfigurationError("refreshTokens takes the place of a credential; pass one or the other");
+    }
+    if (keeper !== null) {
+      for (const key of ["account", "email", "password", "token", REFRESH_TOKEN_PROPERTY]) {
+        delete config[key];
+      }
+    }
 
     if (credential != null) {
       // A credential the caller names replaces the one ~/.fm/credential holds,
@@ -1093,10 +1112,14 @@ export class Flexemarkets {
     const baseUrl = server(ep);
 
     // Authenticate
-    const tokenObj = await signIn(baseUrl, config, desc);
+    const tokenObj = keeper !== null
+      ? await renewThroughKeeper(baseUrl, keeper)
+      : await signIn(baseUrl, config, desc);
 
     const fm = new Flexemarkets(ep, baseUrl, tokenObj, desc, orderRoute);
-    if (config[REFRESH_TOKEN_PROPERTY]?.trim()) {
+    if (keeper !== null) {
+      fm._refreshTokens = keeper;
+    } else if (config[REFRESH_TOKEN_PROPERTY]?.trim()) {
       // The same object, not a copy: each renewal writes the refresh token it
       // was handed back into it, and the next presents that one.
       fm._credentials = config as Record<string, string>;
@@ -1203,12 +1226,15 @@ export class Flexemarkets {
    * sign-in.
    */
   private async _renewToken(presented: string): Promise<boolean> {
-    if (this._credentials === null) return false;
+    if (this._credentials === null && this._refreshTokens === null) return false;
     if (presented !== this._bearerToken) return true;
     if (this._renewing === null) {
       this._renewing = (async () => {
         try {
-          this._tokenObj = await signIn(this._baseUrl, this._credentials!, this._clientDescription);
+          // A keeper that cannot read or keep its token fails the renewal as a refusal does.
+          this._tokenObj = this._refreshTokens !== null
+            ? await renewThroughKeeper(this._baseUrl, this._refreshTokens)
+            : await signIn(this._baseUrl, this._credentials!, this._clientDescription);
           return true;
         } catch {
           return false;
@@ -2786,6 +2812,39 @@ export class Flexemarkets {
  * stops working after hours while the robot runs on.
  */
 async function renewWithRefreshToken(baseUrl: string, config: Record<string, string>): Promise<Token> {
+  const data = await renewal(baseUrl, config[REFRESH_TOKEN_PROPERTY]!.trim());
+  if (typeof data.refreshToken === "string" && data.refreshToken) {
+    config[REFRESH_TOKEN_PROPERTY] = data.refreshToken;
+  }
+  return parseToken(data);
+}
+
+/**
+ * Renew through the caller's {@link RefreshTokens}, which reads the kept
+ * refresh token, has it exchanged here, and keeps the next: all three under
+ * its own lock, so two processes sharing a sign-in never present one twice.
+ */
+async function renewThroughKeeper(baseUrl: string, keeper: RefreshTokens): Promise<Token> {
+  const renewals: JsonObject[] = [];
+  await keeper(async (refreshToken: string) => {
+    if (renewals.length > 0) {
+      throw new Error("refreshTokens exchanged twice; it must exchange once");
+    }
+    if (!refreshToken || !refreshToken.trim()) {
+      throw new ConfigurationError("refreshTokens gave no refresh token to exchange");
+    }
+    const data = await renewal(baseUrl, refreshToken.trim());
+    renewals.push(data);
+    return typeof data.refreshToken === "string" ? data.refreshToken : "";
+  });
+  if (renewals.length === 0) {
+    throw new ConfigurationError("refreshTokens returned without exchanging a refresh token");
+  }
+  return parseToken(renewals[0]!);
+}
+
+/** Present `refreshToken` once to `/tokens/renew`: a sign-in, and the next refresh token. */
+async function renewal(baseUrl: string, refreshToken: string): Promise<JsonObject> {
   const resp = await fetchWithin(`${baseUrl}/v1/tokens/renew`, {
     method: "POST",
     headers: {
@@ -2793,15 +2852,11 @@ async function renewWithRefreshToken(baseUrl: string, config: Record<string, str
       Accept: "application/json",
       "User-Agent": FM_NETWORK_CLIENT,
     },
-    body: JSON.stringify({ refreshToken: config[REFRESH_TOKEN_PROPERTY]!.trim() }),
+    body: JSON.stringify({ refreshToken }),
   });
   const body = await bodyOf(resp);
   checkResponse(resp, body);
-  const data = readBody(body);
-  if (typeof data.refreshToken === "string" && data.refreshToken) {
-    config[REFRESH_TOKEN_PROPERTY] = data.refreshToken;
-  }
-  return parseToken(data);
+  return readBody(body);
 }
 
 async function signIn(

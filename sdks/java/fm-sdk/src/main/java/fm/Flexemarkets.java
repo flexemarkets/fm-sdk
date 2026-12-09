@@ -159,6 +159,30 @@ public interface Flexemarkets
                                      capture, impersonateAccount);
     }
 
+    /**
+     * Connect with a sign-in the caller keeps, renewing it through
+     * {@code refreshTokens} -- at connect, and each time the access token runs
+     * out -- so a refresh token saved outside the process is never presented
+     * twice. See {@link RefreshTokens}.
+     *
+     * <p>Always over HTTP: a provider that claims the endpoint has no refresh
+     * token to renew. A name of its own, not a {@code connect} overload:
+     * {@code connect(null, endpoint, description)} would not know which it
+     * meant.
+     *
+     * @param refreshTokens     where the refresh token is kept
+     * @param endpoint          a URL, a bare marketplace id, or a file holding
+     *                          either; see {@link Endpoints#resolve}
+     * @param clientDescription how this client identifies itself to the server
+     * @return an open connection, which the caller must close
+     * @throws IOException if the endpoint cannot be resolved, the connection
+     *                     cannot be established, or {@code refreshTokens} fails
+     */
+    static Flexemarkets connectKept(RefreshTokens refreshTokens, String endpoint, String clientDescription)
+            throws IOException {
+        return HttpFlexemarkets.open(refreshTokens, endpoint, clientDescription);
+    }
+
     /** Releases the connection. Overridden to drop {@code AutoCloseable}'s checked exception. */
     @Override
     void close();

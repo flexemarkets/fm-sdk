@@ -844,3 +844,26 @@ export interface MarketplaceRobot {
   enabled: boolean;
   configuration: RobotParameterConfig[];
 }
+
+/**
+ * Where a connection's refresh token is kept, for a caller that keeps it
+ * outside the process: a sign-in saved in a file, shared by every run of a
+ * command-line tool.
+ *
+ * fm-server takes a refresh token once and answers with the next; one presented
+ * twice ends every token renewed from it. Called with `exchange` when the
+ * client connects and each time its access token runs out, it reads the kept
+ * refresh token, passes it to `exchange` -- once -- and keeps the one
+ * `exchange` resolves to in its place, all under whatever lock its storage
+ * needs:
+ *
+ * ```ts
+ * const fm = await Flexemarkets.connect(null, endpoint, "my tool", {
+ *   refreshTokens: async (exchange) => {
+ *     await loginFile.withLock(async () =>
+ *       loginFile.saveRefreshToken(await exchange(await loginFile.refreshToken())));
+ *   },
+ * });
+ * ```
+ */
+export type RefreshTokens = (exchange: (refreshToken: string) => Promise<string>) => Promise<void>;

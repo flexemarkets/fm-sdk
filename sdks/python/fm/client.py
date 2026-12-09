@@ -121,6 +121,24 @@ _DEFAULT_ENDPOINT = "https://api.flexemarkets.com"
 _REFRESH_TOKEN_PROPERTY = "refresh-token"
 _REFRESH_TOKEN_PREFIX = "refresh:"
 
+RefreshTokens = Callable[[Callable[[str], str]], None]
+"""Where a connection's refresh token is kept, for a caller that keeps it
+outside the process: a sign-in saved in a file, shared by every run of a
+command-line tool.
+
+fm-server takes a refresh token once and answers with the next; one presented
+twice ends every token renewed from it. Called with *exchange* when the client
+connects and each time its access token runs out, it reads the kept refresh
+token, passes it to ``exchange`` -- once -- and keeps the one ``exchange``
+returns in its place, all under whatever lock its storage needs::
+
+    def keep(exchange):
+        with login_file.lock():
+            login_file.save_refresh_token(exchange(login_file.refresh_token()))
+
+    fm = Flexemarkets.connect(endpoint=endpoint, refresh_tokens=keep)
+"""
+
 log = logging.getLogger(__name__)
 
 _BCRYPT_RE = re.compile(r"^\$2[abxy]?\$\d{2}\$[./A-Za-z0-9]{53}$")
@@ -930,8 +948,16 @@ class Flexemarkets:
         token: str | None = None,
         password: str | None = None,
         order_route: OrderRoute | str = OrderRoute.SOCKET,
+        refresh_tokens: RefreshTokens | None = None,
     ):
         """Connect and sign in.
+
+        *refresh_tokens* is where a sign-in kept outside the process is kept --
+        a login file every run of a tool shares -- in place of a credential:
+        the client renews through it at connect and each time its access token
+        runs out, so a refresh token is never presented twice (see
+        :data:`RefreshTokens`). It takes the place of every credential, here
+        and in ``~/.fm/credential``.
 
         *order_route* is how :meth:`send_limit` and :meth:`send_cancel` send
         this client's orders, for its whole life: :attr:`OrderRoute.SOCKET`, the
@@ -958,7 +984,11 @@ class Flexemarkets:
         # A credential the caller names replaces the one ~/.fm/credential holds,
         # whole: a refresh token left over from it would be the one the client
         # signs in with, and every client on the machine would present it (#8).
-        if credential is not None or any(v is not None for v in (account, email, password)):
+        if refresh_tokens is not None and any(
+                v is not None for v in (credential, account, email, token, password)):
+            raise ConfigurationError("refresh_tokens takes the place of a credential; pass one or the other")
+        if (refresh_tokens is not None or credential is not None
+                or any(v is not None for v in (account, email, password))):
             for key in ("account", "email", "password", "token", _REFRESH_TOKEN_PROPERTY):
                 config.pop(key, None)
 
@@ -1018,6 +1048,8 @@ class Flexemarkets:
         # renewal hands back: fm-server takes each once, and one presented twice
         # ends every token renewed from it. None for a client that has none.
         self._refresh_token: str | None = (config.get(_REFRESH_TOKEN_PROPERTY) or "").strip() or None
+        # Where the caller keeps the refresh token, in place of _refresh_token.
+        self._refresh_tokens = refresh_tokens
 
         # Authenticate
         self._token_obj = self._sign_in(config)
@@ -1045,12 +1077,14 @@ class Flexemarkets:
         client_description: str | None = None,
         *,
         order_route: OrderRoute | str = OrderRoute.SOCKET,
+        refresh_tokens: RefreshTokens | None = None,
     ) -> Flexemarkets:
         return cls(
             credential=credential,
             endpoint=endpoint,
             client_description=client_description,
             order_route=order_route,
+            refresh_tokens=refresh_tokens,
         )
 
     # -- properties --------------------------------------------------------
@@ -1124,14 +1158,16 @@ class Flexemarkets:
         carried; if another caller has renewed since, the sign-in is skipped
         and the caller retries with the token now current.
         """
-        if self._credentials is None and self._refresh_token is None:
+        if self._credentials is None and self._refresh_token is None and self._refresh_tokens is None:
             return False
         with self._renew_lock:
             if presented != self._bearer_token():
                 return True
             try:
                 token = self._sign_in(self._credentials or {})
-            except FlexemarketsError:
+            except (FlexemarketsError, OSError):
+                # OSError: the caller's refresh_tokens could not read or keep
+                # its token, which fails the renewal as a refusal does.
                 return False
             self._token_obj = token
             return True
@@ -1276,19 +1312,48 @@ class Flexemarkets:
         handed a refresh token of its own, not the participant's access token,
         which stops working after hours while the robot runs on.
         """
-        resp = self._exchange(
-            "POST",
-            _v1(self._endpoint, "/tokens/renew"),
-            json={"refreshToken": self._refresh_token},
-            headers={"Accept": "application/json"},
-        )
-        _check_response(resp)
-        data = _object(_json(resp))
+        data = self._renewal(self._refresh_token or "")
         if data.get("refreshToken"):
             self._refresh_token = data["refreshToken"]
         return _parse_token(data)
 
+    def _renew_through_keeper(self) -> Token:
+        """Renew through the caller's :data:`RefreshTokens`, which reads the
+        kept refresh token, has it exchanged here, and keeps the next: all three
+        under its own lock, so two processes sharing a sign-in never present
+        one twice."""
+        renewals: list[dict[str, Any]] = []
+
+        def exchange(refresh_token: str) -> str:
+            if renewals:
+                raise RuntimeError("refresh_tokens exchanged twice; it must exchange once")
+            if not refresh_token or not refresh_token.strip():
+                raise ConfigurationError("refresh_tokens gave no refresh token to exchange")
+            data = self._renewal(refresh_token.strip())
+            renewals.append(data)
+            return str(data.get("refreshToken") or "")
+
+        assert self._refresh_tokens is not None
+        self._refresh_tokens(exchange)
+        if not renewals:
+            raise ConfigurationError("refresh_tokens returned without exchanging a refresh token")
+        return _parse_token(renewals[0])
+
+    def _renewal(self, refresh_token: str) -> dict[str, Any]:
+        """Present *refresh_token* once to ``/tokens/renew``: a sign-in, and
+        the next refresh token."""
+        resp = self._exchange(
+            "POST",
+            _v1(self._endpoint, "/tokens/renew"),
+            json={"refreshToken": refresh_token},
+            headers={"Accept": "application/json"},
+        )
+        _check_response(resp)
+        return _object(_json(resp))
+
     def _sign_in(self, config: dict[str, str]) -> Token:
+        if self._refresh_tokens is not None:
+            return self._renew_through_keeper()
         if self._refresh_token is not None:
             return self._renew_with_refresh_token()
         tok = config.get("token", "")
