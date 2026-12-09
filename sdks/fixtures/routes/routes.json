@@ -1494,6 +1494,50 @@
       ]
     },
     {
+      "call": "configureRobotParameter",
+      "args": {
+        "marketplaceId": 1,
+        "robotId": "fm-maker-mvo",
+        "paramName": "penalty",
+        "value": "",
+        "control": {
+          "min": 0.01,
+          "max": 0.05,
+          "step": 0.01
+        }
+      },
+      "why": "A range with no default (fm-server 4.61) is an empty value beside the bounds: each participant picks their own start. An SDK that dropped the empty value, or sent null, would ask the server for something else.",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/marketplaces/1/robots/fm-maker-mvo/parameters/penalty",
+          "contentType": "application/json",
+          "body": {
+            "value": "",
+            "min": 0.01,
+            "max": 0.05,
+            "step": 0.01
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 4,
+              "marketplaceId": 1,
+              "robotId": "fm-maker-mvo",
+              "paramName": "penalty",
+              "value": "",
+              "exposed": true,
+              "control": {
+                "min": 0.01,
+                "max": 0.05,
+                "step": 0.01
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "call": "signup",
       "args": {
         "accountName": "acme",

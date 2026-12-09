@@ -585,10 +585,16 @@ fm.configureRobotParameter(marketplaceId, "fm-maker-mvo", "penalty", "0.03", nul
 // Or exposed between 0.01 and 0.05, starting at 0.03.
 fm.configureRobotParameter(marketplaceId, "fm-maker-mvo", "penalty", "0.03",
         new RobotParameterControl(new BigDecimal("0.01"), new BigDecimal("0.05"), new BigDecimal("0.01")));
+
+// Or exposed with no starting value: each participant picks their own.
+fm.configureRobotParameter(marketplaceId, "fm-maker-mvo", "penalty", "",
+        new RobotParameterControl(new BigDecimal("0.01"), new BigDecimal("0.05"), new BigDecimal("0.01")));
 ```
 
 A null `control` is fixed, and the SDK then sends the value alone: the server
-reads any bound as a control. `MarketplaceRobot.configuration` lists only the
+reads any bound as a control. An empty value with a range (fm-server 4.61) gives no
+starting point: a launch is refused, naming the range, until the participant
+picks a value. `MarketplaceRobot.configuration` lists only the
 parameters a manager has set; one with no entry runs on the manifest's
 `defaultValue` (the wire's `default`) and is not shown to participants.
 `RobotParameter.min`/`max` are the robot's hard bounds, null when it declares

@@ -104,6 +104,11 @@ order filling at once as far as its limit allows and the rest cancelled.
 - **Java implementers** of `Reading` and `Administration` inherit `curve` and
   `createLmsrMarket` as defaults that refuse.
 
+A robot parameter opened with a range may have no starting value (fm-server
+4.61): `configureRobotParameter` with an empty value beside the control. Each
+participant picks their own, and a launch without one is refused, naming the
+range. No signature changes; the SDKs already sent the empty value.
+
 ## 0.28: from 0.27.x
 
 fm-server 4.61 lets a manager open a robot parameter that is not a number --
