@@ -884,6 +884,9 @@ EXPORT_EXEMPTIONS: dict[str, str] = {
     "StudyViews":           "the study views the SDK ships, read by the study CLIs and the server -- both JVM; a browser gets the document from the server, so there is nothing for Python or TypeScript to hold",
     "StudyView":            "the record StudyViews hands back, same reason",
 
+    # Python and TypeScript only, by design (fm-sdk#15).
+    "Logger":               "what connect takes in place of console or the module loggers; Java's System.Logger already writes wherever the application configured, so a Java client takes none",
+
     # Members in Java, top-level names in the other two.
     "NO_SEQ":               "Snapshot.NO_SEQ in Java, a module constant in Python and TypeScript",
     "SESSION_STATE_INIT":   "Session.State enum in Java, string constants in TypeScript",
