@@ -455,6 +455,11 @@ function parseRobotParameter(data: JsonObject): RobotParameter {
   };
 }
 
+/** A control's bound: a number, or null on an open control, which has none. */
+function _bound(value: unknown): number | null {
+  return value === null || value === undefined ? null : Number(value);
+}
+
 export function parseRobotParameterConfig(data: JsonObject): RobotParameterConfig {
   requireObject(data);
   const control = (data.control as JsonObject | null | undefined) ?? null;
@@ -465,7 +470,7 @@ export function parseRobotParameterConfig(data: JsonObject): RobotParameterConfi
     value: (data.value as string) ?? "",
     control: control === null
       ? null
-      : { min: Number(control.min), max: Number(control.max), step: Number(control.step) },
+      : { min: _bound(control.min), max: _bound(control.max), step: _bound(control.step) },
     exposed: data.exposed === true,
   };
 }
@@ -2548,12 +2553,14 @@ export class Flexemarkets {
    *
    * A null `control` fixes the value: participants launching the robot see it
    * read-only. A control exposes it within that range, starting at `value`,
-   * which must lie inside it. The server refuses a parameter the robot does
+   * which must lie inside it; one with no bounds opens a market symbol or group
+   * for participants to choose. The server refuses a parameter the robot does
    * not declare, a platform parameter, and a range outside the robot's own
    * bounds.
    *
    * The control goes up flat beside the value, and a fixed parameter sends the
-   * value alone: the server reads any bound as a control.
+   * value alone: the server reads any bound as a control, and no bounds as
+   * fixed unless the body says `open`.
    */
   async configureRobotParameter(
     marketplaceId: number,
@@ -2564,9 +2571,13 @@ export class Flexemarkets {
   ): Promise<RobotParameterConfig> {
     const body: JsonObject = { value };
     if (control !== null) {
-      body.min = control.min;
-      body.max = control.max;
-      body.step = control.step;
+      if (control.min === null && control.max === null && control.step === null) {
+        body.open = true;
+      } else {
+        body.min = control.min;
+        body.max = control.max;
+        body.step = control.step;
+      }
     }
     const url = `${this._marketplace(marketplaceId)}/robots/${encodeURIComponent(robotId)}`
       + `/parameters/${encodeURIComponent(paramName)}`;
