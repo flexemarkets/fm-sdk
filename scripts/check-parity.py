@@ -269,6 +269,10 @@ ARITY_EXEMPTIONS: dict[str, str] = {
     "createMarket":
         "The unit grid and privateMarket default in Python and TypeScript; "
         "Java has no default arguments and takes all six.",
+    "createLmsrMarket":
+        "The depth and levels default in Python and TypeScript, to the "
+        "server's; Java has no default arguments and takes all seven, null "
+        "for the server's.",
     "createCallMarket":
         "The unit grid, interval, carry and book default in Python and "
         "TypeScript; Java has no default arguments, and takes seven, or eight "
@@ -895,6 +899,8 @@ EXPORT_EXEMPTIONS: dict[str, str] = {
     "SESSION_STATE_CLOSED": "same",
     "MARKET_MECHANISM_CONTINUOUS":  "Market.MECHANISM_CONTINUOUS in Java and Python, string constants in TypeScript",
     "MARKET_MECHANISM_CALL":        "same",
+    "MARKET_MECHANISM_LMSR":        "same",
+    "Rung":                 "MarketCurve.Rung in Java, a top-level type in Python and TypeScript",
     "MARKET_CALL_BOOK_SEALED":      "Market.CALL_BOOK_SEALED in Java and Python, string constants in TypeScript",
     "MARKET_CALL_BOOK_INDICATIVE":  "same",
     "MARKET_RATIONING_TIME":        "Market.RATIONING_TIME in Java and Python, string constants in TypeScript",
@@ -915,6 +921,7 @@ EXPORT_EXEMPTIONS: dict[str, str] = {
     "unitRound":         "Market.unitRound() in Java",
     "isCall":            "Market.isCall() in Java, Market.is_call() in Python",
     "showsIndicative":   "Market.showsIndicative() in Java, Market.shows_indicative() in Python",
+    "isLmsr":            "Market.isLmsr() in Java, Market.is_lmsr() in Python",
     "unitGrid":          "Market.unitGrid() in Java",
     "tickRound":         "TickGrid arithmetic, package-private in Java",
     "gridRound":         "TickGrid arithmetic, package-private in Java",

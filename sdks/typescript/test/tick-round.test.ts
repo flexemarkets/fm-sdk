@@ -39,6 +39,8 @@ function market(minimum: number, maximum: number, tick: number): Market {
     mechanism: "CONTINUOUS", callIntervalSeconds: null, callCarry: true, priceDecimals: 0, unitDecimals: 0,
     callBook: "SEALED",
     callRationing: "TIME",
+    lmsrDepth: null,
+    lmsrLevels: null,
   };
 }
 

@@ -1872,6 +1872,111 @@
       ]
     },
     {
+      "call": "createLmsrMarket",
+      "args": {
+        "marketplaceId": 1,
+        "symbol": "RAIN",
+        "name": "Rain",
+        "price": {
+          "minimum": 1,
+          "maximum": 99,
+          "tick": 1
+        },
+        "unitMaximum": 1000,
+        "depth": 30,
+        "levels": 7
+      },
+      "why": "An LMSR market says its mechanism, depth and levels in the create, with whole units from 1 (fm-server#1109); a depth left out of the body is the server's 20, and a market made deeper than asked loses its house more than the manager meant to put up.",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/v1/marketplaces/1/markets",
+          "body": {
+            "symbol": "RAIN",
+            "name": "Rain",
+            "priceMinimum": 1,
+            "priceMaximum": 99,
+            "priceTick": 1,
+            "unitMinimum": 1,
+            "unitMaximum": 1000,
+            "unitTick": 1,
+            "privateMarket": false,
+            "mechanism": "LMSR",
+            "lmsrDepth": 30,
+            "lmsrLevels": 7
+          },
+          "contentType": "application/json",
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 14,
+              "marketplaceId": 1,
+              "symbol": "RAIN",
+              "name": "Rain",
+              "priceMinimum": 1,
+              "priceMaximum": 99,
+              "priceTick": 1,
+              "unitMinimum": 1,
+              "unitMaximum": 1000,
+              "unitTick": 1,
+              "privateMarket": false,
+              "mechanism": "LMSR",
+              "lmsrDepth": 30,
+              "lmsrLevels": 7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "call": "createLmsrMarket",
+      "args": {
+        "marketplaceId": 1,
+        "symbol": "RAIN",
+        "name": "Rain",
+        "price": {
+          "minimum": 1,
+          "maximum": 99,
+          "tick": 1
+        },
+        "unitMaximum": 1000
+      },
+      "why": "Depth and levels are optional: left out, the create still says LMSR with whole units from 1, and the market comes back with the server's 20 and 5.",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/v1/marketplaces/1/markets",
+          "body": {
+            "symbol": "RAIN",
+            "name": "Rain",
+            "mechanism": "LMSR",
+            "unitMinimum": 1,
+            "unitTick": 1
+          },
+          "contentType": "application/json",
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 14,
+              "marketplaceId": 1,
+              "symbol": "RAIN",
+              "name": "Rain",
+              "priceMinimum": 1,
+              "priceMaximum": 99,
+              "priceTick": 1,
+              "unitMinimum": 1,
+              "unitMaximum": 1000,
+              "unitTick": 1,
+              "privateMarket": false,
+              "mechanism": "LMSR",
+              "lmsrDepth": 20,
+              "lmsrLevels": 5
+            }
+          }
+        }
+      ]
+    },
+    {
       "call": "clearNow",
       "args": {
         "marketplaceId": 1,
@@ -1978,6 +2083,77 @@
               "volume": 4,
               "seq": 9,
               "at": "2026-10-25T09:00:03.500"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "call": "curve",
+      "args": {
+        "marketplaceId": 1,
+        "marketId": 14
+      },
+      "why": "Where an LMSR market is on its curve is the market's, so it hangs off the market (fm-server#1109), as the indicative price does; a client reads it on subscribe and then applies MARKET-CURVE frames with a higher seq.",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/v1/marketplaces/1/markets/14/curve",
+          "response": {
+            "status": 200,
+            "body": {
+              "marketplaceId": 1,
+              "marketId": 14,
+              "sessionId": 77,
+              "q": 10,
+              "depth": 20,
+              "price": 62,
+              "asks": [
+                {
+                  "price": 63,
+                  "units": 1
+                },
+                {
+                  "price": 64,
+                  "units": 1
+                },
+                {
+                  "price": 66,
+                  "units": 1
+                },
+                {
+                  "price": 67,
+                  "units": 1
+                },
+                {
+                  "price": 68,
+                  "units": 1
+                }
+              ],
+              "bids": [
+                {
+                  "price": 61,
+                  "units": 1
+                },
+                {
+                  "price": 60,
+                  "units": 1
+                },
+                {
+                  "price": 59,
+                  "units": 1
+                },
+                {
+                  "price": 58,
+                  "units": 1
+                },
+                {
+                  "price": 56,
+                  "units": 1
+                }
+              ],
+              "seq": 3,
+              "at": "2026-12-09T19:45:12.423276Z"
             }
           }
         }

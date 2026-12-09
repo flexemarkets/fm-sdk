@@ -2015,6 +2015,14 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "lmsrDepth" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lmsrLevels" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "marketplaceId" : {
             "format" : "int64",
             "type" : "integer"
@@ -2152,6 +2160,14 @@
           "description" : {
             "type" : "string"
           },
+          "lmsrDepth" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lmsrLevels" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "mechanism" : {
             "type" : "string"
           },
@@ -2198,6 +2214,56 @@
           }
         },
         "required" : [ "priceMaximum", "priceMinimum", "priceTick", "privateMarket", "unitMaximum", "unitMinimum", "unitTick" ],
+        "type" : "object"
+      },
+      "MarketCurve" : {
+        "properties" : {
+          "asks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Rung"
+            },
+            "type" : "array"
+          },
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "bids" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Rung"
+            },
+            "type" : "array"
+          },
+          "depth" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "marketId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "marketplaceId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "price" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "q" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "seq" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sessionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "depth", "marketId", "marketplaceId", "price", "q", "seq", "sessionId" ],
         "type" : "object"
       },
       "MarketSpec" : {
@@ -3998,6 +4064,20 @@
             "$ref" : "#/components/schemas/SeriesWindow"
           }
         },
+        "type" : "object"
+      },
+      "Rung" : {
+        "properties" : {
+          "price" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "units" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "price", "units" ],
         "type" : "object"
       },
       "Second" : {
@@ -10120,6 +10200,50 @@
         "x-superseded" : {
           "by" : "/api/v1/marketplaces/{id}/calls",
           "since" : "2026-10-27"
+        }
+      }
+    },
+    "/api/v1/marketplaces/{id}/markets/{marketId}/curve" : {
+      "get" : {
+        "operationId" : "MarketplaceV1Controller_curve",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marketId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MarketCurve"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
         }
       }
     },

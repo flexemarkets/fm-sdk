@@ -250,6 +250,7 @@ way the last one did:
 | `DELETE markets/{marketId}` | manager | remove a market no order has used |
 | `GET participants` | user | the participants the caller may name in a private order: `{name}`, and `userId` for a manager |
 | `POST calls` | manager | Clear now: `{"marketId": ...}` calls that call-auction market, while a session is open; 201 with the call (fm-server 4.17; `POST markets/{marketId}/calls` before) |
+| `GET markets/{marketId}/curve` | user | where an `LMSR` market is on its curve: `{marketplaceId, marketId, sessionId, q, depth, price, asks, bids, seq, at}`, each rung `{price, units}`, nearest first; refused for any other market, or with no open session (fm-server#1109) |
 | `GET markets/{marketId}/indicative` | user | what an `INDICATIVE` call market's book would clear at now: `{marketplaceId, marketId, sessionId, price, volume, seq, at}`, `price` null when nothing crosses; refused for a sealed or continuous market, or with no open session (fm-server 4.17) |
 | `GET calls` | manager | every call the marketplace's call markets have made, oldest first; `?sessions=` for one session's (`?sessionId=` before 4.17); `Accept: text/csv` for the same as CSV |
 
@@ -312,6 +313,27 @@ keeps its own.
 `showsIndicative(market)` whether it publishes its indicative price, which
 `indicative(marketplaceId, marketId)` reads in all three and the stream
 delivers as a `CallIndicative`.
+
+A market whose `mechanism` is `LMSR` (fm-server#1109) trades against a house
+that prices it on Hanson's logarithmic market scoring rule, so a prediction
+market works with one participant. Every order fills at once, a unit at a time
+at each unit's price on the curve, rounded to the tick (up to buy, down to
+sell), as far as its limit or the range allows, and the rest is cancelled;
+nothing rests, a fill-or-kill the curve cannot fill whole is refused, and so
+is a `CANCEL`. Its `lmsrDepth` is b, 1 to 200 units, how many units bought
+move the price from one half to about 0.73 (20 when the server does not say),
+and `lmsrLevels` how many prices it shows each way (5); both are null for any
+other market. It opens at one half, its range must include one half, and its
+units are whole. The house's orders say `LMSR` in `clientDescription`; the
+trades are ordinary trades. A client reads the curve on subscribe with
+`GET markets/{marketId}/curve` and then applies `MARKET-CURVE` frames with a
+higher `seq` for the same session.
+
+| | add an LMSR market | its curve | is it one |
+|---|---|---|---|
+| Java | `createLmsrMarket(marketplaceId, symbol, name, price, long unitMaximum, Integer depth, Integer levels)` | `MarketCurve curve(marketplaceId, marketId)` | `Market.isLmsr()` |
+| Python | `create_lmsr_market(marketplace_id, symbol, name, price, unit_maximum, depth=None, levels=None)` | `curve(marketplace_id, market_id)` | `Market.is_lmsr()` |
+| TypeScript | `createLmsrMarket(marketplaceId, symbol, name, price, unitMaximum, depth?, levels?)` | `curve(marketplaceId, marketId)` | `isLmsr(market)` |
 
 ### Sessions
 
@@ -791,6 +813,7 @@ Every frame carries a `message-type` header naming the payload:
 | `SERIES-UPDATE` | a market's sampled price series on one period grid: a snapshot in the subscribe burst, then one point per boundary (topic) |
 | `WIDGETS-UPDATE` | pushed widgets: a snapshot of what the recipient may see in the subscribe burst, then upserts and removals (topic for the marketplace's, user queue for their own) |
 | `CALL-UPDATE` | a call of a call-auction market, as `GET calls` answers each (topic); its trades come as an `ORDERS-UPDATE`. The stream delivers it as a `MarketCall` |
+| `MARKET-CURVE` | where an `LMSR` market is on its curve, as `GET markets/{marketId}/curve` answers it (topic), after each batch that moved it. The stream delivers it as a `MarketCurve`; keep the highest `seq` per session |
 | `CALL-INDICATIVE` | what an `INDICATIVE` call market's book would clear at now, as `GET markets/{marketId}/indicative` answers it (topic), sent only when it changed. The stream delivers it as a `CallIndicative`; keep the highest `seq` per session |
 | `ORDER-REJECTED` | an order sent on the socket and refused: REST's failure body, with a `submission-id` header (user queue) |
 | `ORDER-ACCEPTED` | an order sent on the socket again, already placed: the order, with a `submission-id` header (user queue) |

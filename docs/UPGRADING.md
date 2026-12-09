@@ -6,7 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
-| [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break; TypeScript and Python take a host's logger at connect; fm-spi 0.0.21: a parameter's `unit` is checked (`price`, `price-width`), and study contract 0.7 adds `shape`, `fills` and `caveat` |
+| [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break; TypeScript and Python take a host's logger at connect; LMSR markets (fm-server#1109), their curve read and streamed; a required field pair on TypeScript's `Market`; Java record patterns over `Market` break; fm-spi 0.0.21: a parameter's `unit` is checked (`price`, `price-width`), and study contract 0.7 adds `shape`, `fills` and `caveat` |
 | [0.28](#028-from-027x) | additive: a sign-in kept outside the process renews through the caller (`RefreshTokens`); a robot parameter control with no bounds opens it for participants (fm-server 4.61), and one read back keeps null bounds; acting as another account asks for a token that may write, which fm-server 4.61 requires for a change; TypeScript's `RobotParameterControl` bounds may be null |
 | [0.27](#027-from-026x) | additive: Clear all (`clearAll`) and the calls it groups (`MarketCall.callGroup`), and a marketplace's shared call interval (fm-server 4.48); a close the server never answers lets go after 1 s in Python and TypeScript; TypeScript needs `ws` 8.19 or later; required fields on TypeScript's `MarketCall` and `Marketplace`; Java record patterns over both break |
 | [0.26](#026-from-025x) | additive: `signup` can name the legal documents the owner accepts; a server that publishes Terms of Service (fm-server 4.37) refuses a sign-up that accepts none, so code that signs up must pass them; Java implementers of `Administration` inherit a default that refuses |
@@ -85,6 +85,24 @@ host's own logger (fm-sdk#15). Nothing changes for a caller that passes none.
   and `fm.events` loggers; an adapter per robot puts its name on every line.
 - **Java:** unchanged. `System.Logger` already writes wherever the application
   configured.
+
+LMSR markets (fm-server#1109): a market whose `mechanism` is `LMSR` trades
+against a house at the prices of the logarithmic market scoring rule, every
+order filling at once as far as its limit allows and the rest cancelled.
+
+- **A robot:** `Market.isLmsr()` (`is_lmsr()`, `isLmsr(market)`) says a market
+  is one; a bid there never rests, so a robot that waits for its order to
+  appear in the book waits for ever. `curve(marketplaceId, marketId)` reads
+  the prices where a book would be, and the stream delivers each move as a
+  `MarketCurve`: keep the highest `seq` per session.
+- **A manager's code:** `createLmsrMarket` makes one, with whole units, depth
+  and levels optional in Python and TypeScript.
+- **Code that builds a `Market`:** Java's nineteen-argument constructor stays
+  and makes no LMSR market; a record pattern over `Market` gains two
+  components, `lmsrDepth` and `lmsrLevels`. A TypeScript `Market` literal needs
+  both, null for a market that is not LMSR.
+- **Java implementers** of `Reading` and `Administration` inherit `curve` and
+  `createLmsrMarket` as defaults that refuse.
 
 ## 0.28: from 0.27.x
 

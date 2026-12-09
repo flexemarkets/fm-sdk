@@ -275,9 +275,22 @@ class Market:
     # prices always trade whole. Time when the server does not say, as every
     # call cleared before fm-server 4.31.
     call_rationing: str = "TIME"
+    # For an LMSR market, b in units: how many units bought move its price
+    # from one half to about 0.73. None for any other market; 20 for an LMSR
+    # market that does not say.
+    lmsr_depth: int | None = None
+    # For an LMSR market, how many of the curve's prices it shows each way
+    # (MarketCurve). None for any other market; 5 for one that does not say.
+    lmsr_levels: int | None = None
 
     MECHANISM_CONTINUOUS = "CONTINUOUS"
     MECHANISM_CALL = "CALL"
+    # The market trades against a house that prices it on the logarithmic
+    # market scoring rule (fm-server#1109): every order fills at once, a unit
+    # at a time at each unit's price on the curve, as far as its limit
+    # allows, and the rest is cancelled. Nothing rests; MarketCurve shows the
+    # prices where a book would be.
+    MECHANISM_LMSR = "LMSR"
     CALL_BOOK_SEALED = "SEALED"
     CALL_BOOK_INDICATIVE = "INDICATIVE"
     # The earlier order first, the last in part.
@@ -295,6 +308,13 @@ class Market:
         call rather than trading, and a participant sees only their own resting
         orders."""
         return self.mechanism == Market.MECHANISM_CALL
+
+    def is_lmsr(self) -> bool:
+        """Whether this market trades against an LMSR house: an order fills at
+        once at the curve's prices and the rest is cancelled.
+        :meth:`Flexemarkets.curve` reads where it is, and the stream delivers
+        each move as a :class:`MarketCurve`."""
+        return self.mechanism == Market.MECHANISM_LMSR
 
     def shows_indicative(self) -> bool:
         """Whether this is a call market that publishes the price its book
@@ -393,6 +413,45 @@ class CallIndicative:
     volume: int = 0
     # Rises with each change in the market; 0 for a value read before any was
     # published.
+    seq: int = 0
+    # When it was worked out.
+    at: "datetime | None" = None
+
+
+@dataclass
+class Rung:
+    """One price on an LMSR market's curve, and the units the house trades there."""
+    # The price, in the market's price steps.
+    price: int = 0
+    units: int = 0
+
+
+@dataclass
+class MarketCurve:
+    """Where an LMSR market is on its curve: the prices shown where a book
+    would be. They are computed from the house's position, never resting
+    orders, so an order at an ask buys there now.
+
+    The server publishes it after each batch of orders that moved the market.
+    Two values can arrive out of order, so keep the one with the highest
+    ``seq`` for the session: read it on subscribe, then apply only values with
+    a higher ``seq``.
+    """
+    marketplace_id: int = 0
+    market_id: int = 0
+    # The session it is the curve of.
+    session_id: int = 0
+    # The house's net units sold; 0 is where every market opens, at one half.
+    q: int = 0
+    # b, in units: how many move the price from one half to about 0.73.
+    depth: int = 0
+    # The curve's price at q, the probability it says, on the market's tick.
+    price: int = 0
+    # The prices a participant buys at, nearest first, units merged at equal prices.
+    asks: list[Rung] = field(default_factory=list)
+    # The prices a participant sells at, nearest first.
+    bids: list[Rung] = field(default_factory=list)
+    # Rises with each move; 0 for a value read before any was published.
     seq: int = 0
     # When it was worked out.
     at: "datetime | None" = None

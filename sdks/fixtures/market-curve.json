@@ -1,0 +1,117 @@
+{
+  "type": "MarketCurve",
+  "why": "Where an LMSR market is on its curve, which a robot quotes against and fm-ui shows where the book would be. Without seq a client cannot tell a stale value from a new one, since two pushes can arrive out of order; without the rungs' units a client cannot tell what an order at an ask buys.",
+  "source": {
+    "constructed": "fm-server's MarketCurve record (#1109) as GET /marketplaces/{id}/markets/{marketId}/curve and the MARKET-CURVE frame both send it: depth 20, ten units bought, the five next prices each way, at with a Z and microseconds, as the server writes it."
+  },
+  "payload": {
+    "marketplaceId": 3050,
+    "marketId": 14,
+    "sessionId": 77,
+    "q": 10,
+    "depth": 20,
+    "price": 62,
+    "asks": [
+      {
+        "price": 63,
+        "units": 1
+      },
+      {
+        "price": 64,
+        "units": 1
+      },
+      {
+        "price": 66,
+        "units": 1
+      },
+      {
+        "price": 67,
+        "units": 1
+      },
+      {
+        "price": 68,
+        "units": 1
+      }
+    ],
+    "bids": [
+      {
+        "price": 61,
+        "units": 1
+      },
+      {
+        "price": 60,
+        "units": 1
+      },
+      {
+        "price": 59,
+        "units": 1
+      },
+      {
+        "price": 58,
+        "units": 1
+      },
+      {
+        "price": 56,
+        "units": 1
+      }
+    ],
+    "seq": 3,
+    "at": "2026-12-09T19:45:12.423276Z"
+  },
+  "expect": {
+    "marketplaceId": 3050,
+    "marketId": 14,
+    "sessionId": 77,
+    "q": 10,
+    "depth": 20,
+    "price": 62,
+    "seq": 3,
+    "at": {
+      "epochMilli": 1796845512423
+    },
+    "asks": [
+      {
+        "price": 63,
+        "units": 1
+      },
+      {
+        "price": 64,
+        "units": 1
+      },
+      {
+        "price": 66,
+        "units": 1
+      },
+      {
+        "price": 67,
+        "units": 1
+      },
+      {
+        "price": 68,
+        "units": 1
+      }
+    ],
+    "bids": [
+      {
+        "price": 61,
+        "units": 1
+      },
+      {
+        "price": 60,
+        "units": 1
+      },
+      {
+        "price": 59,
+        "units": 1
+      },
+      {
+        "price": 58,
+        "units": 1
+      },
+      {
+        "price": 56,
+        "units": 1
+      }
+    ]
+  }
+}

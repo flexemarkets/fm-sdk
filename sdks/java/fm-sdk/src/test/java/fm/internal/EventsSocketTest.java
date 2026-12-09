@@ -486,6 +486,26 @@ class EventsSocketTest {
         assertThat(uncrossed.seq()).isEqualTo(10L);
     }
 
+    /** Where an LMSR market is on its curve arrives as sent, its rungs and seq kept. */
+    @Test
+    @Timeout(20)
+    void anLmsrCurveArrivesWithItsRungsAndSeq() throws Exception {
+        connected();
+        _Connection socket = server.connection(0);
+
+        socket.send(message("MARKET-CURVE", null, "{\"marketplaceId\":7,\"marketId\":12,\"sessionId\":30,\"q\":10,"
+                + "\"depth\":20,\"price\":62,\"asks\":[{\"price\":63,\"units\":1},{\"price\":64,\"units\":1}],"
+                + "\"bids\":[{\"price\":61,\"units\":1}],\"seq\":3,\"at\":\"2026-12-09T19:45:12.423276Z\"}"));
+
+        var curve = (fm.model.MarketCurve) next();
+        assertThat(curve.q()).isEqualTo(10L);
+        assertThat(curve.price()).isEqualTo(62L);
+        assertThat(curve.asks()).extracting(fm.model.MarketCurve.Rung::price).containsExactly(63L, 64L);
+        assertThat(curve.bids()).containsExactly(new fm.model.MarketCurve.Rung(61, 1));
+        assertThat(curve.seq()).isEqualTo(3L);
+        assertThat(curve.at()).isEqualTo(java.time.Instant.parse("2026-12-09T19:45:12.423276Z"));
+    }
+
     /**
      * What this client does not read is skipped, not queued: a frame that is
      * not a MESSAGE, even one carrying a message-type, and a MESSAGE of a type

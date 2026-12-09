@@ -274,10 +274,29 @@ export interface Market {
    * server does not say, as every call cleared before fm-server 4.31.
    */
   callRationing: string;
+  /**
+   * For an {@link MARKET_MECHANISM_LMSR LMSR} market, b in units: how many
+   * units bought move its price from one half to about 0.73. Null for any
+   * other market; 20 for an LMSR market that does not say.
+   */
+  lmsrDepth: number | null;
+  /**
+   * For an LMSR market, how many of the curve's prices it shows each way
+   * ({@link MarketCurve}). Null for any other market; 5 for one that does not say.
+   */
+  lmsrLevels: number | null;
 }
 
 export const MARKET_MECHANISM_CONTINUOUS = "CONTINUOUS";
 export const MARKET_MECHANISM_CALL = "CALL";
+/**
+ * The market trades against a house that prices it on the logarithmic
+ * market scoring rule (fm-server#1109): every order fills at once, a unit at
+ * a time at each unit's price on the curve, as far as its limit allows, and
+ * the rest is cancelled. Nothing rests; {@link MarketCurve} shows the prices
+ * where a book would be.
+ */
+export const MARKET_MECHANISM_LMSR = "LMSR";
 export const MARKET_CALL_BOOK_SEALED = "SEALED";
 export const MARKET_CALL_BOOK_INDICATIVE = "INDICATIVE";
 /** A call's margin goes by time: the earlier order first, the last in part. */
@@ -302,6 +321,15 @@ export const MARKET_RATIONING_RANDOM = "RANDOM";
  */
 export function isCall(market: Market): boolean {
   return market.mechanism === MARKET_MECHANISM_CALL;
+}
+
+/**
+ * Whether `market` trades against an LMSR house: an order fills at once at
+ * the curve's prices and the rest is cancelled. `curve()` reads where it is,
+ * and the stream delivers each move as a {@link MarketCurve}.
+ */
+export function isLmsr(market: Market): boolean {
+  return market.mechanism === MARKET_MECHANISM_LMSR;
 }
 
 /**
@@ -397,6 +425,44 @@ export interface CallIndicative {
   /** Units that would trade there; 0 when nothing crosses. */
   volume: number;
   /** Rises with each change in the market; 0 for a value read before any was published. */
+  seq: number;
+  /** When it was worked out. */
+  at: Date | null;
+}
+
+/** One price on an LMSR market's curve, and the units the house trades there. */
+export interface Rung {
+  /** The price, in the market's price steps. */
+  price: number;
+  units: number;
+}
+
+/**
+ * Where an {@link MARKET_MECHANISM_LMSR LMSR} market is on its curve: the
+ * prices shown where a book would be. They are computed from the house's
+ * position, never resting orders, so an order at an ask buys there now.
+ *
+ * The server publishes it after each batch of orders that moved the market.
+ * Two values can arrive out of order, so keep the one with the highest `seq`
+ * for the session: read it on subscribe, then apply only values with a
+ * higher `seq`.
+ */
+export interface MarketCurve {
+  marketplaceId: number;
+  marketId: number;
+  /** The session it is the curve of. */
+  sessionId: number;
+  /** The house's net units sold; 0 is where every market opens, at one half. */
+  q: number;
+  /** b, in units: how many move the price from one half to about 0.73. */
+  depth: number;
+  /** The curve's price at q, the probability it says, on the market's tick. */
+  price: number;
+  /** The prices a participant buys at, nearest first, units merged at equal prices. */
+  asks: Rung[];
+  /** The prices a participant sells at, nearest first. */
+  bids: Rung[];
+  /** Rises with each move; 0 for a value read before any was published. */
   seq: number;
   /** When it was worked out. */
   at: Date | null;

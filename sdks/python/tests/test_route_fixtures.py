@@ -71,6 +71,9 @@ CALLS: dict[str, Callable[[Flexemarkets, dict[str, Any], Path], Any]] = {
         a["marketplaceId"], a["symbol"], a["name"], _grid(a["price"]), _grid(a["units"]),
         a["intervalSeconds"], a["carry"], a.get("callBook"), a.get("callRationing")),
     "calls": lambda fm, a, _: fm.calls(a["marketplaceId"], a.get("sessionId")),
+    "createLmsrMarket": lambda fm, a, _: fm.create_lmsr_market(
+        a["marketplaceId"], a["symbol"], a["name"], _grid(a["price"]), a["unitMaximum"],
+        a.get("depth"), a.get("levels")),
     "createUser": lambda fm, a, _: fm.create_user(
         a["email"], a["password"], a["firstName"], a["lastName"], *a["roles"]),
     "allocate": lambda fm, a, _: fm.allocate(

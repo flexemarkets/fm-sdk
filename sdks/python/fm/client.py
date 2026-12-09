@@ -60,6 +60,8 @@ from .types import (
     Allotment,
     Approval,
     CallIndicative,
+    MarketCurve,
+    Rung,
     CurrentSession,
     ClientConnection,
     Holding,
@@ -282,6 +284,7 @@ def _parse_market(data: dict[str, Any]) -> Market:
         unit_decimals=_or_default(data.get("unitDecimals"), Decimals.DEFAULT_UNIT_DECIMALS),
         call_book=data.get("callBook") or Market.CALL_BOOK_SEALED,
         call_rationing=data.get("callRationing") or Market.RATIONING_TIME,
+        **_lmsr_settings(data),
     )
 
 
@@ -300,6 +303,35 @@ def _parse_current_session(data: dict[str, Any]) -> CurrentSession:
         marketplace_id=data.get("marketplaceId", 0),
         session_id=data.get("sessionId", 0),
         state=data.get("state", ""),
+    )
+
+
+def _lmsr_settings(data: dict[str, Any]) -> dict[str, int | None]:
+    """An LMSR market's depth and levels, the server's 20 and 5 when it does
+    not say; None for any other market."""
+    depth, levels = data.get("lmsrDepth"), data.get("lmsrLevels")
+    if data.get("mechanism") == Market.MECHANISM_LMSR:
+        depth = 20 if depth is None else depth
+        levels = 5 if levels is None else levels
+    return {"lmsr_depth": depth, "lmsr_levels": levels}
+
+
+@_reads_an_answer
+def _parse_market_curve(data: dict[str, Any]) -> MarketCurve:
+    def rungs(value: Any) -> list[Rung]:
+        return [Rung(price=r.get("price", 0), units=r.get("units", 0)) for r in (value or [])]
+
+    return MarketCurve(
+        marketplace_id=data.get("marketplaceId", 0),
+        market_id=data.get("marketId", 0),
+        session_id=data.get("sessionId", 0),
+        q=data.get("q", 0),
+        depth=data.get("depth", 0),
+        price=data.get("price", 0),
+        asks=rungs(data.get("asks")),
+        bids=rungs(data.get("bids")),
+        seq=data.get("seq", 0),
+        at=_timestamp(data.get("at")),
     )
 
 
@@ -1644,6 +1676,18 @@ class Flexemarkets:
         url = _marketplace(self._endpoint, marketplace_id) + f"/markets/{market_id}/indicative"
         return _parse_call_indicative(_json(self._get(url)))
 
+    def curve(self, marketplace_id: int, market_id: int) -> MarketCurve:
+        """Where an LMSR market is on its curve: its price and the next prices
+        each way, shown where a book would be, read on subscribe. The stream
+        then delivers each move as a :class:`MarketCurve`; apply those with a
+        higher ``seq`` for the same session.
+
+        Only for a market that :meth:`Market.is_lmsr`, while a session is
+        open; the server refuses any other market, or no session.
+        """
+        url = _marketplace(self._endpoint, marketplace_id) + f"/markets/{market_id}/curve"
+        return _parse_market_curve(_json(self._get(url)))
+
     def create_market(
         self,
         marketplace_id: int,
@@ -1732,6 +1776,48 @@ class Flexemarkets:
             market["callBook"] = call_book
         if call_rationing is not None:
             market["callRationing"] = call_rationing
+        resp = self._create(lambda key: self._post(url, market, key))
+        return _parse_market(_json(resp))
+
+    def create_lmsr_market(
+        self,
+        marketplace_id: int,
+        symbol: str,
+        name: str,
+        price: TickGrid,
+        unit_maximum: int,
+        depth: int | None = None,
+        levels: int | None = None,
+    ) -> Market:
+        """Add an LMSR market (fm-server#1109): it trades against a house that
+        prices it on the logarithmic market scoring rule, so it works with one
+        participant. Every order fills at once, a unit at a time at each
+        unit's price on the curve, as far as its limit allows, and the rest is
+        cancelled. It opens at one half; *price* must include one half, and its
+        units are whole, from 1 to *unit_maximum* in steps of 1.
+
+        *depth* is b, 1 to 200 units: how many units bought move the price
+        from one half to about 0.73; *levels* how many of the curve's prices
+        it shows each way, 1 to 20. None leaves them to the server, which
+        makes them 20 and 5.
+        """
+        url = _marketplace(self._endpoint, marketplace_id) + "/markets"
+        market: dict[str, Any] = {
+            "symbol": symbol,
+            "name": name,
+            "priceMinimum": price.minimum,
+            "priceMaximum": price.maximum,
+            "priceTick": price.tick,
+            "unitMinimum": 1,
+            "unitMaximum": unit_maximum,
+            "unitTick": 1,
+            "privateMarket": False,
+            "mechanism": Market.MECHANISM_LMSR,
+        }
+        if depth is not None:
+            market["lmsrDepth"] = depth
+        if levels is not None:
+            market["lmsrLevels"] = levels
         resp = self._create(lambda key: self._post(url, market, key))
         return _parse_market(_json(resp))
 
