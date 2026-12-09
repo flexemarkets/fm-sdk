@@ -6,7 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
-| [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break; TypeScript and Python take a host's logger at connect; fm-spi 0.0.21: a parameter's `unit` is checked (`price`, `price-width`) |
+| [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break; TypeScript and Python take a host's logger at connect; fm-spi 0.0.21: a parameter's `unit` is checked (`price`, `price-width`), and study contract 0.7 adds `shape`, `fills` and `caveat` |
 | [0.28](#028-from-027x) | additive: a sign-in kept outside the process renews through the caller (`RefreshTokens`); a robot parameter control with no bounds opens it for participants (fm-server 4.61), and one read back keeps null bounds; acting as another account asks for a token that may write, which fm-server 4.61 requires for a change; TypeScript's `RobotParameterControl` bounds may be null |
 | [0.27](#027-from-026x) | additive: Clear all (`clearAll`) and the calls it groups (`MarketCall.callGroup`), and a marketplace's shared call interval (fm-server 4.48); a close the server never answers lets go after 1 s in Python and TypeScript; TypeScript needs `ws` 8.19 or later; required fields on TypeScript's `MarketCall` and `Marketplace`; Java record patterns over both break |
 | [0.26](#026-from-025x) | additive: `signup` can name the legal documents the owner accepts; a server that publishes Terms of Service (fm-server 4.37) refuses a sign-up that accepts none, so code that signs up must pass them; Java implementers of `Administration` inherit a default that refuses |
@@ -61,6 +61,17 @@ other unit is a suffix for the form, as before.
 - **A robot:** a spread, edge, threshold or other distance in price declared
   `"unit": "price"` becomes `"unit": "price-width"`. Left as `price`, a host
   holds it to the market's price range and refuses one below the lowest price.
+
+Study contract 0.7 (`STUDY_SPI_VERSION` 0.7) says what a host's Create page
+shows before a run exists. Each is a default method, so a study that says
+nothing compiles and runs as before.
+
+- `shape(parameters)`: a `StudyShape` of marketplaces, sessions -- at most, for
+  a study whose end is drawn -- and robots. The default counts a plan for
+  stand-ins, as `marketplaces` does.
+- `fills()`: which `StudySection` of Create each parameter fills, by name; a
+  parameter not named is the study's own answer.
+- `caveat()`: one line to read before creating a run, or null.
 
 A client's narration -- a stream dropped or lost, an unreadable frame, a
 sequence gap, a reseed that failed, a handler that threw -- can go to the
