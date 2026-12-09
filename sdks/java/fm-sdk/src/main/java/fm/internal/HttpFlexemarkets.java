@@ -884,12 +884,20 @@ public class HttpFlexemarkets implements Flexemarkets {
     private record ManagerOtpRequest(List<Long> userIds) {}
 
     /** The value, with the control's bounds flat beside it; no bounds is a fixed parameter. */
+    /**
+     * A fixed value sends the value alone; an open control (no bounds) sends
+     * {@code open}, since the server reads no bounds and no flag as fixed.
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    private record ConfigureRobotParameter(String value, BigDecimal min, BigDecimal max, BigDecimal step) {
+    private record ConfigureRobotParameter(String value, BigDecimal min, BigDecimal max, BigDecimal step,
+                                           Boolean open) {
         static ConfigureRobotParameter of(String value, RobotParameterControl control) {
-            return null == control
-                    ? new ConfigureRobotParameter(value, null, null, null)
-                    : new ConfigureRobotParameter(value, control.min(), control.max(), control.step());
+            if (null == control) {
+                return new ConfigureRobotParameter(value, null, null, null, null);
+            }
+            boolean open = null == control.min() && null == control.max() && null == control.step();
+            return new ConfigureRobotParameter(value, control.min(), control.max(), control.step(),
+                    open ? Boolean.TRUE : null);
         }
     }
 

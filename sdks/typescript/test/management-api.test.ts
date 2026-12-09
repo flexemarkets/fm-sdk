@@ -117,13 +117,16 @@ before(async () => {
       } else if (url === `${mp}/robots`) {
         send(ROBOTS);
       } else if (url === `${mp}/robots/fm-maker-mvo/parameters/penalty` && req.method === "PUT") {
-        // Answered with what was stored: exposed exactly when the body carried bounds.
+        // Answered with what was stored: exposed when the body carried bounds,
+        // or open, which fm-server 4.61 stores as a control with null bounds.
         const sent = JSON.parse(bodies.get(key) || "{}") as Record<string, unknown>;
-        const exposed = "min" in sent;
+        const open = sent.open === true;
+        const exposed = "min" in sent || open;
         send({
           id: 4, marketplaceId: 1, robotId: "fm-maker-mvo", paramName: "penalty",
           value: sent.value, exposed,
-          ...(exposed ? { control: { min: sent.min, max: sent.max, step: sent.step } } : {}),
+          ...(open ? { control: { min: null, max: null, step: null } }
+            : exposed ? { control: { min: sent.min, max: sent.max, step: sent.step } } : {}),
         });
       } else if (url === "/api/v1/marketplaces" && req.method === "POST") {
         send({ id: 77, name: "simple-dividend", markets: [] });
@@ -735,6 +738,23 @@ test("configureRobotParameter sends the control flat", async () => {
     fm.close();
   }
   assert.deepEqual(JSON.parse(bodies.get(key) ?? ""), { value: "0.03", min: 0.01, max: 0.05, step: 0.01 });
+});
+
+test("configureRobotParameter opens a control with no bounds", async () => {
+  // The server reads no bounds as fixed unless the body says open, so without
+  // it the manager's open became a fix; reading it back keeps null bounds,
+  // where Number(null) made them zeros.
+  const fm = await connect();
+  const key = "PUT /api/v1/marketplaces/1/robots/fm-maker-mvo/parameters/penalty";
+  try {
+    const stored = await fm.configureRobotParameter(1, "fm-maker-mvo", "penalty", "0.03",
+      { min: null, max: null, step: null });
+    assert.equal(stored.exposed, true);
+    assert.deepEqual(stored.control, { min: null, max: null, step: null });
+  } finally {
+    fm.close();
+  }
+  assert.deepEqual(JSON.parse(bodies.get(key) ?? ""), { value: "0.03", open: true });
 });
 
 test("removeWidget answers whether anything was there", async () => {

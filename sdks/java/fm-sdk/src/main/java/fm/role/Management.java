@@ -301,8 +301,9 @@ public interface Management {
      * @param robotId       the robot, e.g. {@code fm-maker-mvo}
      * @param paramName     the parameter, e.g. {@code penalty}
      * @param value         the value, as the robot reads it
-     * @param control       the range participants may choose within, or null
-     *                      to fix the value
+     * @param control       the range participants may choose within, one with
+     *                      no bounds to open a market symbol or group for them
+     *                      to choose, or null to fix the value
      * @return the parameter's configuration as stored
      */
     RobotParameterConfig configureRobotParameter(long marketplaceId, String robotId, String paramName,

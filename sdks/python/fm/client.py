@@ -438,6 +438,11 @@ def _parse_robot_parameter(data: dict[str, Any]) -> RobotParameter:
     )
 
 
+def _bound(value: Any) -> float | None:
+    """A control's bound: a number, or None on an open control, which has none."""
+    return None if value is None else float(value)
+
+
 @_reads_an_answer
 def _parse_robot_parameter_config(data: dict[str, Any]) -> RobotParameterConfig:
     control = data.get("control")
@@ -447,7 +452,7 @@ def _parse_robot_parameter_config(data: dict[str, Any]) -> RobotParameterConfig:
         param_name=data.get("paramName") or "",
         value=data.get("value") or "",
         control=None if control is None else RobotParameterControl(
-            min=float(control["min"]), max=float(control["max"]), step=float(control["step"])),
+            min=_bound(control.get("min")), max=_bound(control.get("max")), step=_bound(control.get("step"))),
         exposed=bool(data.get("exposed")),
     )
 
@@ -2355,16 +2360,21 @@ class Flexemarkets:
 
         ``control`` None fixes the value: participants launching the robot see
         it read-only. A control exposes it within that range, starting at
-        ``value``, which must lie inside it. The server refuses a parameter the
-        robot does not declare, a platform parameter, and a range outside the
-        robot's own bounds.
+        ``value``, which must lie inside it; one with no bounds opens a market
+        symbol or group for participants to choose. The server refuses a
+        parameter the robot does not declare, a platform parameter, and a
+        range outside the robot's own bounds.
 
         The control goes up flat beside the value, and a fixed parameter sends
-        the value alone: the server reads any bound as a control.
+        the value alone: the server reads any bound as a control, and no bounds
+        as fixed unless the body says ``open``.
         """
         body: dict[str, Any] = {"value": value}
         if control is not None:
-            body.update(min=control.min, max=control.max, step=control.step)
+            if control.min is None and control.max is None and control.step is None:
+                body.update(open=True)
+            else:
+                body.update(min=control.min, max=control.max, step=control.step)
         url = (_marketplace(self._endpoint, marketplace_id)
                + f"/robots/{quote(robot_id, safe='')}/parameters/{quote(param_name, safe='')}")
         return _parse_robot_parameter_config(_json(self._put(url, body)))

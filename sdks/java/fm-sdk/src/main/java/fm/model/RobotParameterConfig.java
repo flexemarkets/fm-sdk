@@ -14,10 +14,11 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  * @param paramName     the parameter
  * @param value         the value the robot runs on, or where a participant's
  *                      control starts
- * @param control       the range participants may choose within, or null
- *                      when fixed
+ * @param control       the range participants may choose within, one with no
+ *                      bounds when they choose freely among the marketplace's
+ *                      markets, or null when fixed
  * @param exposed       whether participants see the parameter at all; true
- *                      exactly when {@code control} is present
+ *                      exactly when {@code control} is present, bounded or open
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record RobotParameterConfig(Long marketplaceId, String robotId, String paramName,
