@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 
 import { DefaultDesk, RESEED_RETRY_MS, reseedRetry, type DeskRecovery } from "../src/desk.ts";
 import { ApiError, parseHolding, type Flexemarkets } from "../src/client.ts";
-import type { Market, Order } from "../src/types.ts";
+import type { Logger, Market, Order } from "../src/types.ts";
 import type { Book } from "../src/orderbook.ts";
 import { parseSession } from "../src/stomp.ts";
 import type { FmEvent, OrdersUpdate, StreamDropped } from "../src/stomp.ts";
@@ -43,6 +43,8 @@ function limit(m: Market, id: number, side: string, units: number, price: number
 /** Answers the three calls a desk makes, and hands the test the dispatch hook. */
 class FakeClient {
   activeReads = 0;
+  /** Where the desk writes what it cannot keep to itself, as the client's own is. */
+  _logger: Logger = console;
   private _dispatch: ((e: FmEvent) => void) | null = null;
 
   private readonly _markets: Market[];
@@ -401,6 +403,36 @@ test("a reconnect that cannot reseed leaves the desk stale and says why", async 
 });
 
 const settled = () => new Promise((r) => setTimeout(r, 50));
+
+test("a desk writes to the client's logger, not the console", async () => {
+  // A host routing the SDK into its own logs passes a logger at connect; the
+  // desk wrote to console whatever the host had said.
+  const alpha = market(1, "ALPHA");
+  const fake = new FakeClient([alpha], snapshot([limit(alpha, 101, "BUY", 5, 1000)], 4), snapshot([], 4));
+  const written: string[] = [];
+  fake._logger = {
+    warn: (message) => void written.push(`warn ${message}`),
+    error: (message) => void written.push(`error ${message}`),
+  };
+  const error = mock.method(console, "error", () => {});
+  const warn = mock.method(console, "warn", () => {});
+  const desk = await DefaultDesk.open(asClient(fake), MP);
+  try {
+    fake.post({ kind: "stream-dropped", exception: new Error("connection reset"), permanent: false });
+    fake.refuseActive = new Error("server unavailable");
+    fake.post({ kind: "reconnected", marketplaceId: MP });
+    await settled();
+
+    assert.equal(written.length, 2, written.join("\n"));
+    assert.match(written[0], /^warn .*WS transport error on marketplace 7: connection reset/);
+    assert.match(written[1], /^error .*desk is stale: server unavailable/);
+    assert.equal(error.mock.callCount() + warn.mock.callCount(), 0);
+  } finally {
+    error.mock.restore();
+    warn.mock.restore();
+    desk.close();
+  }
+});
 
 test("a reseed that fails after a gap is told, and a later frame asks again", async () => {
   // The read was not awaited or caught here: its rejection went unhandled, and

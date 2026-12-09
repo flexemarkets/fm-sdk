@@ -28,6 +28,7 @@ export type {
   RobotParameter,
   RobotParameterConfig,
   RefreshTokens,
+  Logger,
   RobotParameterControl,
   RobotParameters,
   ClientConnection,

@@ -28,7 +28,7 @@ export type Subscription = () => void;
  * fm-server. After a gap, Desk re-runs the REST snapshot
  * recovery flow before applying further deltas; the gap event is the
  * signal callers can wire into their own observability stack instead
- * of relying on the SDK's default console.warn.
+ * of relying on the SDK's default warning (see `Logger`).
  */
 export interface GapEvent {
   readonly marketplaceId: number;
@@ -133,7 +133,7 @@ export interface Desk {
   /**
    * Register a handler that fires when Desk detects a gap in
    * the ORDERS-UPDATE seq stream. Use this to wire your own
-   * telemetry — by default the SDK logs to console.warn but
+   * telemetry — by default the SDK writes a warning to its `Logger` but
    * otherwise hides the recovery flow.
    */
   onGap(handler: (event: GapEvent) => void): Subscription;
@@ -525,7 +525,7 @@ export class DefaultDesk implements Desk {
         // as the gap again, and the snapshot that ends it covers both.
         if (Date.now() < this._noReseedBefore) return;
         const expectedSeq = this._lastAppliedSeq + 1;
-        console.warn(
+        this._flexemarkets._logger.warn(
           `[Desk] ORDERS-UPDATE seq gap on marketplace ${this.marketplaceId} ` +
             `— expected ${expectedSeq}, got ${event.seq}; resyncing from snapshot`,
         );
@@ -561,12 +561,12 @@ export class DefaultDesk implements Desk {
       // there is nothing else to do but say so.
       if (event.permanent) {
         this._streamLost = event;
-        console.error(
+        this._flexemarkets._logger.error(
           `[Desk] The stream on marketplace ${this.marketplaceId} is lost for good; ` +
             `the books will not update again: ${event.exception.message}`,
         );
       } else {
-        console.warn(
+        this._flexemarkets._logger.warn(
           `[Desk] WS transport error on marketplace ${this.marketplaceId}: ${event.exception.message}`,
         );
       }
@@ -581,7 +581,7 @@ export class DefaultDesk implements Desk {
       // STOMP ERROR / parse failure. Logged for visibility;
       // reconnecting won't help with a malformed frame, so we leave
       // the desk as-is.
-      console.warn(
+      this._flexemarkets._logger.warn(
         `[Desk] WS error on marketplace ${this.marketplaceId}: ${event.command} ${event.body}`,
       );
       return;
@@ -630,7 +630,7 @@ export class DefaultDesk implements Desk {
    */
   private _leftStale(what: string, err: unknown): void {
     const reason = err instanceof Error ? err.message : String(err);
-    console.error(`[Desk] ${what} on marketplace ${this.marketplaceId}; desk is stale: ${reason}`);
+    this._flexemarkets._logger.error(`[Desk] ${what} on marketplace ${this.marketplaceId}; desk is stale: ${reason}`);
     this._seedBuffer = [];
     this._seedComplete = true;
     this._resyncInFlight = false;
@@ -658,7 +658,7 @@ export class DefaultDesk implements Desk {
     try {
       handler(event);
     } catch (e) {
-      console.warn(`A desk handler threw on marketplace ${this.marketplaceId}; the desk carries on:`, e);
+      this._flexemarkets._logger.warn(`A desk handler threw on marketplace ${this.marketplaceId}; the desk carries on:`, e);
     }
   }
 
@@ -684,7 +684,7 @@ export class DefaultDesk implements Desk {
       // process unless something handles uncaughtException. Some of the frame
       // may have gone in, so the books are not to be trusted; the snapshot puts
       // that right, and if it cannot the DeskRecovery says so.
-      console.error(`[Desk] ORDERS-UPDATE could not be applied on marketplace ${this.marketplaceId}; resyncing from snapshot:`, e);
+      this._flexemarkets._logger.error(`[Desk] ORDERS-UPDATE could not be applied on marketplace ${this.marketplaceId}; resyncing from snapshot:`, e);
       this._resync();
       return;
     }
