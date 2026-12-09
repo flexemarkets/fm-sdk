@@ -43,7 +43,7 @@ class GapEvent:
     client and fm-server. After a gap, Desk re-runs the REST
     snapshot recovery flow before applying further deltas; the gap
     event is the signal callers can wire into their own observability
-    stack instead of relying on the SDK's default ``log.warning``.
+    stack instead of relying on the SDK's default warning (see :data:`~fm.client.Logger`).
     """
 
     marketplace_id: int
@@ -98,6 +98,8 @@ class Desk:
         markets: list[Market],
     ):
         self._flexemarkets = flexemarkets
+        # The client's logger when it was given one, else this module's.
+        self._log = flexemarkets._logger or log
         self.marketplace_id = marketplace_id
         self.markets = list(markets)
         self._books = BookIndex(self.markets)
@@ -322,7 +324,7 @@ class Desk:
     def on_gap(self, handler: Callable[[GapEvent], None]) -> Subscription:
         """Register a handler that fires when Desk detects a gap
         in the ORDERS-UPDATE seq stream. Use this to wire your own
-        telemetry — by default the SDK calls ``log.warning`` but
+        telemetry — by default the SDK writes a warning to its logger but
         otherwise hides the recovery flow.
         """
         self._ensure_open()
@@ -514,7 +516,7 @@ class Desk:
                 # STOMP ERROR / parse failure. Logged for visibility;
                 # reconnecting won't help with a malformed frame, so
                 # we leave the desk as-is.
-                log.warning(
+                self._log.warning(
                     "WS error on marketplace %d: %s %s",
                     self.marketplace_id,
                     event.command,
@@ -529,13 +531,13 @@ class Desk:
         """Say so, in the log and to the handlers. The subscription restores
         itself unless the drop is permanent, so there is nothing else to do."""
         if event.permanent:
-            log.error(
+            self._log.error(
                 "The stream on marketplace %d is lost for good; the books will not update again: %s",
                 self.marketplace_id,
                 event.exception,
             )
         else:
-            log.warning(
+            self._log.warning(
                 "WS transport error on marketplace %d: %s",
                 self.marketplace_id,
                 event.exception,
@@ -568,7 +570,7 @@ class Desk:
             if time.monotonic() < self._no_reseed_before:
                 return
             expected_seq = self._last_applied_seq + 1
-            log.warning(
+            self._log.warning(
                 "ORDERS-UPDATE seq gap on marketplace %d — expected %d, got %d; "
                 "resyncing from snapshot",
                 self.marketplace_id,
@@ -606,7 +608,7 @@ class Desk:
             # desk that stops with nothing to say so. Some of the frame may have
             # gone in, so the books are not to be trusted; the snapshot puts that
             # right, and if it cannot the DeskRecovery says so.
-            log.error("ORDERS-UPDATE could not be applied on marketplace %d; resyncing from snapshot: %s",
+            self._log.error("ORDERS-UPDATE could not be applied on marketplace %d; resyncing from snapshot: %s",
                       self.marketplace_id, e)
             self._reseed_after_gap()
             return
@@ -686,7 +688,7 @@ class Desk:
         try:
             self._seed_from_snapshot()
         except Exception as e:
-            log.error(
+            self._log.error(
                 "Reseed after a gap failed on marketplace %d; desk is stale: %s",
                 self.marketplace_id,
                 e,
@@ -722,7 +724,7 @@ class Desk:
                 marketplace_id=self.marketplace_id, success=True, reason=None
             )
         except Exception as e:
-            log.error(
+            self._log.error(
                 "Reconnect failed on marketplace %d; desk is stale: %s",
                 self.marketplace_id,
                 e,
@@ -754,7 +756,7 @@ class Desk:
         try:
             handler(event)
         except Exception:
-            log.exception(
+            self._log.exception(
                 "A desk handler raised on marketplace %d; the desk carries on",
                 self.marketplace_id,
             )

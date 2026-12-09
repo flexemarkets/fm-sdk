@@ -38,6 +38,7 @@ import type {
   RobotParameter,
   RobotParameterConfig,
   RefreshTokens,
+  Logger,
   RobotParameterControl,
 } from "./types.js";
 import { EventListener, NO_SEQ, type EventCallback } from "./stomp.js";
@@ -1030,6 +1031,8 @@ export class Flexemarkets {
   private _renewing: Promise<boolean> | null = null;
   /** Where the caller keeps the refresh token, in place of `_credentials`; null when it does not. */
   private _refreshTokens: RefreshTokens | null = null;
+  /** Where this client's desks write what they cannot keep to themselves; see {@link Logger}. */
+  _logger: Logger = console;
   private _account!: Account;
   private _user!: Person;
   private _eventListener: EventListener | null = null;
@@ -1061,14 +1064,22 @@ export class Flexemarkets {
    * access token runs out, so a refresh token is never presented twice (see
    * {@link RefreshTokens}). It takes the place of every credential, the
    * argument's and `~/.fm/credential`'s.
+   *
+   * `options.logger` is where this client's desks write what they cannot keep
+   * to themselves -- a stream dropped, a sequence gap, a reseed that failed --
+   * in place of `console`, the default (see {@link Logger}).
    */
   static async connect(
     credential?: string | null,
     endpoint?: string | null,
     clientDescription?: string | null,
-    options: { orderRoute?: OrderRoute | string; refreshTokens?: RefreshTokens } = {},
+    options: { orderRoute?: OrderRoute | string; refreshTokens?: RefreshTokens; logger?: Logger } = {},
   ): Promise<Flexemarkets> {
     const desc = clientDescription ?? "Unspecified client";
+    const logger = options.logger ?? console;
+    if (typeof logger.warn !== "function" || typeof logger.error !== "function") {
+      throw new InvalidArgumentError("logger needs warn and error methods, as console has");
+    }
     const orderRoute = (options.orderRoute ?? "SOCKET").trim().toUpperCase();
     if (orderRoute !== "SOCKET" && orderRoute !== "REST") {
       throw new InvalidArgumentError(`orderRoute is SOCKET or REST, not '${options.orderRoute}'`);
@@ -1117,6 +1128,7 @@ export class Flexemarkets {
       : await signIn(baseUrl, config, desc);
 
     const fm = new Flexemarkets(ep, baseUrl, tokenObj, desc, orderRoute);
+    fm._logger = logger;
     if (keeper !== null) {
       fm._refreshTokens = keeper;
     } else if (config[REFRESH_TOKEN_PROPERTY]?.trim()) {

@@ -65,6 +65,8 @@ class FakeClient:
         self.marketplace_trade_reads = 0
         self.cancels: list[str] = []
         self.stream_closes = 0
+        # The logger the client was given; None, as a client given none has.
+        self._logger: logging.Logger | None = None
 
     def next_active_orders(self, snapshot: Snapshot) -> None:
         """What the next seed reads, so a reseed can differ from the first."""
@@ -630,6 +632,25 @@ def test_a_dropped_stream_and_an_unreadable_frame_are_logged_and_the_desk_carrie
         assert "WS transport error on marketplace 7: connection reset" in caplog.text
         assert "WS error on marketplace 7: ERROR no such marketplace" in caplog.text
         assert fake.active_reads == 1, "a drop the listener restores is not this layer's to reseed"
+    finally:
+        desk.close()
+
+
+def test_a_desk_writes_to_the_clients_logger_when_it_has_one(caplog):
+    # A host routing the SDK into its own logs passes a logger at connect; the
+    # desk wrote to fm.desk whatever the host had said.
+    alpha = _market(1, "ALPHA")
+    fake = FakeClient([alpha], Snapshot(body=[], as_of_seq=1), Snapshot(body=[], as_of_seq=1))
+    fake._logger = logging.getLogger("host.robot")
+    desk = _desk(fake, [alpha])
+    try:
+        with caplog.at_level(logging.WARNING):
+            fake.post(StreamDropped(exception=OSError("connection reset"), permanent=False))
+            fake.post(OrdersUpdate(orders=[_limit(alpha, 102, "BUY", 1, 950)], seq=2))
+            _await("a delta after the drop", lambda: desk.book(alpha.id).best_buy_price() == 950)
+
+        written = [(r.name, r.getMessage()) for r in caplog.records]
+        assert written == [("host.robot", "WS transport error on marketplace 7: connection reset")]
     finally:
         desk.close()
 

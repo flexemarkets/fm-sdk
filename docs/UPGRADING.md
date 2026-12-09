@@ -6,7 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
-| [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break |
+| [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break; TypeScript and Python take a host's logger at connect |
 | [0.28](#028-from-027x) | additive: a sign-in kept outside the process renews through the caller (`RefreshTokens`); a robot parameter control with no bounds opens it for participants (fm-server 4.61), and one read back keeps null bounds; acting as another account asks for a token that may write, which fm-server 4.61 requires for a change; TypeScript's `RobotParameterControl` bounds may be null |
 | [0.27](#027-from-026x) | additive: Clear all (`clearAll`) and the calls it groups (`MarketCall.callGroup`), and a marketplace's shared call interval (fm-server 4.48); a close the server never answers lets go after 1 s in Python and TypeScript; TypeScript needs `ws` 8.19 or later; required fields on TypeScript's `MarketCall` and `Marketplace`; Java record patterns over both break |
 | [0.26](#026-from-025x) | additive: `signup` can name the legal documents the owner accepts; a server that publishes Terms of Service (fm-server 4.37) refuses a sign-up that accepts none, so code that signs up must pass them; Java implementers of `Administration` inherit a default that refuses |
@@ -51,6 +51,19 @@ bounds. A manifest without `choices` reads as before.
 - **Code that builds a `ParameterSpec`:** the fourteen-argument constructor
   stays and declares no choices. A record pattern over `ParameterSpec` gains a
   fifteenth component.
+
+A client's narration -- a stream dropped or lost, an unreadable frame, a
+sequence gap, a reseed that failed, a handler that threw -- can go to the
+host's own logger (fm-sdk#15). Nothing changes for a caller that passes none.
+
+- **TypeScript:** `Flexemarkets.connect(..., { logger })` takes anything with
+  `warn` and `error` (`Logger`), as `console`, pino and winston loggers have,
+  in place of `console`. Anything else is refused before signing in.
+- **Python:** `Flexemarkets(..., logger=)` and `connect` take a
+  `logging.Logger` or `LoggerAdapter` (`fm.Logger`) in place of the `fm.desk`
+  and `fm.events` loggers; an adapter per robot puts its name on every line.
+- **Java:** unchanged. `System.Logger` already writes wherever the application
+  configured.
 
 ## 0.28: from 0.27.x
 

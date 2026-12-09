@@ -1,6 +1,6 @@
 """Flexemarkets Python SDK."""
 
-from .client import Flexemarkets, RefreshTokens
+from .client import Flexemarkets, Logger, RefreshTokens
 from .enums import OrderRoute, OrderType, OrderSide, TimeInForce
 from .events import (NO_SEQ, OrdersUpdate, FrameUnreadable, StreamReconnected, StreamDropped,
                      OrderAccepted, OrderRejected)
@@ -66,6 +66,7 @@ from .types import (
 __all__ = [
     "Flexemarkets",
     "RefreshTokens",
+    "Logger",
     # amounts as decimal text, exactly
     "Decimals",
     # side and order type

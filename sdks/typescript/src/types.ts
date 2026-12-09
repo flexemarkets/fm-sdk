@@ -867,3 +867,26 @@ export interface MarketplaceRobot {
  * ```
  */
 export type RefreshTokens = (exchange: (refreshToken: string) => Promise<string>) => Promise<void>;
+
+/**
+ * Where a client says what it cannot keep to itself: a stream lost or
+ * dropped, a frame it could not read, a sequence gap, a reseed that failed,
+ * a desk handler that threw. Each is a warning, or an error when the desk is
+ * left stale or will not update again.
+ *
+ * `console` is one, and the default. A host passes its own as
+ * `options.logger` to {@link Flexemarkets.connect} to route all of it into
+ * its own logs -- pino's and winston's loggers take these calls as they are:
+ *
+ * ```ts
+ * const fm = await Flexemarkets.connect(null, null, "my robot", { logger: pino() });
+ * ```
+ *
+ * The message comes first, then what it is about, such as the error thrown.
+ * The typed hooks -- `Desk.onGap`, `onRecovery`, `onStreamDropped` -- are
+ * where a caller acts on these; the logger is only where they are written.
+ */
+export interface Logger {
+  warn(message: string, ...detail: unknown[]): void;
+  error(message: string, ...detail: unknown[]): void;
+}

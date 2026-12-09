@@ -295,7 +295,7 @@ def _unreadable_acceptance(frame: StompFrame, cause: Exception) -> "OrderRejecte
     return OrderRejected(submission_id=submission_id, error=error)
 
 
-def _parse_event(frame: StompFrame) -> object | None:
+def _parse_event(frame: StompFrame, log: "logging.Logger | logging.LoggerAdapter[Any]" = log) -> object | None:
     msg_type = frame.headers.get(_MESSAGE_TYPE)
     if msg_type is None:
         log.warning("Unresolved payload type, headers: %s", frame.headers)
@@ -486,8 +486,11 @@ class EventListener:
         renew: Callable[[str], bool] | None = None,
         history: bool = False,
         reconnect_max_seconds: float = _RECONNECT_MAX_PAUSE_SECONDS,
+        logger: "logging.Logger | logging.LoggerAdapter[Any] | None" = None,
     ):
         self._ws_url = ws_url
+        # The client's logger when it was given one, else this module's.
+        self._log = logger or log
         # The V0 subscribe, whose first ORDERS-UPDATE is the session's whole
         # history; see Flexemarkets.subscribe.
         self._app_prefix = "" if history else _API_VERSION_PREFIX
@@ -859,7 +862,7 @@ class EventListener:
                     # full reconnect and a desk reseed, over one bad frame that
                     # reconnecting cannot fix. Java reports it and carries on.
                     try:
-                        event = _parse_event(frame)
+                        event = _parse_event(frame, self._log)
                         if isinstance(event, OrdersUpdate):
                             event = history.add(event, frame.headers.get(_HISTORY_HEADER))
                     except Exception as exc:
