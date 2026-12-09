@@ -1,0 +1,34 @@
+{
+  "type": "Market",
+  "why": "An LMSR market (fm-server#1109). Read without its mechanism it looks continuous: a robot posts a bid expecting it to rest, it is cancelled at once instead, and it sees an empty book it cannot explain. Without its depth it cannot price a trade before sending it.",
+  "source": {
+    "constructed": "the fields as fm-server's MarketplaceV1Controller answers them for an LMSR market (#1109): a binary contract on 0.01 to 0.99 at depth 30 showing 7 prices each way, so both LMSR fields differ from the server's defaults."
+  },
+  "payload": {
+    "id": 14,
+    "marketplaceId": 3050,
+    "name": "Rain on Friday",
+    "description": "pays 1.00 if it rains",
+    "symbol": "RAIN",
+    "privateMarket": false,
+    "priceMinimum": 1,
+    "priceMaximum": 99,
+    "priceTick": 1,
+    "unitMinimum": 1,
+    "unitMaximum": 1000,
+    "unitTick": 1,
+    "mechanism": "LMSR",
+    "priceDecimals": 2,
+    "unitDecimals": 0,
+    "lmsrDepth": 30,
+    "lmsrLevels": 7
+  },
+  "expect": {
+    "id": 14,
+    "symbol": "RAIN",
+    "mechanism": "LMSR",
+    "callIntervalSeconds": null,
+    "lmsrDepth": 30,
+    "lmsrLevels": 7
+  }
+}

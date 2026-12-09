@@ -37,6 +37,8 @@
     "priceDecimals": 2,
     "unitDecimals": 0,
     "callBook": "SEALED",
-    "callRationing": "TIME"
+    "callRationing": "TIME",
+    "lmsrDepth": null,
+    "lmsrLevels": null
   }
 }
