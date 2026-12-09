@@ -9,7 +9,7 @@ import { STATUS_CODES } from "node:http";
 import WebSocket from "ws";
 import { toInstant } from "./timestamps.js";
 import { MARKET_RATIONING_TIME } from "./types.js";
-import type { CallIndicative, Holding, MarketCall, Order, Session, Version } from "./types.js";
+import type { CallIndicative, Holding, MarketCall, MarketCurve, Order, Rung, Session, Version } from "./types.js";
 
 const HEARTBEAT_MS = 30_000;
 
@@ -224,6 +224,7 @@ export type FmEvent =
   | OrdersUpdate
   | MarketCall
   | CallIndicative
+  | MarketCurve
   | OrderAccepted
   | OrderRejected
   | StreamDropped
@@ -309,6 +310,10 @@ export function parseEvent(
     // so a caller keeps the highest seq it has seen.
     case "CALL-INDICATIVE":
       return parseCallIndicative(data as Record<string, unknown>);
+    // Where an LMSR market is on its curve, after each batch that moved it;
+    // delivered as sent, so a caller keeps the highest seq it has seen.
+    case "MARKET-CURVE":
+      return parseMarketCurve(data as Record<string, unknown>);
     default:
       return null;
   }
@@ -353,6 +358,25 @@ export function parseSession(data: Record<string, unknown>): Session {
     closeDate: toInstant(data.closeDate as string),
     createdDate: toInstant(data.createdDate as string),
     lastModifiedDate: toInstant(data.lastModifiedDate as string),
+  };
+}
+
+export function parseMarketCurve(data: Record<string, unknown>): MarketCurve {
+  const rungs = (value: unknown): Rung[] => (Array.isArray(value) ? value : []).map((r: Record<string, unknown>) => ({
+    price: (r.price as number) ?? 0,
+    units: (r.units as number) ?? 0,
+  }));
+  return {
+    marketplaceId: (data.marketplaceId as number) ?? 0,
+    marketId: (data.marketId as number) ?? 0,
+    sessionId: (data.sessionId as number) ?? 0,
+    q: (data.q as number) ?? 0,
+    depth: (data.depth as number) ?? 0,
+    price: (data.price as number) ?? 0,
+    asks: rungs(data.asks),
+    bids: rungs(data.bids),
+    seq: (data.seq as number) ?? 0,
+    at: toInstant(data.at as string),
   };
 }
 

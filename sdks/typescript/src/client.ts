@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { MARKET_CALL_BOOK_SEALED, MARKET_RATIONING_TIME, MARKET_MECHANISM_CALL, MARKET_MECHANISM_CONTINUOUS, orderedSecurities, toOrderType, toSide, toTimeInForce, unitGrid } from "./types.js";
+import { MARKET_CALL_BOOK_SEALED, MARKET_RATIONING_TIME, MARKET_MECHANISM_CALL, MARKET_MECHANISM_CONTINUOUS, MARKET_MECHANISM_LMSR, orderedSecurities, toOrderType, toSide, toTimeInForce, unitGrid } from "./types.js";
 import { toInstant } from "./timestamps.js";
 import { Decimals } from "./decimals.js";
 import type {
@@ -16,6 +16,8 @@ import type {
   Allotment,
   Assets,
   CallIndicative,
+  MarketCurve,
+  Rung,
   CurrentSession,
   ClientConnection,
   Holding,
@@ -315,7 +317,16 @@ export function parseMarket(data: JsonObject): Market {
     unitDecimals: (data.unitDecimals as number) ?? Decimals.DEFAULT_UNIT_DECIMALS,
     callBook: (data.callBook as string) || MARKET_CALL_BOOK_SEALED,
     callRationing: (data.callRationing as string) || MARKET_RATIONING_TIME,
+    ...lmsrSettings(data),
   };
+}
+
+/** An LMSR market's depth and levels, the server's 20 and 5 when it does not say; null for any other market. */
+function lmsrSettings(data: JsonObject): { lmsrDepth: number | null; lmsrLevels: number | null } {
+  if (data.mechanism !== MARKET_MECHANISM_LMSR) {
+    return { lmsrDepth: (data.lmsrDepth as number) ?? null, lmsrLevels: (data.lmsrLevels as number) ?? null };
+  }
+  return { lmsrDepth: (data.lmsrDepth as number) ?? 20, lmsrLevels: (data.lmsrLevels as number) ?? 5 };
 }
 
 export function parseCurrentSession(data: JsonObject): CurrentSession {
@@ -338,6 +349,26 @@ export function parseCallIndicative(data: JsonObject): CallIndicative {
     seq: (data.seq as number) ?? 0,
     at: toInstant(data.at as string),
   };
+}
+
+export function parseMarketCurve(data: JsonObject): MarketCurve {
+  requireObject(data);
+  return {
+    marketplaceId: (data.marketplaceId as number) ?? 0,
+    marketId: (data.marketId as number) ?? 0,
+    sessionId: (data.sessionId as number) ?? 0,
+    q: (data.q as number) ?? 0,
+    depth: (data.depth as number) ?? 0,
+    price: (data.price as number) ?? 0,
+    asks: rows(data.asks ?? []).map(parseRung),
+    bids: rows(data.bids ?? []).map(parseRung),
+    seq: (data.seq as number) ?? 0,
+    at: toInstant(data.at as string),
+  };
+}
+
+function parseRung(data: JsonObject): Rung {
+  return { price: (data.price as number) ?? 0, units: (data.units as number) ?? 0 };
 }
 
 export function parseMarketCall(data: JsonObject): MarketCall {
@@ -1610,6 +1641,43 @@ export class Flexemarkets {
   }
 
   /**
+   * Add an LMSR market (fm-server#1109): it trades against a house that
+   * prices it on the logarithmic market scoring rule, so it works with one
+   * participant. Every order fills at once, a unit at a time at each unit's
+   * price on the curve, as far as its limit allows, and the rest is
+   * cancelled. It opens at one half; `price` must include one half, and its
+   * units are whole, from 1 to `unitMaximum` in steps of 1.
+   *
+   * `depth` is b, 1 to 200 units: how many units bought move the price from
+   * one half to about 0.73; `levels` how many of the curve's prices it shows
+   * each way, 1 to 20. Left out, the server makes them 20 and 5.
+   */
+  async createLmsrMarket(
+    marketplaceId: number,
+    symbol: string,
+    name: string,
+    price: TickGrid,
+    unitMaximum: number,
+    depth?: number,
+    levels?: number,
+  ): Promise<Market> {
+    return parseMarket(await this._create((key) => this._post(`${this._marketplace(marketplaceId)}/markets`, {
+      symbol,
+      name,
+      priceMinimum: price.minimum,
+      priceMaximum: price.maximum,
+      priceTick: price.tick,
+      unitMinimum: 1,
+      unitMaximum,
+      unitTick: 1,
+      privateMarket: false,
+      mechanism: MARKET_MECHANISM_LMSR,
+      ...(depth === undefined ? {} : { lmsrDepth: depth }),
+      ...(levels === undefined ? {} : { lmsrLevels: levels }),
+    }, key)));
+  }
+
+  /**
    * Mint one-time passcodes for the given users.
    *
    * These are credentials: not to be logged, not to be persisted, and
@@ -1775,6 +1843,19 @@ export class Flexemarkets {
    */
   async indicative(marketplaceId: number, marketId: number): Promise<CallIndicative> {
     return parseCallIndicative(await this._get(`${this._marketplace(marketplaceId)}/markets/${marketId}/indicative`));
+  }
+
+  /**
+   * Where an LMSR market is on its curve: its price and the next prices each
+   * way, shown where a book would be, read on subscribe. The stream then
+   * delivers each move as a {@link MarketCurve}; apply those with a higher
+   * `seq` for the same session.
+   *
+   * Only for a market that `isLmsr()`, while a session is open; the server
+   * refuses any other market, or no session.
+   */
+  async curve(marketplaceId: number, marketId: number): Promise<MarketCurve> {
+    return parseMarketCurve(await this._get(`${this._marketplace(marketplaceId)}/markets/${marketId}/curve`));
   }
 
   /**

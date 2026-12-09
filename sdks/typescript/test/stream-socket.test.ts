@@ -15,7 +15,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { EventListener } from "../src/stomp.ts";
 import type { FmEvent, OrdersUpdate } from "../src/stomp.ts";
 import { Flexemarkets, parseHolding, parseOrder } from "../src/client.ts";
-import type { CallIndicative, Holding, MarketCall, Session, Version } from "../src/types.ts";
+import type { CallIndicative, MarketCurve, Holding, MarketCall, Session, Version } from "../src/types.ts";
 import type { FrameUnreadable, StreamDropped } from "../src/stomp.ts";
 import { CLOSE_GRACE_MS, connectWait, HEARTBEAT_INTERVAL_MS } from "../src/stomp.ts";
 import { ApiError, ConnectionFailedError } from "../src/client.ts";
@@ -365,6 +365,23 @@ test("a call frame arrives as the call", async () => {
     assert.equal(call.marketId, 12);
     assert.equal(call.price, null, "nothing crossed");
     assert.equal(call.calledDate?.toISOString(), "2026-10-25T09:00:05.000Z");
+  } finally { await done(); }
+});
+
+test("an LMSR curve arrives with its rungs and seq", async () => {
+  const { s, events, done } = await listening();
+  try {
+    s.sockets[0].send(message("MARKET-CURVE", '{"marketplaceId":7,"marketId":12,"sessionId":30,"q":10,"depth":20,"price":62,'
+      + '"asks":[{"price":63,"units":1},{"price":64,"units":1}],"bids":[{"price":61,"units":1}],"seq":3,'
+      + '"at":"2026-12-09T19:45:12.423Z"}'));
+    await until("the curve", () => events.length >= 1);
+    const curve = events[0] as MarketCurve;
+    assert.equal(curve.q, 10);
+    assert.equal(curve.price, 62);
+    assert.deepEqual(curve.asks.map((r) => r.price), [63, 64]);
+    assert.deepEqual(curve.bids, [{ price: 61, units: 1 }]);
+    assert.equal(curve.seq, 3);
+    assert.equal(curve.at?.toISOString(), "2026-12-09T19:45:12.423Z");
   } finally { await done(); }
 });
 
