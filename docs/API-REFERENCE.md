@@ -188,6 +188,14 @@ should not start there. A superseded V1 route says so in a `Deprecation`
 header, with a `Link: <...>; rel="successor-version"` naming its replacement
 where the request lets the server spell it.
 
+Each SDK reads that header on every answer, from 0.29, and warns once per route
+the first time it sees it: the route with its ids as `{id}`, the date the
+server superseded it, and its successor where the `Link` names one. Java writes
+it through `System.Logger`, Python through the logger passed to `connect`
+(else `fm.client`'s), and TypeScript through the `logger` option (else
+`console`). The route keeps answering until it is removed, so the warning is
+the time to upgrade.
+
 ### Conventions
 
 The same rules hold on every route, so a route you have not read yet works the
