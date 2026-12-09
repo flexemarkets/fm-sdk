@@ -22,7 +22,7 @@ from fm.events import (
     _resolve_api_version_prefix,
 )
 from fm.exceptions import AuthorizationError, InvalidArgumentError
-from fm.types import CallIndicative, MarketCall, Session, Version
+from fm.types import CallIndicative, MarketCall, MarketCurve, Rung, Session, Version
 
 
 def _frame(msg_type: str | None, body: str = "", **headers: str) -> StompFrame:
@@ -94,6 +94,17 @@ class TestParseEvent:
         assert isinstance(parsed, MarketCall)
         assert (parsed.id, parsed.market_id, parsed.trigger, parsed.price) == (91, 12, "INTERVAL", None)
         assert parsed.called_date is not None
+
+    def test_an_lmsr_curve_is_the_value_with_its_rungs_and_seq(self):
+        parsed = _parse_event(_frame("MARKET-CURVE", '{"marketplaceId":7,"marketId":12,"sessionId":30,"q":10,"depth":20,'
+                                     '"price":62,"asks":[{"price":63,"units":1},{"price":64,"units":1}],'
+                                     '"bids":[{"price":61,"units":1}],"seq":3,"at":"2026-12-09T19:45:12.423Z"}'))
+
+        assert isinstance(parsed, MarketCurve)
+        assert (parsed.market_id, parsed.q, parsed.price, parsed.seq) == (12, 10, 62, 3)
+        assert [r.price for r in parsed.asks] == [63, 64]
+        assert parsed.bids == [Rung(price=61, units=1)]
+        assert parsed.at is not None
 
     def test_a_call_indicative_is_the_value_with_its_seq(self):
         parsed = _parse_event(_frame("CALL-INDICATIVE", '{"marketplaceId":7,"marketId":12,"sessionId":30,"price":null,"volume":0,"seq":10,"at":"2026-10-25T09:00:04"}'))

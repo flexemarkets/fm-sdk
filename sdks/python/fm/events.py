@@ -21,7 +21,7 @@ import websockets.sync.client as ws_sync
 from websockets.typing import Subprotocol
 
 from .exceptions import ApiError, ConnectionFailedError, FlexemarketsError
-from .types import CallIndicative, Holding, MarketCall, Order, Session, Version
+from .types import CallIndicative, Holding, MarketCall, MarketCurve, Order, Session, Version
 
 log = logging.getLogger(__name__)
 
@@ -334,6 +334,10 @@ def _parse_event(frame: StompFrame, log: "logging.Logger | logging.LoggerAdapter
             # What an indicative call market would clear at now; delivered as
             # sent, so a caller keeps the highest seq it has seen.
             return _parse_call_indicative(data)
+        case "MARKET-CURVE":
+            # Where an LMSR market is on its curve, after each batch that
+            # moved it; delivered as sent, so a caller keeps the highest seq.
+            return _parse_market_curve(data)
         case _:
             log.warning("Unknown message-type: %s", msg_type)
             return None
@@ -392,6 +396,11 @@ def _parse_holding(data: dict[str, Any]) -> Holding:
 def _parse_call_indicative(data: dict[str, Any]) -> CallIndicative:
     from .client import _parse_call_indicative as _client_parse_call_indicative
     return _client_parse_call_indicative(data)
+
+
+def _parse_market_curve(data: dict[str, Any]) -> MarketCurve:
+    from .client import _parse_market_curve as _client_parse_market_curve
+    return _client_parse_market_curve(data)
 
 
 def _parse_market_call(data: dict[str, Any]) -> MarketCall:
