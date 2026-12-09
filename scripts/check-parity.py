@@ -249,7 +249,14 @@ JAVA_SURFACE = [
 # turned out to be a second spelling of a route that never worked: both it and
 # connect(token) POSTed /tokens with an empty password, which fm-server answers
 # 400. Deleting it was the fix, not an exemption.
-METHOD_EXEMPTIONS: dict[str, str] = {}
+METHOD_EXEMPTIONS: dict[str, str] = {
+    "connectKept":
+        "Java's form of Python's refresh_tokens= and TypeScript's "
+        "options.refreshTokens on connect. A connect overload taking "
+        "RefreshTokens first made connect(null, endpoint, description) "
+        "ambiguous, which the quickstart and callers passing a null "
+        "credential write.",
+}
 
 # Methods whose *required*-argument count differs on purpose. Java has no
 # default arguments, so anything Python and TypeScript make optional is
