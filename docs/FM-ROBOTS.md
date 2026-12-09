@@ -29,14 +29,19 @@ Three things live there, and this document is the reference for each:
 
 ## Getting the tools
 
-fm-robots is distributed as source — clone the repository and build. There is no
-separate jar release; the repository *is* the release.
+fm-robots is distributed as source, by invitation: the repository is private,
+and there is no separate jar release -- the repository *is* the release. To get
+access, send your GitHub username to your Flexemarkets contact; once you are
+added, clone and build:
 
 ```bash
 git clone https://github.com/adhocmarkets/fm-robots.git
 cd fm-robots
 mvn install -DskipTests
 ```
+
+To update, `git pull` and build again. The tools warn when the commit they were
+built from is more than 30 days old.
 
 Requires **JDK 25+** and Maven 3+. The build copies each runnable application's
 jar to `~/.fm/<artifact>.jar`, so after a build you have `~/.fm/fm-manager.jar`,
