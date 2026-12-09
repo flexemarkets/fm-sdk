@@ -60,10 +60,15 @@ import fm.manifest.ParameterSpec;
  * ({@link Carry#event}); a study draws from the run's seed ({@link Draws}), so
  * a draw is made once and kept; and a study may ask the manager to confirm
  * values when a rotation settles ({@link #atSettle}). Contract 0.6.
+ *
+ * <p>A study says what a host's Create page shows before a run exists: what
+ * a run makes ({@link #shape}), which section each answer fills
+ * ({@link #fills}), and one line a manager should read before creating it
+ * ({@link #caveat}). Contract 0.7.
  */
 public interface StudyProvider {
     /** The contract's major.minor; a host rejects a provider whose major differs from its own. */
-    String STUDY_SPI_VERSION = "0.6";
+    String STUDY_SPI_VERSION = "0.7";
 
     /**
      * The study's id, as its page and its command line name it.
@@ -198,16 +203,21 @@ public interface StudyProvider {
      *                                  with the reason in the message
      */
     default List<MarketplaceSpec> marketplaces(Map<String, String> parameters) {
+        return _standInPlan(parameters, robots(parameters)).marketplaces();
+    }
+
+    /** A plan for stand-ins: one participant, a manager, and a person for each of the study's own robots. */
+    private StudyPlan _standInPlan(Map<String, String> parameters, List<RobotSpec> robotSpecs) {
         Map<String, Participant> robots = new LinkedHashMap<>();
         long id = -3;
-        for (RobotSpec robot : robots(parameters)) {
+        for (RobotSpec robot : robotSpecs) {
             if (robot.mode() == RobotSpec.Mode.OWN) {
                 robots.put(robot.key(), new Participant(id--, robot.key() + "@stand-in.invalid", robot.key(), ""));
             }
         }
         Participant participant = new Participant(-1, "participant@stand-in.invalid", "Stand-in", "");
         Participant manager = new Participant(-2, "manager@stand-in.invalid", "Stand-in", "");
-        return setup(parameters, List.of(participant), manager, robots).marketplaces();
+        return setup(parameters, List.of(participant), manager, robots);
     }
 
     /**
@@ -361,6 +371,51 @@ public interface StudyProvider {
      */
     default List<SettleValue> atSettle(Map<String, String> parameters) {
         return List.of();
+    }
+
+    /**
+     * What a run makes, for the answers given (contract 0.7): its
+     * marketplaces, sessions and robots, which a host's Create page shows
+     * before anything is created.
+     *
+     * <p>The default counts what a plan for stand-ins makes, as
+     * {@link #marketplaces} does: its marketplaces, its rotations and
+     * {@link #robots}. A study whose run may end early, or whose rotations
+     * depend on who takes part, overrides it.
+     *
+     * @param parameters the manager's answers by parameter name, as text;
+     *                   a missing name means the default
+     * @return what a run of it makes
+     * @throws IllegalArgumentException for a parameter the study refuses,
+     *                                  with the reason in the message
+     */
+    default StudyShape shape(Map<String, String> parameters) {
+        List<RobotSpec> robots = robots(parameters);
+        StudyPlan plan = _standInPlan(parameters, robots);
+        return new StudyShape(plan.marketplaces().size(), plan.rotations().size(), false, robots.size());
+    }
+
+    /**
+     * Which section of a host's Create page each of the study's parameters
+     * fills, by parameter name (contract 0.7): a session length fills
+     * {@link StudySection#SESSION}, an endowment {@link StudySection#ASSETS}.
+     * A parameter not named is the study's own answer, shown with the study.
+     *
+     * @return sections by parameter name; none unless overridden
+     */
+    default Map<String, StudySection> fills() {
+        return Map.of();
+    }
+
+    /**
+     * One line a manager should read before creating a run (contract 0.7),
+     * shown on the study's card: "The pool is yours, so you cannot take part
+     * as well."
+     *
+     * @return the line, or null for none, the default
+     */
+    default String caveat() {
+        return null;
     }
 
     /**

@@ -33,7 +33,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  *                   that are not, and a primitive here refuses that outright.
  * @param defaultValue value used when none is supplied. Bound from the JSON key
  *                   {@code default}, which is a Java keyword.
- * @param unit       display-only suffix, e.g. {@code ms}.
+ * @param unit       what the value measures. One of {@link Units} -- a price,
+ *                   a width in price, market symbols -- is checked by a host;
+ *                   anything else, e.g. {@code ms}, is a suffix for the form.
  * @param source     for {@link Ownership#PLATFORM} parameters only: where the
  *                   server gets the value, e.g. {@code session-token}.
  * @param minPairs   for pairs only: the fewest acceptable.

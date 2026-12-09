@@ -73,9 +73,9 @@ class StudyFactsTest {
     }
 
     @Test
-    void theContractIsAtSixAndAProviderSaysSo() {
-        assertThat(StudyProvider.STUDY_SPI_VERSION).isEqualTo("0.6");
-        assertThat(new Quiet().studySpiVersion()).isEqualTo("0.6");
+    void theContractIsAtLeastSixAndAProviderSaysSo() {
+        assertThat(StudyProvider.STUDY_SPI_VERSION).isGreaterThanOrEqualTo("0.6");
+        assertThat(new Quiet().studySpiVersion()).isEqualTo(StudyProvider.STUDY_SPI_VERSION);
     }
 
     @Test
