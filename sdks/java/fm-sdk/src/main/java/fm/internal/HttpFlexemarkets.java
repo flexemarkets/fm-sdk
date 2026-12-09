@@ -2238,8 +2238,12 @@ public class HttpFlexemarkets implements Flexemarkets {
      * would put the impersonation headers on the very call that gets them.
      */
     private ImpersonationGrant _grantImpersonation() {
+        // For writing: fm-server takes a change made as the account only with a
+        // grant issued for one, and impersonating is how an administrator acts
+        // in a customer's account, not only looks (fm-server DPIA A7).
         var json = MAPPER.writeValueAsString(Map.of(
-                "account", _impersonateAccount, "currentPassword", _properties.getProperty("password")));
+                "account", _impersonateAccount, "currentPassword", _properties.getProperty("password"),
+                "write", true));
         var builder = HttpRequest.newBuilder()
             .uri(URI.create(_v1("/impersonation")))
             .header("Authorization", _bearer())

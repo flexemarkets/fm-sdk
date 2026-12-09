@@ -151,7 +151,7 @@ class CaptureAndImpersonationTest {
         }
 
         assertThat(_grants).hasSize(1);
-        assertThat(_grants.get(0)).contains("\"account\":\"acme\"").contains("\"currentPassword\":\"secret\"");
+        assertThat(_grants.get(0)).contains("\"account\":\"acme\"").contains("\"currentPassword\":\"secret\"").contains("\"write\":true");
         assertThat(_impersonationOn("/impersonation")).containsExactly((String) null);
         assertThat(_tokenOn("/impersonation")).containsExactly((String) null);
     }
