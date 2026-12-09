@@ -65,10 +65,15 @@ import fm.manifest.ParameterSpec;
  * a run makes ({@link #shape}), which section each answer fills
  * ({@link #fills}), and one line a manager should read before creating it
  * ({@link #caveat}). Contract 0.7.
+ *
+ * <p>A study's markets may trade with a house ({@link MarketSpec#asLmsr}):
+ * the host's market maker takes every order at prices from an LMSR curve,
+ * and is among the study's robots at close ({@link Close#HOUSE}).
+ * Contract 0.8.
  */
 public interface StudyProvider {
     /** The contract's major.minor; a host rejects a provider whose major differs from its own. */
-    String STUDY_SPI_VERSION = "0.7";
+    String STUDY_SPI_VERSION = "0.8";
 
     /**
      * The study's id, as its page and its command line name it.

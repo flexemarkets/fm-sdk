@@ -17,6 +17,10 @@ import java.util.Map;
  * holdings, because they hold what they trade, and a study pays them
  * nothing. Contract 0.3.
  *
+ * <p>A study whose markets trade with a house ({@link MarketSpec#asLmsr})
+ * finds the house among its robots, under {@link #HOUSE}: it holds what it
+ * traded, and a study pays it nothing. Contract 0.8.
+ *
  * @param holdings every participant's holding at close, and each of the
  *                 study's own robots'
  * @param orders   every order of the session, in the order they were placed
@@ -24,6 +28,9 @@ import java.util.Map;
  *                 empty for a study without any
  */
 public record Close(List<ParticipantHolding> holdings, List<SessionOrder> orders, Map<String, String> robots) {
+    /** The house of a marketplace's LMSR markets, as {@link #robots} names it (contract 0.8). */
+    public static final String HOUSE = "lmsr-house";
+
     /** A session nobody traded in has empty lists, not nulls. */
     public Close {
         holdings = holdings == null ? List.of() : List.copyOf(holdings);
