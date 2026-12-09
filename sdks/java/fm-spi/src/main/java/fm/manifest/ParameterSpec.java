@@ -85,7 +85,23 @@ public record ParameterSpec(
 
     /**
      * Without {@code choices}, as every spec was before fm-sdk 0.29 added
-     * them: kept so a host or test building one does not change.
+     * them: kept so a host or test building one does not change. Each
+     * argument is the record component of the same name.
+     *
+     * @param name         see {@link #name()}
+     * @param cli          see {@link #cli()}
+     * @param type         see {@link #type()}
+     * @param valueType    see {@link #valueType()}
+     * @param label        see {@link #label()}
+     * @param description  see {@link #description()}
+     * @param required     see {@link #required()}
+     * @param defaultValue see {@link #defaultValue()}
+     * @param unit         see {@link #unit()}
+     * @param source       see {@link #source()}
+     * @param minPairs     see {@link #minPairs()}
+     * @param keyValueType see {@link #keyValueType()}
+     * @param min          see {@link #min()}
+     * @param max          see {@link #max()}
      */
     public ParameterSpec(String name, String cli, ParameterType type, ValueType valueType,
                          String label, String description, Boolean required, String defaultValue,
