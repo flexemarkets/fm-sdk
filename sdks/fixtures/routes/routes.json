@@ -16,7 +16,6 @@
               {
                 "id": 1,
                 "name": "mp",
-                "accountId": 1,
                 "markets": [
                   {
                     "id": 11,
@@ -53,7 +52,6 @@
             "body": {
               "id": 1,
               "name": "mp",
-              "accountId": 1,
               "markets": [
                 {
                   "id": 11,
@@ -1048,7 +1046,6 @@
             "body": {
               "id": 1,
               "name": "mp",
-              "accountId": 1,
               "markets": [
                 {
                   "id": 11,
@@ -1278,9 +1275,11 @@
             "status": 200,
             "body": [
               {
+                "marketplaceId": 1,
+                "allocationId": 5,
                 "ownerId": 7,
-                "name": "B01",
-                "values": {
+                "ownerEmail": "b01@dev",
+                "fields": {
                   "group": "A"
                 }
               }
@@ -2073,7 +2072,6 @@
               {
                 "id": 4,
                 "name": "mp",
-                "accountId": 1,
                 "markets": [
                   {
                     "id": 11,
@@ -2093,7 +2091,6 @@
               {
                 "id": 5,
                 "name": "mp",
-                "accountId": 1,
                 "markets": [
                   {
                     "id": 11,
