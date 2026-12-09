@@ -211,6 +211,37 @@ class CliBuilderContractTest {
         assertThat(unbounded.hardBoundsDescription()).isEqualTo("unbounded to unbounded");
     }
 
+    // --- choices -----------------------------------------------------------------
+
+    /** A trader's role: buyer or seller, as fm-zi, fm-zip, fm-gd and fm-aa declare it. */
+    private static Manifest _trader() {
+        ParameterSpec role = new ParameterSpec("role", "--role", ParameterType.OPTION, ValueType.STRING,
+                "Role", null, true, null, null, null, null, null, null, null, List.of("buyer", "seller"));
+        return new Manifest("fm-zi", "ZI-C Trader", "0.9.0", null, null, "jar",
+                new Manifest.Parameters(List.of(), List.of(role), List.of()));
+    }
+
+    /** The bounds' twin for text: every host refuses a role the robot does not have. */
+    @Test
+    void aValueThatIsNotADeclaredChoiceIsRefused_byWhoeverSuppliesIt() {
+        assertThat(CliBuilder.merge(_trader(), Map.of(), Map.of("role", "seller"), Map.of()))
+                .containsEntry("role", "seller");
+        assertThatThrownBy(() -> CliBuilder.merge(_trader(), Map.of("role", "maker"), Map.of(), Map.of()))
+                .isInstanceOf(CliBuilder.InvalidLaunchException.class)
+                .hasMessageContaining("must be one of buyer, seller, got: maker");
+        assertThatThrownBy(() -> CliBuilder.merge(_trader(), Map.of(), Map.of("role", "Buyer"), Map.of()))
+                .as("compared exactly, as the robot reads it")
+                .isInstanceOf(CliBuilder.InvalidLaunchException.class);
+    }
+
+    @Test
+    void aSpecWithoutChoicesAcceptsAnyValue_andTheOldConstructorDeclaresNone() {
+        ParameterSpec free = _option("interval", "-i", "2000");
+
+        assertThat(free.choices()).isEmpty();
+        assertThat(free.accepts("anything")).isTrue();
+    }
+
     @Test
     void aRequiredParameterWithNoValueIsRefused() {
         assertThatThrownBy(() -> CliBuilder.arguments(_manifest(),
