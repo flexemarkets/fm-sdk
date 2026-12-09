@@ -13,7 +13,7 @@ SDK does, this asks four things of a local server:
             fm-server keeps no per-session order on inbound frames
             (setPreserveReceiveOrder is off), so this is the number that says
             whether more than one order may be in flight
-  load      C sockets at once, each sending one order at a time
+  load      C sockets at once, each keeping --window orders in flight
 
 Local servers only: the credentials it is given are commonly good on
 production too. Each run builds its own marketplace, so it shares nothing with
@@ -337,38 +337,64 @@ def order(api, token, mp, market, n: int, window: int) -> dict:
             "largest_id_gap_inverted": worst}
 
 
-def load(api, tokens, mp, market, sockets: int, seconds: float) -> dict:
-    """`sockets` connections, each sending one order at a time for `seconds`."""
+def load(api, tokens, mp, market, sockets: int, seconds: float, window: int = 1) -> dict:
+    """
+    `sockets` connections for `seconds`, each keeping `window` orders in
+    flight: a new one sent as each is answered, as the SDKs' order streams do.
+    Per socket, counts the server's order ids that came back out of the order
+    their orders were sent in, and whether the server closed the socket (a
+    send buffer past 4 MB is SessionLimitExceeded, a close without an answer).
+    """
     results: list[list[float]] = [[] for _ in range(sockets)]
     unanswered = [0] * sockets
+    inversions = [0] * sockets
+    closed = [False] * sockets
+    answered_at = [0.0] * sockets
     stop = time.perf_counter() + seconds
 
     def run(k: int):
         s = Socket(api, tokens[k % len(tokens)], mp, market)
         i = 0
+        flight: list[Answer] = []
+        last_id = 0
         try:
-            while time.perf_counter() < stop:
-                _, answer = s.send(*_non_crossing(k * 1_000_000 + i))
+            while time.perf_counter() < stop or flight:
+                while time.perf_counter() < stop and len(flight) < window:
+                    flight.append(s.send(*_non_crossing(k * 1_000_000 + i))[1])
+                    i += 1
+                answer = flight.pop(0)
                 if answer.done.wait(10) and answer.order is not None:
                     results[k].append(answer.ms)
+                    answered_at[k] = max(answered_at[k], answer.at)
+                    if answer.order["id"] < last_id:
+                        inversions[k] += 1
+                    last_id = max(last_id, answer.order["id"])
                 else:
                     unanswered[k] += 1
-                i += 1
+                    if s.reader is not None and not s.reader.is_alive():
+                        closed[k] = True
+                        unanswered[k] += len(flight)
+                        return
         finally:
             s.close()
 
     threads = [threading.Thread(target=run, args=(k,)) for k in range(sockets)]
     started = time.perf_counter()
+    cpu = time.process_time()
     for t in threads:
         t.start()
     for t in threads:
         t.join()
-    elapsed = time.perf_counter() - started
+    # To the last answer: a close waits for the server's close frame, and is
+    # not sending orders.
+    elapsed = max(answered_at) - started if any(answered_at) else time.perf_counter() - started
+    client_cpu = (time.process_time() - cpu) / elapsed
     all_ms = [ms for r in results for ms in r]
-    return {"sockets": sockets, "seconds": round(elapsed, 1), "orders": len(all_ms),
+    return {"sockets": sockets, "window": window, "client_cpu_cores": round(client_cpu, 2), "seconds": round(elapsed, 1), "orders": len(all_ms),
             "orders_per_s": round(len(all_ms) / elapsed, 1), "p50_ms": round(_pct(all_ms, .5), 1),
             "p95_ms": round(_pct(all_ms, .95), 1), "p99_ms": round(_pct(all_ms, .99), 1),
-            "max_ms": round(max(all_ms), 1) if all_ms else None, "unanswered": sum(unanswered)}
+            "max_ms": round(max(all_ms), 1) if all_ms else None, "unanswered": sum(unanswered),
+            "out_of_order": sum(inversions), "sockets_closed_by_server": sum(closed)}
 
 
 def main() -> None:
@@ -377,10 +403,11 @@ def main() -> None:
     p.add_argument("--url", default="http://localhost:8080")
     p.add_argument("--account", default="dev")
     p.add_argument("--manager", required=True,
-                   help="email:password of a manager of the account, or 'credential' for ~/.fm/credential's")
-    p.add_argument("--trader", action="append", required=True, help="email:password; repeat for more")
+                   help="email:password of a manager of the account, 'credential' for ~/.fm/credential's, or @FILE for "
+                        "another credential file's")
+    p.add_argument("--trader", action="append", required=True, help="email:password, 'credential' or @FILE; repeat for more")
     p.add_argument("--n", type=int, default=200, help="orders for latency and order")
-    p.add_argument("--window", type=int, default=10, help="orders in flight at once, for order")
+    p.add_argument("--window", type=int, default=10, help="orders in flight at once, for order and load")
     p.add_argument("--sockets", type=int, default=20, help="connections, for load")
     p.add_argument("--seconds", type=float, default=30, help="duration, for load")
     args = p.parse_args()
@@ -388,12 +415,15 @@ def main() -> None:
     if urlparse(args.url).hostname not in LOOPBACK:
         sys.exit(f"socket_orders.py drives a local server only, not {urlparse(args.url).hostname}")
     api = Api(args.url, args.account)
-    if args.manager == "credential":
-        cred = dict(line.strip().split("=", 1) for line in open(os.path.expanduser("~/.fm/credential")) if "=" in line)
-        manager_email, manager_password = cred["email"], cred["password"]
-    else:
-        manager_email, manager_password = args.manager.split(":", 1)
-    traders = [t.split(":", 1) for t in args.trader]
+    def person(given: str) -> list[str]:
+        if given != "credential" and not given.startswith("@"):
+            return given.split(":", 1)
+        path = given[1:] if given.startswith("@") else "~/.fm/credential"
+        cred = dict(line.strip().split("=", 1) for line in open(os.path.expanduser(path)) if "=" in line)
+        return [cred["email"], cred["password"]]
+
+    manager_email, manager_password = person(args.manager)
+    traders = [person(t) for t in args.trader]
     manager_token = api.sign_in(manager_email, manager_password)
     mp, market = build_marketplace(api, manager_token, [email for email, _ in traders])
     tokens = [api.sign_in(email, password) for email, password in traders]
@@ -407,7 +437,7 @@ def main() -> None:
             elif name == "order":
                 result = order(api, tokens[0], mp, market, args.n, args.window)
             else:
-                result = load(api, tokens, mp, market, args.sockets, args.seconds)
+                result = load(api, tokens, mp, market, args.sockets, args.seconds, args.window)
             print(json.dumps({name: result}))
             sys.stdout.flush()
     finally:
