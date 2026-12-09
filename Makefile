@@ -9,7 +9,7 @@ VERSION := $(shell cat VERSION)
        check-fixtures check-fixtures-live \
        install-python install-typescript install-java install-mcp \
        build-python build-typescript build-java \
-       check-release-workflow check-parity check-vulnerabilities check-sdks check-python check-typescript check-java check-mcp \
+       check-release-workflow check-parity check-spec sync-spec check-vulnerabilities check-sdks check-python check-typescript check-java check-mcp \
        build-release build-release-java build-release-python build-release-typescript \
        test-python test-typescript test-java \
        ticker-python ticker-typescript ticker-java first-robot-python first-robot-typescript \
@@ -40,7 +40,7 @@ check-vulnerabilities:
 # Everything that gates a publish, which is everything but the MCP server --
 # that is a local tool, in no publish target, and a missing venv for it must
 # not stand between a fix and a registry.
-check-sdks: check-release-workflow check-parity check-fixtures check-python check-typescript check-java \
+check-sdks: check-release-workflow check-parity check-spec check-fixtures check-python check-typescript check-java \
        test-python test-typescript test-java check-quickstarts
 
 # The release workflow's npm step skips a version npm already has (a re-run
@@ -55,6 +55,23 @@ check-release-workflow:
 # installing three of them.
 check-parity:
 	$(PYTHON) scripts/check-parity.py
+
+# check-parity holds the three SDKs to each other; this holds them to fm-server.
+# Every route fixture -- which all three SDKs run -- and every typed wire fixture
+# must fit the server's own OpenAPI spec, copied into sdks/contract by sync-spec.
+# No toolchain needed.
+check-spec:
+	$(PYTHON) scripts/check-spec.py
+
+# Copy fm-server's spec (generated and held to the server by its
+# OpenApiContractTest) and record the commit it came from. Takes the committed
+# file, so FM_SERVER should be a checkout of the fm-server a release targets.
+FM_SERVER ?= ../fm-server
+sync-spec:
+	mkdir -p sdks/contract
+	git -C $(FM_SERVER) show HEAD:src/main/resources/contract/openapi.json > sdks/contract/openapi.json
+	echo "fm-server $$(git -C $(FM_SERVER) describe --tags --always HEAD) ($$(git -C $(FM_SERVER) rev-parse --short HEAD))" > sdks/contract/SOURCE
+	$(PYTHON) scripts/check-spec.py
 
 # The README quickstart is the first code anyone reads, and nothing was holding
 # it to the API: all three imported Books and Tapes after they were withdrawn,

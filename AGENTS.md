@@ -67,6 +67,23 @@ another without saying so.
 Write `why` as what breaks when the fixture is absent. A fixture whose absence
 breaks nothing is one nobody will maintain.
 
+## Fixtures are held to fm-server's spec
+
+`sdks/contract/openapi.json` is fm-server's OpenAPI spec of the V1 API,
+generated from the routes and mapper it serves with (fm-server's
+`OpenApiContractTest`); `sdks/contract/SOURCE` names the commit it came from.
+`scripts/check-spec.py`, run by `make check`, holds every case in
+`routes/routes.json` (path, query, JSON body, answer) and every wire fixture
+(by the route it was captured from, else its `type`) to it. A fixture the spec
+refuses stands for an answer the server does not give, and all three SDKs were
+being tested against it.
+
+- `make sync-spec FM_SERVER=../fm-server` takes the spec committed in that
+  checkout. Sync from the fm-server a release targets, before the release.
+- A difference kept on purpose goes in `EXEMPTIONS` in `check-spec.py`, with
+  the reason. The SDKs stay hand-written: the spec checks them, it does not
+  generate them.
+
 ## Understand the order model before touching order code
 
 Read **[docs/ORDER-MODEL.md](docs/ORDER-MODEL.md)** first, and the canonical
