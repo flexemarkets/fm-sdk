@@ -114,6 +114,20 @@ public class HttpFlexemarkets implements Flexemarkets {
     private static final System.Logger LOG = System.getLogger(HttpFlexemarkets.class.getName());
 
     /**
+     * The successor a {@code Link} header names, if any: {@code <uri>;
+     * rel="successor-version"}, one of possibly several links.
+     */
+    private static final Pattern SUCCESSOR_LINK =
+            Pattern.compile("<([^>]*)>\\s*;[^,]*\\brel\\s*=\\s*\"?successor-version\"?");
+
+    /**
+     * The routes this client has already warned are superseded, as
+     * {@link #_route}s: once each, so a robot polling one does not fill its
+     * log with the same line.
+     */
+    private final java.util.Set<String> _supersededWarned = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
      * The HTTP connection, built from the arguments {@link Flexemarkets#connect}
      * takes.
      *
@@ -1744,7 +1758,65 @@ public class HttpFlexemarkets implements Flexemarkets {
                 .build();
             response = _exchangeOnce(renewed);
         }
+        _warnIfSuperseded(request, response);
         return response;
+    }
+
+    /**
+     * Say once per route that the server has superseded it (fm-server#1012).
+     *
+     * <p>fm-server marks a route it means to remove with {@code Deprecation}
+     * (RFC 9745) and, where it can name one, a {@code Link} to its successor.
+     * A client built before the successor existed keeps working until the
+     * removal; this line is how its owner hears of it first, from their own
+     * logs rather than from a robot that stopped.
+     */
+    void _warnIfSuperseded(HttpRequest request, HttpResponse<?> response) {
+        var deprecation = response.headers().firstValue("Deprecation").orElse(null);
+        if (deprecation == null) {
+            return;
+        }
+        var route = request.method() + " " + _route(request.uri().getPath());
+        if (_supersededWarned.add(route)) {
+            LOG.log(System.Logger.Level.WARNING,
+                    _supersededWarning(route, deprecation, response.headers().allValues("Link")));
+        }
+    }
+
+    /** A path with its numeric ids as {@code {id}}, so each marketplace's call is one route. */
+    static String _route(String path) {
+        return path.replaceAll("/\\d+(?=/|$)", "/{id}");
+    }
+
+    /** What {@link #_warnIfSuperseded} says: the route, since when, and its successor. */
+    static String _supersededWarning(String route, String deprecation, List<String> links) {
+        var warning = new StringBuilder("fm-server has superseded ").append(route);
+        var since = _deprecationDate(deprecation);
+        if (since != null) {
+            warning.append(" since ").append(since);
+        }
+        for (var link : links) {
+            var successor = SUCCESSOR_LINK.matcher(link);
+            if (successor.find()) {
+                warning.append("; its successor is ").append(successor.group(1));
+                break;
+            }
+        }
+        return warning.append(". It answers until it is removed: upgrade fm-sdk before then.").toString();
+    }
+
+    /** The date in a {@code Deprecation} header, {@code @<epoch seconds>}, or null if it has none. */
+    static String _deprecationDate(String deprecation) {
+        var value = deprecation.trim();
+        if (!value.startsWith("@")) {
+            return null;
+        }
+        try {
+            return Instant.ofEpochSecond(Long.parseLong(value.substring(1)))
+                    .atOffset(java.time.ZoneOffset.UTC).toLocalDate().toString();
+        } catch (NumberFormatException | java.time.DateTimeException e) {
+            return null;
+        }
     }
 
     /** A 401 that says the token ran out, as distinct from one that is wrong. */
