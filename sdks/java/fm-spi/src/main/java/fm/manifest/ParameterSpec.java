@@ -1,6 +1,7 @@
 package fm.manifest;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -39,6 +40,10 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param keyValueType for pairs only: the types of each half.
  * @param min        the robot's own lower bound, or null for unbounded.
  * @param max        the robot's own upper bound, or null for unbounded.
+ * @param choices    the only values a string may take, e.g. {@code buyer} and
+ *                   {@code seller} for a trader's role; null or empty for any.
+ *                   Declared, a host may offer them to participants as a
+ *                   choice, and every host refuses any other value.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record ParameterSpec(
@@ -55,7 +60,8 @@ public record ParameterSpec(
         Integer minPairs,
         KeyValueType keyValueType,
         BigDecimal min,
-        BigDecimal max) {
+        BigDecimal max,
+        List<String> choices) {
 
     /**
      * Absent or null {@code required} means not required.
@@ -72,6 +78,30 @@ public record ParameterSpec(
      */
     public ParameterSpec {
         required = null != required && required;
+        choices = null == choices ? List.of() : List.copyOf(choices);
+    }
+
+    /**
+     * Without {@code choices}, as every spec was before fm-sdk 0.29 added
+     * them: kept so a host or test building one does not change.
+     */
+    public ParameterSpec(String name, String cli, ParameterType type, ValueType valueType,
+                         String label, String description, Boolean required, String defaultValue,
+                         String unit, String source, Integer minPairs, KeyValueType keyValueType,
+                         BigDecimal min, BigDecimal max) {
+        this(name, cli, type, valueType, label, description, required, defaultValue,
+                unit, source, minPairs, keyValueType, min, max, null);
+    }
+
+    /**
+     * Whether {@code value} is one of the declared choices; any value when
+     * none are declared.
+     *
+     * @param value the value, compared exactly, as the robot reads it.
+     * @return whether the robot accepts it.
+     */
+    public boolean accepts(String value) {
+        return choices.isEmpty() || choices.contains(value);
     }
 
     /**

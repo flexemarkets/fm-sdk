@@ -151,6 +151,12 @@ public final class CliBuilder {
                 throw new InvalidLaunchException(
                         "'" + name + "' must be within " + spec.hardBoundsDescription() + ", got: " + value);
             }
+            // A declared choice, checked here as the bounds are, so no host
+            // can start a trader as a role its robot does not have.
+            if (value != null && !spec.accepts(value)) {
+                throw new InvalidLaunchException(
+                        "'" + name + "' must be one of " + String.join(", ", spec.choices()) + ", got: " + value);
+            }
             merged.put(name, value);
         }
     }
