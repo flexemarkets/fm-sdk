@@ -2544,9 +2544,11 @@ class Flexemarkets:
         ``control`` None fixes the value: participants launching the robot see
         it read-only. A control exposes it within that range, starting at
         ``value``, which must lie inside it; one with no bounds opens a market
-        symbol or group for participants to choose. The server refuses a
-        parameter the robot does not declare, a platform parameter, and a
-        range outside the robot's own bounds.
+        symbol or group for participants to choose. An empty ``value`` with a
+        range gives no starting point: each participant picks their own, and a
+        launch without one is refused, naming the range (fm-server 4.61). The
+        server refuses a parameter the robot does not declare, a platform
+        parameter, and a range outside the robot's own bounds.
 
         The control goes up flat beside the value, and a fixed parameter sends
         the value alone: the server reads any bound as a control, and no bounds
