@@ -55,6 +55,13 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  *                       units; or {@link #RATIONING_RANDOM}, in an order drawn
  *                       from a seed the call records. Better prices always
  *                       trade whole. Time when the server does not say
+ * @param lmsrDepth      for an {@link #MECHANISM_LMSR LMSR} market, b in units:
+ *                       how many units bought move its price from one half
+ *                       to about 0.73; null for any other market, and 20 for
+ *                       an LMSR market that does not say
+ * @param lmsrLevels     for an LMSR market, how many of the curve's prices
+ *                       it shows each way ({@link MarketCurve}); null for any
+ *                       other market, and 5 for one that does not say
  */
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -77,13 +84,24 @@ public record Market(
     Integer priceDecimals,
     Integer unitDecimals,
     String callBook,
-    String callRationing) {
+    String callRationing,
+    Integer lmsrDepth,
+    Integer lmsrLevels) {
 
     /** The market trades continuously: an order trades when it crosses. */
     public static final String MECHANISM_CONTINUOUS = "CONTINUOUS";
 
     /** The market is a call auction: orders collect, and a call clears them together. */
     public static final String MECHANISM_CALL = "CALL";
+
+    /**
+     * The market trades against a house that prices it on the logarithmic
+     * market scoring rule (fm-server#1109): every order fills at once,
+     * a unit at a time at each unit's price on the curve, as far as its limit
+     * allows, and the rest is cancelled. Nothing rests; {@link MarketCurve}
+     * shows the prices where a book would be.
+     */
+    public static final String MECHANISM_LMSR = "LMSR";
 
     /** A call market's book shows nothing of others' orders until a call trades them. */
     public static final String CALL_BOOK_SEALED = "SEALED";
@@ -126,6 +144,10 @@ public record Market(
         unitDecimals = null == unitDecimals ? Decimals.DEFAULT_UNIT_DECIMALS : unitDecimals;
         callBook = null == callBook ? CALL_BOOK_SEALED : callBook;
         callRationing = null == callRationing ? RATIONING_TIME : callRationing;
+        if (MECHANISM_LMSR.equals(mechanism)) {
+            lmsrDepth = null == lmsrDepth ? 20 : lmsrDepth;
+            lmsrLevels = null == lmsrLevels ? 5 : lmsrLevels;
+        }
     }
 
     /**
@@ -249,6 +271,41 @@ public record Market(
     }
 
     /**
+     * A market before LMSR: the shape with rationing, kept so code built
+     * against it still compiles.
+     *
+     * @param id                  the market's id
+     * @param marketplaceId       the marketplace it belongs to
+     * @param name                its name
+     * @param description         its description
+     * @param symbol              its symbol
+     * @param privateMarket       whether it is hidden from ordinary participants
+     * @param priceMinimum        the lowest legal price
+     * @param priceMaximum        the highest legal price
+     * @param priceTick           the price step
+     * @param unitMinimum         the smallest legal size
+     * @param unitMaximum         the largest legal size
+     * @param unitTick            the size step
+     * @param mechanism           how it trades; continuous when null
+     * @param callIntervalSeconds for a call market, the seconds between calls
+     * @param callCarry           for a call market, whether what a call leaves
+     *                            unfilled waits for the next one; true when null
+     * @param priceDecimals       the decimal places a price carries; 2 when null
+     * @param unitDecimals        the decimal places units carry; 0 when null
+     * @param callBook            for a call market, sealed or indicative; sealed when null
+     * @param callRationing       for a call market, who trades at the margin; time when null
+     */
+    public Market(long id, long marketplaceId, String name, String description, String symbol,
+            boolean privateMarket, long priceMinimum, long priceMaximum, long priceTick,
+            long unitMinimum, long unitMaximum, long unitTick, String mechanism,
+            Integer callIntervalSeconds, Boolean callCarry, Integer priceDecimals, Integer unitDecimals,
+            String callBook, String callRationing) {
+        this(id, marketplaceId, name, description, symbol, privateMarket, priceMinimum, priceMaximum, priceTick,
+                unitMinimum, unitMaximum, unitTick, mechanism, callIntervalSeconds, callCarry, priceDecimals,
+                unitDecimals, callBook, callRationing, null, null);
+    }
+
+    /**
      * Whether this is a call auction, where a crossing order rests until a
      * call rather than trading, and a participant sees only their own resting
      * orders.
@@ -270,6 +327,19 @@ public record Market(
     @JsonIgnore
     public boolean showsIndicative() {
         return isCall() && CALL_BOOK_INDICATIVE.equals(callBook);
+    }
+
+    /**
+     * Whether this market trades against an LMSR house: an order fills at
+     * once at the curve's prices and the rest is cancelled.
+     * {@link fm.role.Reading#curve} reads where it is, and the stream
+     * delivers each move as a {@link MarketCurve}.
+     *
+     * @return true for an LMSR market
+     */
+    @JsonIgnore
+    public boolean isLmsr() {
+        return MECHANISM_LMSR.equals(mechanism);
     }
 
     /**

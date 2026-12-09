@@ -5,6 +5,7 @@ import fm.model.Account;
 import fm.model.Allotment;
 import fm.model.Assets;
 import fm.model.CallIndicative;
+import fm.model.MarketCurve;
 import fm.model.ClientConnection;
 import fm.model.ConflictFailure;
 import fm.model.CurrentSession;
@@ -259,6 +260,7 @@ public class HttpFlexemarkets implements Flexemarkets {
     private static final TypeReference<Market>               MARKET_TYPE       = new TypeReference<>() {};
     private static final TypeReference<MarketCall>           MARKET_CALL_TYPE  = new TypeReference<>() {};
     private static final TypeReference<CallIndicative>       INDICATIVE_TYPE   = new TypeReference<>() {};
+    private static final TypeReference<MarketCurve>          CURVE_TYPE        = new TypeReference<>() {};
     private static final TypeReference<List<MarketCall>>     MARKET_CALLS_TYPE = new TypeReference<>() {};
     private static final TypeReference<List<Session>>        SESSIONS_TYPE     = new TypeReference<>() {};
     private static final TypeReference<Session>              SESSION_TYPE      = new TypeReference<>() {};
@@ -539,6 +541,11 @@ public class HttpFlexemarkets implements Flexemarkets {
     @Override
     public CallIndicative indicative(long marketplaceId, long marketId) {
         return _get(_marketplace(marketplaceId) + "/markets/" + marketId + "/indicative", INDICATIVE_TYPE);
+    }
+
+    @Override
+    public MarketCurve curve(long marketplaceId, long marketId) {
+        return _get(_marketplace(marketplaceId) + "/markets/" + marketId + "/curve", CURVE_TYPE);
     }
 
     @Override
@@ -857,7 +864,7 @@ public class HttpFlexemarkets implements Flexemarkets {
         return _createMarket(marketplaceId, new CreateMarket(symbol, name,
                                      price.minimum(), price.maximum(), price.tick(),
                                      units.minimum(), units.maximum(), units.tick(),
-                                     privateMarket, null, null, null, null, null));
+                                     privateMarket, null, null, null, null, null, null, null));
     }
 
     @Override
@@ -875,7 +882,16 @@ public class HttpFlexemarkets implements Flexemarkets {
                                      price.minimum(), price.maximum(), price.tick(),
                                      units.minimum(), units.maximum(), units.tick(),
                                      false, Market.MECHANISM_CALL, intervalSeconds, carry, callBook,
-                                     callRationing));
+                                     callRationing, null, null));
+    }
+
+    @Override
+    public Market createLmsrMarket(long marketplaceId, String symbol, String name, TickGrid price,
+                                   long unitMaximum, Integer depth, Integer levels) {
+        return _createMarket(marketplaceId, new CreateMarket(symbol, name,
+                                     price.minimum(), price.maximum(), price.tick(),
+                                     1, unitMaximum, 1,
+                                     false, Market.MECHANISM_LMSR, null, null, null, null, depth, levels));
     }
 
     private Market _createMarket(long marketplaceId, CreateMarket market) {
@@ -914,7 +930,8 @@ public class HttpFlexemarkets implements Flexemarkets {
                                 long unitMinimum, long unitMaximum, long unitTick,
                                 boolean privateMarket,
                                 String mechanism, Integer callIntervalSeconds, Boolean callCarry,
-                                String callBook, String callRationing) {}
+                                String callBook, String callRationing,
+                                Integer lmsrDepth, Integer lmsrLevels) {}
 
     private record ManagerOtpRequest(List<Long> userIds) {}
 

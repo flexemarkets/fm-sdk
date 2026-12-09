@@ -7,6 +7,7 @@ import fm.Page;
 import fm.Snapshot;
 import fm.model.Allotment;
 import fm.model.CallIndicative;
+import fm.model.MarketCurve;
 import fm.model.ClientConnection;
 import fm.model.CurrentSession;
 import fm.model.Holding;
@@ -176,6 +177,27 @@ public interface Reading {
      * @return the price it would clear at now, or a null price when nothing crosses
      */
     CallIndicative indicative(long marketplaceId, long marketId);
+
+    /**
+     * Where an LMSR market is on its curve: its price and the next prices
+     * each way, shown where a book would be, read on subscribe. The stream
+     * then delivers each move as a {@link MarketCurve}; apply those with a
+     * higher {@code seq} for the same session.
+     *
+     * <p>Only for a market that {@link Market#isLmsr() is LMSR}, while a
+     * session is open; the server refuses any other market, or no session.
+     *
+     * <p>A default so that an implementation written before LMSR markets
+     * still compiles; the SDK's own client overrides it.
+     *
+     * @param marketplaceId the marketplace
+     * @param marketId      the LMSR market
+     * @return where the market is on its curve now
+     * @throws UnsupportedOperationException from an implementation that does not override it
+     */
+    default MarketCurve curve(long marketplaceId, long marketId) {
+        throw new UnsupportedOperationException(getClass().getName() + " does not read LMSR curves");
+    }
 
     /**
      * The marketplace's sessions.

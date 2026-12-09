@@ -99,6 +99,9 @@ public class Events implements Subscription, OrderStream.Listener {
     // What an indicative call market would clear at now, on the marketplace's
     // topic; delivered as sent, so a caller keeps the highest seq it has seen.
     private static final String MESSAGE_TYPE_CALL_INDICATIVE = "CALL-INDICATIVE";
+    // Where an LMSR market is on its curve, on the marketplace's topic, after
+    // each batch that moved it; delivered as sent, ordered by seq.
+    private static final String MESSAGE_TYPE_MARKET_CURVE = "MARKET-CURVE";
     // What fm-server answers to the socket that sent an order: refused, or, for
     // a resend of one it already holds, accepted with the order it made then.
     private static final String MESSAGE_TYPE_ORDER_ACCEPTED = "ORDER-ACCEPTED";
@@ -123,6 +126,7 @@ public class Events implements Subscription, OrderStream.Listener {
     private static final TypeReference<Holding>    HOLDING_TYPE  = new TypeReference<>() {};
     private static final TypeReference<fm.model.MarketCall> MARKET_CALL_TYPE = new TypeReference<>() {};
     private static final TypeReference<fm.model.CallIndicative> INDICATIVE_TYPE = new TypeReference<>() {};
+    private static final TypeReference<fm.model.MarketCurve> CURVE_TYPE = new TypeReference<>() {};
     private static final TypeReference<Order[]>    ORDERS_TYPE   = new TypeReference<>() {};
     private static final TypeReference<Order>      ORDER_TYPE    = new TypeReference<>() {};
 
@@ -748,6 +752,7 @@ public class Events implements Subscription, OrderStream.Listener {
                     history.add(new OrdersUpdate(_mapper.readValue(body, ORDERS_TYPE), seq), historyMark);
                 case MESSAGE_TYPE_CALL_UPDATE    -> _mapper.readValue(body, MARKET_CALL_TYPE);
                 case MESSAGE_TYPE_CALL_INDICATIVE -> _mapper.readValue(body, INDICATIVE_TYPE);
+                case MESSAGE_TYPE_MARKET_CURVE -> _mapper.readValue(body, CURVE_TYPE);
                 case MESSAGE_TYPE_ORDER_ACCEPTED -> new OrderAccepted(submissionId, _mapper.readValue(body, ORDER_TYPE));
                 case MESSAGE_TYPE_ORDER_REJECTED -> new OrderRejected(submissionId, _refusal(body));
                 default -> null;

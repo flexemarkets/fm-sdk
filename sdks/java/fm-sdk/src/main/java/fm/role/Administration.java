@@ -327,6 +327,35 @@ public interface Administration {
     }
 
     /**
+     * Add an LMSR market (fm-server#1109): it trades against a house that
+     * prices it on the logarithmic market scoring rule, so it works with one
+     * participant. Every order fills at once, a unit at a time at each
+     * unit's price on the curve, as far as its limit allows, and the rest is
+     * cancelled. It opens at one half; its range must include one half, and
+     * its units are whole, from 1 to {@code unitMaximum} in steps of 1.
+     *
+     * <p>A default so that an implementation written before LMSR markets
+     * still compiles; the SDK's own client overrides it.
+     *
+     * @param marketplaceId the marketplace to add the market to
+     * @param symbol        the market's ticker symbol, unique within the marketplace
+     * @param name          the market's display name
+     * @param price         the legal prices: bounds and tick, including one half
+     * @param unitMaximum   the largest order, in whole units
+     * @param depth         b, 1 to 200 units: how many units bought move the
+     *                      price from one half to about 0.73; the server's
+     *                      default, 20, when null
+     * @param levels        how many of the curve's prices it shows each way,
+     *                      1 to 20; the server's default, 5, when null
+     * @return the market as created, with its server-assigned id
+     * @throws UnsupportedOperationException from an implementation that does not override it
+     */
+    default Market createLmsrMarket(long marketplaceId, String symbol, String name, TickGrid price,
+                                    long unitMaximum, Integer depth, Integer levels) {
+        throw new UnsupportedOperationException(getClass().getName() + " does not make LMSR markets");
+    }
+
+    /**
      * Mint one-time passcodes for the given users.
      *
      * <p>These are credentials. They are how a classroom signs in without
