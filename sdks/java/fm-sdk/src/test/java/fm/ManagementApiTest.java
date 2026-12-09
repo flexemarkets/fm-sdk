@@ -143,7 +143,11 @@ class ManagementApiTest {
                 // what was stored -- exposed exactly when the body carried bounds.
                 case "GET /api/v1/marketplaces/1/robots" -> _respond(exchange, 200, _robotsJson());
                 case "PUT /api/v1/marketplaces/1/robots/fm-maker-mvo/parameters/penalty" -> _respond(exchange, 200,
-                        _bodies.getLast().contains("\"min\"")
+                        _bodies.getLast().contains("\"open\"")
+                                // fm-server 4.61's open control: a ParameterControl with no bounds.
+                                ? "{\"id\":4,\"marketplaceId\":1,\"robotId\":\"fm-maker-mvo\",\"paramName\":\"penalty\","
+                                  + "\"value\":\"0.03\",\"control\":{\"min\":null,\"max\":null,\"step\":null},\"exposed\":true}"
+                                : _bodies.getLast().contains("\"min\"")
                                 ? "{\"id\":4,\"marketplaceId\":1,\"robotId\":\"fm-maker-mvo\",\"paramName\":\"penalty\","
                                   + "\"value\":\"0.03\",\"control\":{\"min\":0.01,\"max\":0.05,\"step\":0.01},\"exposed\":true}"
                                 : "{\"id\":4,\"marketplaceId\":1,\"robotId\":\"fm-maker-mvo\",\"paramName\":\"penalty\","
@@ -683,6 +687,25 @@ class ManagementApiTest {
         assertThat(body).isEqualTo("{\"value\":\"0.03\",\"min\":0.01,\"max\":0.05,\"step\":0.01}");
         assertThat(stored.exposed()).isTrue();
         assertThat(stored.control().min()).isEqualByComparingTo(new BigDecimal("0.01"));
+    }
+
+    /**
+     * A control with no bounds opens the parameter for participants to choose
+     * (fm-server 4.61). The server reads no bounds as fixed unless the body
+     * says {@code open}, so without it the manager's open became a fix.
+     */
+    @Test
+    void configureRobotParameterOpensAControlWithNoBounds() throws Exception {
+        RobotParameterConfig stored;
+        try (Flexemarkets fm = _connect()) {
+            stored = fm.configureRobotParameter(1, "fm-maker-mvo", "penalty", "0.03",
+                    new RobotParameterControl(null, null, null));
+        }
+
+        var body = _bodyOf("PUT /api/v1/marketplaces/1/robots/fm-maker-mvo/parameters/penalty").replace(" ", "");
+        assertThat(body).isEqualTo("{\"value\":\"0.03\",\"open\":true}");
+        assertThat(stored.exposed()).isTrue();
+        assertThat(stored.control()).isEqualTo(new RobotParameterControl(null, null, null));
     }
 
     /**
