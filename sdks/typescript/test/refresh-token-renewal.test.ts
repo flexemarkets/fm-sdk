@@ -10,6 +10,12 @@
  * once, answers with the next, and refuses one presented again.
  */
 
+// First: these tests write ~/.fm/credential and ~/.fm/robot. Under `npm test`
+// the home is already a temporary one, but a run of this file alone skipped
+// that and wrote refresh-token=rt-1 over a developer's real credential
+// (2026-12-08). The file gives itself an empty home, whoever runs it.
+import "./isolated-home.ts";
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";

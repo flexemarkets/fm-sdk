@@ -18,6 +18,17 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import pytest
 
 from fm.client import Flexemarkets
+
+
+@pytest.fixture(autouse=True)
+def _own_home(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    """These tests write ~/.fm/credential and ~/.fm/robot, so the file gives
+    itself an empty home rather than counting on conftest.py: without it
+    (``--noconftest``) a run wrote refresh-token=rt-1 over the developer's
+    real credential."""
+    home = tmp_path / "own-home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
 from fm.exceptions import AuthenticationError
 
 OLD = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJvbGQifQ.b2xk"
