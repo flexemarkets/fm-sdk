@@ -1,5 +1,5 @@
-# How to cite this software (fm-administration#4). fm-release keeps version and
-# date-released current at each release; the DOI follows once Zenodo has one.
+# How to cite the Flex-E-Markets SDK. Each release sets version and
+# date-released; a DOI follows once there is one.
 cff-version: 1.2.0
 message: "If you use Flex-E-Markets in research or teaching, please cite it as below."
 type: software
