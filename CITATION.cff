@@ -1,0 +1,29 @@
+# How to cite this software (fm-administration#4). fm-release keeps version and
+# date-released current at each release; the DOI follows once Zenodo has one.
+cff-version: 1.2.0
+message: "If you use Flex-E-Markets in research or teaching, please cite it as below."
+type: software
+title: "Flex-E-Markets SDK"
+authors:
+  - family-names: Nielsen
+    given-names: Jan
+    affiliation: "Ad Hoc Markets"
+version: 0.29.0
+date-released: "2026-12-09"
+url: "https://flexemarkets.com"
+repository-code: "https://github.com/flexemarkets/fm-sdk"
+license: MIT
+preferred-citation:
+  type: report
+  title: "Flex-E-Markets: Think, Deploy Markets — Whenever and Wherever"
+  authors:
+    - family-names: Asparouhova
+      given-names: Elena
+    - family-names: Bossaerts
+      given-names: Peter
+    - family-names: Nielsen
+      given-names: Jan
+  institution:
+    name: "University of Utah and University of Melbourne"
+  year: 2016
+  url: "https://uleef.business.utah.edu/newsite/FlexEMarkets.pdf"
