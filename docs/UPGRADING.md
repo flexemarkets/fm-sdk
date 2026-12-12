@@ -66,8 +66,15 @@ Study contract 0.9 (`STUDY_SPI_VERSION` 0.9) lets a study's LMSR markets be
 the outcomes of one event: `MarketSpec.asLmsr(depth, levels, group)` puts a
 market in an outcome group, and the study's LMSR markets with the same group
 are priced together on one curve, opening at 1/n, their prices summing to one
-(fm-server 4.64). A host that speaks 0.8 refuses a study built for 0.9 rather
-than pricing its outcomes as separate binary contracts.
+(fm-server 4.64).
+
+A host on an older fm-spi does not refuse such a study up front. A study
+that leaves `studySpiVersion()` to its default reports the host's own
+contract, since the default is resolved from the fm-spi the host loads, so
+the catalog compares the host with itself and lists the study. The study
+then fails when it builds its markets: on fm-spi 0.0.21 or earlier,
+`asLmsr(depth, levels, group)` does not exist, and the call throws
+`NoSuchMethodError`.
 
 - **Java record patterns over `MarketSpec` break:** it has one more
   component, `lmsrGroup`. The fourteen-argument constructor stays, so a study
