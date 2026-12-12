@@ -986,12 +986,25 @@ public class HttpFlexemarkets implements Flexemarkets {
     public Order submitLimit(long marketplaceId, long marketId, OrderSide side, long units, long price,
                              String ownerTarget, Long ownerTargetId, String clientDescription,
                              TimeInForce timeInForce) {
+        return submitLimit(marketplaceId, marketId, side, units, price, ownerTarget, ownerTargetId, clientDescription,
+                           timeInForce, null);
+    }
+
+    @Override
+    public Order submitLimit(long marketplaceId, long marketId, OrderSide side, long units, long price,
+                             String ownerTarget, Long ownerTargetId, String clientDescription,
+                             TimeInForce timeInForce, Long displayUnits) {
         var order = _limitOrder(marketplaceId, marketId, side, units, price, ownerTarget, ownerTargetId,
                                 clientDescription);
         // Left out when not given, so a server before time-in-force reads the
         // order it always did.
         if (null != timeInForce) {
             order.put("timeInForce", timeInForce);
+        }
+        // Left out when not given: an order that shows every unit is sent as
+        // it always was, and a server before fm-server#1111 reads it unchanged.
+        if (null != displayUnits) {
+            order.put("displayUnits", displayUnits);
         }
         var url = _marketplace(marketplaceId) + "/orders";
         try {

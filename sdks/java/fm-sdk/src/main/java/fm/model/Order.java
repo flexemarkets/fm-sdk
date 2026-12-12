@@ -64,6 +64,15 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  *                          when none traded and wherever the server did not say
  * @param cancelledUnits    for an IOC order, the units the exchange cancelled; null
  *                          otherwise
+ * @param displayUnits      for a hidden or iceberg limit order (fm-server#1111),
+ *                          the units the book shows of it at a time: 0 for a
+ *                          hidden order, which shows nothing. Null for an order
+ *                          that shows every unit, and wherever the server does
+ *                          not say -- it says only on the caller's own orders,
+ *                          or to a manager
+ * @param hiddenUnits       of this order's units, how many the book does not
+ *                          show; on a trade's leg, how many of the units traded
+ *                          were hidden. Null as {@code displayUnits} is
  */
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -93,7 +102,9 @@ public record Order(
     TimeInForce timeInForce,
     Long filledUnits,
     Double averagePrice,
-    Long cancelledUnits) {
+    Long cancelledUnits,
+    Long displayUnits,
+    Long hiddenUnits) {
 
 
     /**
@@ -127,14 +138,57 @@ public record Order(
             @JsonProperty("timeInForce") String timeInForce,
             @JsonProperty("filledUnits") Long filledUnits,
             @JsonProperty("averagePrice") Double averagePrice,
-            @JsonProperty("cancelledUnits") Long cancelledUnits) {
+            @JsonProperty("cancelledUnits") Long cancelledUnits,
+            @JsonProperty("displayUnits") Long displayUnits,
+            @JsonProperty("hiddenUnits") Long hiddenUnits) {
         // Every other field has a default, so an answer naming no order read as
         // order 0, which a robot then kept as resting or cancelled.
         if (id == null) {
             throw new IllegalArgumentException("an order with no id");
         }
         return new Order(Timestamps.parse(createdDate), Timestamps.parse(lastModifiedDate), id, original, supplier, consumer, type, side, units, price, mine, ownerId, marketplaceId, sessionId, symbol, marketId, ownerTarget, clientDescription, ownerTargetId, originalSessionId, submissionId,
-                         TimeInForce.of(timeInForce), filledUnits, averagePrice, cancelledUnits);
+                         TimeInForce.of(timeInForce), filledUnits, averagePrice, cancelledUnits, displayUnits,
+                         hiddenUnits);
+    }
+
+    /**
+     * An order that shows every unit, as every caller that builds one by hand
+     * did before hidden and iceberg orders (fm-server#1111).
+     *
+     * @param createdDate       when it was submitted
+     * @param lastModifiedDate  when it last changed
+     * @param id                the order's id
+     * @param original          the order it was split from, or its own id
+     * @param supplier          the order whose units it took
+     * @param consumer          the order that consumed it, 0 for a split, null while it stands
+     * @param type              LIMIT or CANCEL
+     * @param side              BUY or SELL
+     * @param units             how many units
+     * @param price             the price
+     * @param mine              whether it is the caller's own
+     * @param ownerId           who submitted it
+     * @param marketplaceId     the marketplace it was submitted to
+     * @param sessionId         the session it belongs to
+     * @param symbol            the market's symbol
+     * @param marketId          the market's id
+     * @param ownerTarget       the named counterparty
+     * @param clientDescription how the submitting client identified itself
+     * @param ownerTargetId     the counterparty of a private order, by owner id
+     * @param originalSessionId the session it was first placed in, or null
+     * @param submissionId      the id the submitting client named it with, or null
+     * @param timeInForce       how long what did not trade at once may rest, or null
+     * @param filledUnits       the units it traded on arrival, or null
+     * @param averagePrice      their average price, or null
+     * @param cancelledUnits    for an IOC order, the units cancelled, or null
+     */
+    public Order(Instant createdDate, Instant lastModifiedDate, long id, long original, long supplier, Long consumer,
+                 OrderType type, OrderSide side, long units, long price, Boolean mine, Long ownerId,
+                 long marketplaceId, long sessionId, String symbol, long marketId, String ownerTarget,
+                 String clientDescription, Long ownerTargetId, Long originalSessionId, String submissionId,
+                 TimeInForce timeInForce, Long filledUnits, Double averagePrice, Long cancelledUnits) {
+        this(createdDate, lastModifiedDate, id, original, supplier, consumer, type, side, units, price, mine, ownerId,
+             marketplaceId, sessionId, symbol, marketId, ownerTarget, clientDescription, ownerTargetId,
+             originalSessionId, submissionId, timeInForce, filledUnits, averagePrice, cancelledUnits, null, null);
     }
 
     /**

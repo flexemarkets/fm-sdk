@@ -135,6 +135,47 @@ public interface Writing {
     }
 
     /**
+     * Place a limit order that shows less than its units in the book: a hidden
+     * order ({@code displayUnits} 0), which shows nothing, or an iceberg
+     * ({@code displayUnits} fewer than {@code units}), which shows that many at
+     * a time and refills as they trade (fm-server#1111). The server refuses it
+     * with {@code ORDER_INVALID} where the market does not take them
+     * ({@link fm.model.Market#hiddenOrders}), on IOC or FOK, and when
+     * {@code displayUnits} is not fewer than {@code units}.
+     *
+     * <p>A default for implementations that predate it: an order that shows
+     * every unit is
+     * {@link #submitLimit(long, long, OrderSide, long, long, String, Long, String, TimeInForce)};
+     * anything else they refuse.
+     *
+     * @param marketplaceId     the marketplace to trade in
+     * @param marketId          the market within it
+     * @param side              which way round the order goes
+     * @param units             how many units to trade
+     * @param price             the limit price, an integer at the market's
+     *                          {@link fm.model.Market#priceDecimals}
+     * @param ownerTarget       the counterparty this order is for, by allotment name; or null
+     * @param ownerTargetId     the counterparty this order is for, by owner id; or null
+     * @param clientDescription this order's reference; null for the client's own
+     * @param timeInForce       how long what does not trade at once may rest; null
+     *                          is good till cancelled, and nothing is sent
+     * @param displayUnits      the units the book shows at a time, at the same
+     *                          {@link fm.model.Market#unitDecimals} as {@code units};
+     *                          null shows every unit, and nothing is sent
+     * @return the order as the server recorded it, carrying the id it assigned
+     * @throws UnsupportedOperationException from an implementation that takes no display units
+     */
+    default Order submitLimit(long marketplaceId, long marketId, OrderSide side, long units, long price,
+                              String ownerTarget, Long ownerTargetId, String clientDescription,
+                              TimeInForce timeInForce, Long displayUnits) {
+        if (null == displayUnits) {
+            return submitLimit(marketplaceId, marketId, side, units, price, ownerTarget, ownerTargetId,
+                               clientDescription, timeInForce);
+        }
+        throw new UnsupportedOperationException(getClass().getSimpleName() + " takes no display units");
+    }
+
+    /**
      * Place a limit order without waiting for the answer.
      *
      * <p>The order goes over the marketplace's socket and this returns a
