@@ -6,6 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
+| [0.30](#030-from-029x) | unreleased; additive: hidden and iceberg orders (fm-server#1111), a market's `hiddenOrders` and a limit order's `displayUnits`; required fields on TypeScript's `Market` and `Order`; Java record patterns over `Market` and `Order` break; Java implementers of `Writing` inherit a default that refuses display units |
 | [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break; TypeScript and Python take a host's logger at connect; LMSR markets (fm-server#1109), their curve read and streamed; a required field pair on TypeScript's `Market`; Java record patterns over `Market` break; a superseded route is warned of once; a robot parameter's range may have no starting value (fm-server 4.61); fm-spi 0.0.21: a parameter's `unit` is checked (`price`, `price-width`), and study contract 0.7 adds `shape`, `fills` and `caveat`; contract 0.8: a study's market may trade with a house (`MarketSpec.asLmsr`), and Java record patterns over `MarketSpec` break |
 | [0.28](#028-from-027x) | additive: a sign-in kept outside the process renews through the caller (`RefreshTokens`); a robot parameter control with no bounds opens it for participants (fm-server 4.61), and one read back keeps null bounds; acting as another account asks for a token that may write, which fm-server 4.61 requires for a change; TypeScript's `RobotParameterControl` bounds may be null |
 | [0.27](#027-from-026x) | additive: Clear all (`clearAll`) and the calls it groups (`MarketCall.callGroup`), and a marketplace's shared call interval (fm-server 4.48); a close the server never answers lets go after 1 s in Python and TypeScript; TypeScript needs `ws` 8.19 or later; required fields on TypeScript's `MarketCall` and `Marketplace`; Java record patterns over both break |
@@ -35,6 +36,43 @@ moving to, oldest first: from the bottom up.
 | [0.3](#03-from-02x) | which is additive, and says so |
 | [0.2](#02-from-01x) | the package moves, the renames, and the five changes that are not renames |
 | [0.1](#01-from-00x) | Migrating a codebase from 0.0.x to 0.1.x, in all three languages |
+
+---
+
+## 0.30: from 0.29.x
+
+Unreleased. A continuous market may take hidden and iceberg orders
+(fm-server#1111): `Market.hiddenOrders`, and a limit order's `displayUnits`,
+the units the book shows of it at a time -- 0 hidden, fewer than its units an
+iceberg. `Order` reads back `displayUnits` and `hiddenUnits` on the caller's
+own orders, or to a manager; another's order arrives with its shown units
+alone and both null.
+
+### What breaks
+
+- **TypeScript:** `Market` has one more required field, `hiddenOrders`
+  (`boolean`), and `Order` two, `displayUnits` and `hiddenUnits`
+  (`number | null`). The client fills them from what the server sends --
+  `false` and `null` when an older server does not say -- but code that builds
+  a `Market` or an `Order` as an object literal must add them: `hiddenOrders:
+  false`, `displayUnits: null`, `hiddenUnits: null`.
+- **Java:** `Market` and `Order` are records with more components, at the end.
+  The constructors of the old arity remain, so code that builds one compiles
+  as before; a record pattern over either does not, and must name them.
+  `Writing.submitLimit`'s new overload, with `displayUnits` after
+  `timeInForce`, is a default method: an implementation that predates it
+  compiles, sends a null `displayUnits` on, and throws
+  `UnsupportedOperationException` for anything else until it overrides it.
+- **Python:** nothing; `hidden_orders`, `display_units` and `hidden_units`
+  default to `False` and `None`, and `submit_limit` takes `display_units=`.
+
+### What else to know
+
+- `hiddenUnits` on a trade's leg is the count of a hidden or iceberg order's
+  own leg alone: how many of its units traded came from its hidden part.
+  Every ordinary leg reads null, whatever it traded with.
+- A market that does not take them refuses `displayUnits` with
+  `ORDER_INVALID`, as it does on IOC and FOK orders.
 
 ---
 
