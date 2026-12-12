@@ -356,6 +356,44 @@ public interface Administration {
     }
 
     /**
+     * Add an LMSR market that is one outcome of a group (fm-server 4.64):
+     * the LMSR markets of a marketplace with the same {@code group} are n
+     * mutually exclusive outcomes priced on one curve, opening at 1/n, their
+     * prices summing to one. A market alone in its group is a binary
+     * contract, as {@link #createLmsrMarket(long, String, String, TickGrid,
+     * long, Integer, Integer)} makes. The outcomes of a group share one
+     * depth, so give each the same one, and each one's range must include
+     * 1/n, where it opens, rather than one half. The server refuses a market
+     * that joins a group with markets while a session is open or paused, as
+     * it reprices the outcomes already there.
+     *
+     * <p>A default so that an implementation written before outcome groups
+     * still compiles: with no group it makes the market as the seven-argument
+     * call does, and with one it refuses. The SDK's own client overrides it.
+     *
+     * @param marketplaceId the marketplace to add the market to
+     * @param symbol        the market's ticker symbol, unique within the marketplace
+     * @param name          the market's display name
+     * @param price         the legal prices: bounds and tick, including 1/n
+     * @param unitMaximum   the largest order, in whole units
+     * @param depth         b, 1 to 200 units, the same for every outcome of the
+     *                      group; the server's default, 20, when null
+     * @param levels        how many of the curve's prices it shows each way,
+     *                      1 to 20; the server's default, 5, when null
+     * @param group         the outcome group, a number above 0; null or 0 for none
+     * @return the market as created, with its server-assigned id
+     * @throws UnsupportedOperationException from an implementation that does
+     *         not override it, asked for a group
+     */
+    default Market createLmsrMarket(long marketplaceId, String symbol, String name, TickGrid price,
+                                    long unitMaximum, Integer depth, Integer levels, Integer group) {
+        if (null != group && group != 0) {
+            throw new UnsupportedOperationException(getClass().getName() + " does not make LMSR outcome groups");
+        }
+        return createLmsrMarket(marketplaceId, symbol, name, price, unitMaximum, depth, levels);
+    }
+
+    /**
      * Mint one-time passcodes for the given users.
      *
      * <p>These are credentials. They are how a classroom signs in without

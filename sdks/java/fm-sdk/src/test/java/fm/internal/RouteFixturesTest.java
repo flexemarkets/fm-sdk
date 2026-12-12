@@ -269,10 +269,15 @@ class RouteFixturesTest {
             case "clearAll" -> fm.clearAll(mp);
             case "indicative" -> fm.indicative(mp, a.get("marketId").asLong());
             case "curve" -> fm.curve(mp, a.get("marketId").asLong());
-            case "createLmsrMarket" -> fm.createLmsrMarket(mp, a.get("symbol").asString(), a.get("name").asString(),
-                    _grid(a.get("price")), a.get("unitMaximum").asLong(),
-                    a.has("depth") ? a.get("depth").asInt() : null,
-                    a.has("levels") ? a.get("levels").asInt() : null);
+            case "createLmsrMarket" -> a.has("group")
+                    ? fm.createLmsrMarket(mp, a.get("symbol").asString(), a.get("name").asString(),
+                            _grid(a.get("price")), a.get("unitMaximum").asLong(),
+                            a.has("depth") ? a.get("depth").asInt() : null,
+                            a.has("levels") ? a.get("levels").asInt() : null, a.get("group").asInt())
+                    : fm.createLmsrMarket(mp, a.get("symbol").asString(), a.get("name").asString(),
+                            _grid(a.get("price")), a.get("unitMaximum").asLong(),
+                            a.has("depth") ? a.get("depth").asInt() : null,
+                            a.has("levels") ? a.get("levels").asInt() : null);
             case "calls" -> a.has("sessionId") ? fm.calls(mp, a.get("sessionId").asLong()) : fm.calls(mp);
             case "marketplacesPage" -> _page(a.has("before") ? fm.marketplacesPage(_limit(a), _before(a))
                                                               : fm.marketplacesPage(_limit(a)), Marketplace::id);

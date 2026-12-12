@@ -878,7 +878,7 @@ public class HttpFlexemarkets implements Flexemarkets {
         return _createMarket(marketplaceId, new CreateMarket(symbol, name,
                                      price.minimum(), price.maximum(), price.tick(),
                                      units.minimum(), units.maximum(), units.tick(),
-                                     privateMarket, null, null, null, null, null, null, null));
+                                     privateMarket, null, null, null, null, null, null, null, null));
     }
 
     @Override
@@ -896,16 +896,22 @@ public class HttpFlexemarkets implements Flexemarkets {
                                      price.minimum(), price.maximum(), price.tick(),
                                      units.minimum(), units.maximum(), units.tick(),
                                      false, Market.MECHANISM_CALL, intervalSeconds, carry, callBook,
-                                     callRationing, null, null));
+                                     callRationing, null, null, null));
     }
 
     @Override
     public Market createLmsrMarket(long marketplaceId, String symbol, String name, TickGrid price,
                                    long unitMaximum, Integer depth, Integer levels) {
+        return createLmsrMarket(marketplaceId, symbol, name, price, unitMaximum, depth, levels, null);
+    }
+
+    @Override
+    public Market createLmsrMarket(long marketplaceId, String symbol, String name, TickGrid price,
+                                   long unitMaximum, Integer depth, Integer levels, Integer group) {
         return _createMarket(marketplaceId, new CreateMarket(symbol, name,
                                      price.minimum(), price.maximum(), price.tick(),
                                      1, unitMaximum, 1,
-                                     false, Market.MECHANISM_LMSR, null, null, null, null, depth, levels));
+                                     false, Market.MECHANISM_LMSR, null, null, null, null, depth, levels, group));
     }
 
     private Market _createMarket(long marketplaceId, CreateMarket market) {
@@ -945,7 +951,7 @@ public class HttpFlexemarkets implements Flexemarkets {
                                 boolean privateMarket,
                                 String mechanism, Integer callIntervalSeconds, Boolean callCarry,
                                 String callBook, String callRationing,
-                                Integer lmsrDepth, Integer lmsrLevels) {}
+                                Integer lmsrDepth, Integer lmsrLevels, Integer lmsrGroup) {}
 
     private record ManagerOtpRequest(List<Long> userIds) {}
 
