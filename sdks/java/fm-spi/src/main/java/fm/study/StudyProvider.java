@@ -70,10 +70,14 @@ import fm.manifest.ParameterSpec;
  * the host's market maker takes every order at prices from an LMSR curve,
  * and is among the study's robots at close ({@link Close#HOUSE}).
  * Contract 0.8.
+ *
+ * <p>A study's LMSR markets may be the outcomes of one event
+ * ({@link MarketSpec#asLmsr(Integer, Integer, Integer)}): those with the same
+ * group are priced together, their prices summing to one. Contract 0.9.
  */
 public interface StudyProvider {
     /** The contract's major.minor; a host rejects a provider whose major differs from its own. */
-    String STUDY_SPI_VERSION = "0.8";
+    String STUDY_SPI_VERSION = "0.9";
 
     /**
      * The study's id, as its page and its command line name it.

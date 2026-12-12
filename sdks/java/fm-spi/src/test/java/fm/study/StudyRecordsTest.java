@@ -65,6 +65,22 @@ class StudyRecordsTest {
     }
 
     @Test
+    void anLmsrMarketMayBeOneOutcomeOfAGroup() {
+        MarketSpec rain = new MarketSpec("RAIN", "It rains", true, 1, 60, 1, 1, 100, 1);
+        MarketSpec outcome = rain.asLmsr(30, null, 1);
+        assertThat(outcome.mechanism()).isEqualTo(MarketSpec.LMSR);
+        assertThat(outcome.lmsrGroup()).isEqualTo(1);
+        assertThat(outcome.lmsrDepth()).isEqualTo(30);
+        assertThat(outcome.privateMarket()).isFalse();
+        assertThat(rain.asLmsr(30, null).lmsrGroup()).as("a binary contract").isNull();
+
+        // A study built against 0.0.21 names fourteen fields, and has no group.
+        MarketSpec binary = new MarketSpec("A", "A", false, 1, 99, 1, 1, 10, 1, MarketSpec.LMSR, null, true, 20, 5);
+        assertThat(binary.lmsrGroup()).isNull();
+        assertThat(binary.lmsrDepth()).isEqualTo(20);
+    }
+
+    @Test
     void theHouseIsOneOfTheStudysRobotsAtClose() {
         Close close = new Close(List.of(), List.of(), Map.of(Close.HOUSE, "lmsr-house-7@robots.invalid"));
         assertThat(close.isRobot("LMSR-House-7@robots.invalid")).isTrue();

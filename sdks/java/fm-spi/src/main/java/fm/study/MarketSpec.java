@@ -31,6 +31,10 @@ package fm.study;
  *                      host's default
  * @param lmsrLevels    for an LMSR market, how many of the house's prices
  *                      its book shows each way; null for the host's default
+ * @param lmsrGroup     for an LMSR market, the outcome group it is one of
+ *                      (contract 0.9): the study's LMSR markets with the same
+ *                      number above 0 are n mutually exclusive outcomes
+ *                      priced on one curve; null for none
  */
 public record MarketSpec(
         String symbol,
@@ -46,7 +50,8 @@ public record MarketSpec(
         Integer callIntervalSeconds,
         boolean callCarry,
         Integer lmsrDepth,
-        Integer lmsrLevels) {
+        Integer lmsrLevels,
+        Integer lmsrGroup) {
 
     /** The market trades continuously: an order trades when it crosses. */
     public static final String CONTINUOUS = "CONTINUOUS";
@@ -82,6 +87,32 @@ public record MarketSpec(
             Integer callIntervalSeconds, boolean callCarry) {
         this(symbol, name, privateMarket, priceMinimum, priceMaximum, priceTick, unitMinimum, unitMaximum, unitTick,
                 mechanism, callIntervalSeconds, callCarry, null, null);
+    }
+
+    /**
+     * A market as contract 0.8 described it, with no outcome group: kept so a
+     * study built against fm-spi 0.0.21 still loads and runs.
+     *
+     * @param symbol              the ticker
+     * @param name                a display name
+     * @param privateMarket       whether participants see only their own orders
+     * @param priceMinimum        the lowest price, in cents
+     * @param priceMaximum        the highest price, in cents
+     * @param priceTick           the price step, in cents
+     * @param unitMinimum         the smallest order, in units
+     * @param unitMaximum         the largest order, in units
+     * @param unitTick            the size step, in units
+     * @param mechanism           CONTINUOUS, CALL or LMSR
+     * @param callIntervalSeconds for a call market, the seconds between calls
+     * @param callCarry           for a call market, whether unfilled orders wait
+     * @param lmsrDepth           for an LMSR market, b in units, or null for the host's default
+     * @param lmsrLevels          for an LMSR market, the prices shown each way, or null for the host's default
+     */
+    public MarketSpec(String symbol, String name, boolean privateMarket, long priceMinimum, long priceMaximum,
+            long priceTick, long unitMinimum, long unitMaximum, long unitTick, String mechanism,
+            Integer callIntervalSeconds, boolean callCarry, Integer lmsrDepth, Integer lmsrLevels) {
+        this(symbol, name, privateMarket, priceMinimum, priceMaximum, priceTick, unitMinimum, unitMaximum, unitTick,
+                mechanism, callIntervalSeconds, callCarry, lmsrDepth, lmsrLevels, null);
     }
 
     /** A market that does not say how it trades is continuous. */
@@ -173,7 +204,31 @@ public record MarketSpec(
      * @return a copy that is an LMSR market
      */
     public MarketSpec asLmsr(Integer depth, Integer levels) {
+        return asLmsr(depth, levels, null);
+    }
+
+    /**
+     * The same market traded with a house, as one outcome of a group
+     * (contract 0.9): the study's LMSR markets with the same {@code group}
+     * are n mutually exclusive outcomes of one event, priced together on one
+     * curve (fm-server 4.64, docs/LMSR-NATIVE.md "n outcomes"). They open at
+     * 1/n rather than one half, and their prices sum to one, so a study can
+     * ask which of three or more things happens.
+     *
+     * <p>The outcomes of a group share one depth, and each one's range must
+     * include 1/n; the host refuses anything else when it sets the study up.
+     * A market alone in its group is a binary contract, as
+     * {@link #asLmsr(Integer, Integer)} makes.
+     *
+     * @param depth  b, in units, the same for every outcome of the group;
+     *               null for the host's default (20)
+     * @param levels how many of the house's prices the book shows each way;
+     *               null for the host's default (5)
+     * @param group  the outcome group, a number above 0; null for none
+     * @return a copy that is an LMSR market, in {@code group}
+     */
+    public MarketSpec asLmsr(Integer depth, Integer levels, Integer group) {
         return new MarketSpec(symbol, name, false, priceMinimum, priceMaximum, priceTick, unitMinimum, unitMaximum,
-                unitTick, LMSR, null, true, depth, levels);
+                unitTick, LMSR, null, true, depth, levels, group);
     }
 }
