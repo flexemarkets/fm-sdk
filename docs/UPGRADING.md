@@ -79,6 +79,14 @@ then fails when it builds its markets: on fm-spi 0.0.21 or earlier,
 - **Java record patterns over `MarketSpec` break:** it has one more
   component, `lmsrGroup`. The fourteen-argument constructor stays, so a study
   that builds one compiles and runs as before.
+- **Hosts must pass the group on, or grouped outcomes run as separate
+  contracts.** A host that makes a run's markets from `MarketSpec` has to
+  copy `lmsrGroup()` onto each LMSR market it creates, beside `lmsrDepth()`
+  and `lmsrLevels()`. fm-server's `StudyRunHandler` copies depth and levels
+  and, as of fm-server f375c335d, not the group: moving it to this fm-spi
+  without adding `.lmsrGroup(m.lmsrGroup())` there, and a hosted-run test
+  that a grouped study's markets come out in one group, runs every outcome as
+  an independent binary contract opening at one half, with no error.
 
 ## 0.29: from 0.28.x
 
