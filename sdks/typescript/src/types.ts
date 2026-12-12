@@ -285,6 +285,15 @@ export interface Market {
    * ({@link MarketCurve}). Null for any other market; 5 for one that does not say.
    */
   lmsrLevels: number | null;
+  /**
+   * For a continuous market, who of the orders resting at one price fills
+   * when an incoming order cannot take them all: {@link MARKET_ALLOCATION_TIME},
+   * the earlier first; {@link MARKET_ALLOCATION_PRO_RATA}, each in proportion
+   * to its units; or {@link MARKET_ALLOCATION_SIZE}, the largest first. Better
+   * prices always fill first. Time when the server does not say, as every
+   * market matched before fm-server#1110.
+   */
+  allocationRule: string;
 }
 
 export const MARKET_MECHANISM_CONTINUOUS = "CONTINUOUS";
@@ -313,6 +322,23 @@ export const MARKET_RATIONING_PRO_RATA = "PRO_RATA";
  * the same trades.
  */
 export const MARKET_RATIONING_RANDOM = "RANDOM";
+/**
+ * At one price in a continuous market, the earlier order fills first, the
+ * last in part: how every market matched before fm-server#1110.
+ */
+export const MARKET_ALLOCATION_TIME = "TIME";
+/**
+ * At one price in a continuous market, each resting order fills by its units,
+ * in whole steps of the unit tick; what whole steps leave goes a step at a
+ * time to the largest remainder, then the earlier order. The incoming order's
+ * owner's own orders are left out.
+ */
+export const MARKET_ALLOCATION_PRO_RATA = "PRO_RATA";
+/**
+ * At one price in a continuous market, the order with the most units left
+ * fills first, the earlier on a tie, the last in part.
+ */
+export const MARKET_ALLOCATION_SIZE = "SIZE";
 
 /**
  * Whether `market` is a call auction, where a crossing order rests until a
