@@ -308,6 +308,7 @@ def _parse_market(data: dict[str, Any]) -> Market:
         call_book=data.get("callBook") or Market.CALL_BOOK_SEALED,
         call_rationing=data.get("callRationing") or Market.RATIONING_TIME,
         allocation_rule=data.get("allocationRule") or Market.ALLOCATION_TIME,
+        hidden_orders=data.get("hiddenOrders") is True,
         **_lmsr_settings(data),
     )
 
@@ -456,6 +457,8 @@ def _parse_order(data: dict[str, Any]) -> Order:
         filled_units=data.get("filledUnits"),
         average_price=data.get("averagePrice"),
         cancelled_units=data.get("cancelledUnits"),
+        display_units=data.get("displayUnits"),
+        hidden_units=data.get("hiddenUnits"),
     )
 
 
@@ -1943,6 +1946,7 @@ class Flexemarkets:
         owner_target_id: int | None = None,
         client_description: str | None = None,
         time_in_force: str | None = None,
+        display_units: int | None = None,
     ) -> Order:
         """Place a limit order.
 
@@ -1962,9 +1966,17 @@ class Flexemarkets:
         order is good till cancelled. The answer says what the order did on
         arrival: ``filled_units``, ``average_price`` and, for IOC,
         ``cancelled_units``.
+
+        *display_units* makes it a hidden or iceberg order (fm-server#1111):
+        the units the book shows of it at a time, at the same decimals as
+        *units* -- 0 shows nothing, fewer than *units* a slice that refills as
+        it trades. Left out, every unit shows. The server refuses it where the
+        market does not take them (``Market.hidden_orders``), on IOC or FOK,
+        and when it is not fewer than *units*.
         """
         order = self._limit_order(marketplace_id, market_id, side, units, price, owner_target,
-                                  owner_target_id, client_description, time_in_force)
+                                  owner_target_id, client_description, time_in_force,
+                                  display_units)
         url = _marketplace(self._endpoint, marketplace_id) + "/orders"
         try:
             resp = self._post(url, order)
@@ -2066,6 +2078,7 @@ class Flexemarkets:
         self, marketplace_id: int, market_id: int, side: str, units: int, price: int,
         owner_target: str | None, owner_target_id: int | None, client_description: str | None,
         time_in_force: str | None = None,
+        display_units: int | None = None,
     ) -> dict[str, Any]:
         """The body of a limit order, named with a fresh submission id."""
         if owner_target is not None and owner_target_id is not None:
@@ -2090,6 +2103,10 @@ class Flexemarkets:
         # order it always did.
         if time_in_force is not None:
             order["timeInForce"] = str(time_in_force).strip().upper()
+        # Left out when not given: an order that shows every unit is sent as it
+        # always was, and a server before fm-server#1111 reads it unchanged.
+        if display_units is not None:
+            order["displayUnits"] = display_units
         # Named, so an order whose answer was lost can be sent again without
         # trading twice: fm-server answers a submission it already holds with
         # the order it made, not a second one. A send that timed out or lost
