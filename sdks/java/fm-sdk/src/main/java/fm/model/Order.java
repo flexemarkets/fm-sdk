@@ -71,8 +71,11 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  *                          not say -- it says only on the caller's own orders,
  *                          or to a manager
  * @param hiddenUnits       of this order's units, how many the book does not
- *                          show; on a trade's leg, how many of the units traded
- *                          were hidden. Null as {@code displayUnits} is
+ *                          show; on a trade's leg of a hidden or iceberg order,
+ *                          how many of its units traded came from its hidden
+ *                          part (0 for one that took the book). Null as
+ *                          {@code displayUnits} is, and on every ordinary leg,
+ *                          whatever it traded with
  */
 
 @JsonIgnoreProperties(ignoreUnknown = true)
