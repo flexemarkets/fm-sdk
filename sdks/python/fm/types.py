@@ -282,6 +282,13 @@ class Market:
     # For an LMSR market, how many of the curve's prices it shows each way
     # (MarketCurve). None for any other market; 5 for one that does not say.
     lmsr_levels: int | None = None
+    # For a continuous market, who of the orders resting at one price fills
+    # when an incoming order cannot take them all: ALLOCATION_TIME, the earlier
+    # first; ALLOCATION_PRO_RATA, each in proportion to its units; or
+    # ALLOCATION_SIZE, the largest first. Better prices always fill first.
+    # Time when the server does not say, as every market matched before
+    # fm-server#1110.
+    allocation_rule: str = "TIME"
 
     MECHANISM_CONTINUOUS = "CONTINUOUS"
     MECHANISM_CALL = "CALL"
@@ -302,6 +309,17 @@ class Market:
     # In an order drawn from a seed the call records (MarketCall.seed), then as
     # by time: the same book and seed clear to the same trades.
     RATIONING_RANDOM = "RANDOM"
+    # At one price in a continuous market, the earlier order first, the last
+    # in part: how every market matched before fm-server#1110.
+    ALLOCATION_TIME = "TIME"
+    # Each resting order at the price by its units, in whole steps of the unit
+    # tick; what whole steps leave goes a step at a time to the largest
+    # remainder, then the earlier order. The incoming order's owner's own
+    # orders are left out.
+    ALLOCATION_PRO_RATA = "PRO_RATA"
+    # The order with the most units left first, the earlier on a tie, the
+    # last in part.
+    ALLOCATION_SIZE = "SIZE"
 
     def is_call(self) -> bool:
         """Whether this is a call auction, where a crossing order rests until a
