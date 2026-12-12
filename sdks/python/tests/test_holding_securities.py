@@ -64,3 +64,17 @@ def test_holding_takes_the_marketplace_alone():
     params = list(inspect.signature(Flexemarkets.holding).parameters)
 
     assert params == ["self", "marketplace_id"], params
+
+
+def test_an_explicit_null_can_quote_may_quote():
+    """fm-server#1108: null is the default, may quote, as fm-server reads it.
+
+    The server always writes a value, so no wire fixture carries a null; a
+    client or a stored holding may, and ``data.get("canQuote", True)`` gave
+    None for it, which reads as false: a taker.
+    """
+    from fm.client import _parse_security
+
+    assert _parse_security({"marketId": 1, "canQuote": None}).can_quote is True
+    assert _parse_security({"marketId": 1}).can_quote is True
+    assert _parse_security({"marketId": 1, "canQuote": False}).can_quote is False

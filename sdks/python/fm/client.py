@@ -270,7 +270,8 @@ def _parse_security(data: dict[str, Any]) -> Security:
         initial_units=data.get("initialUnits"),
         adjusted_units=data.get("adjustedUnits"),
         adjusted_short_units=data.get("adjustedShortUnits"),
-        can_quote=data.get("canQuote", True),
+        # Absent or null: the default, may quote (fm-server#1108).
+        can_quote=data.get("canQuote") is not False,
     )
 
 
