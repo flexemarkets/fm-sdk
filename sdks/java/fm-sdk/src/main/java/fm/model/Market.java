@@ -62,6 +62,14 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  * @param lmsrLevels     for an LMSR market, how many of the curve's prices
  *                       it shows each way ({@link MarketCurve}); null for any
  *                       other market, and 5 for one that does not say
+ * @param allocationRule for a continuous market, who of the orders resting at
+ *                       one price fills when an incoming order cannot take
+ *                       them all: {@link #ALLOCATION_TIME}, the earlier first;
+ *                       {@link #ALLOCATION_PRO_RATA}, each in proportion to its
+ *                       units; or {@link #ALLOCATION_SIZE}, the largest first.
+ *                       Better prices always fill first. Time when the server
+ *                       does not say, as every market matched before
+ *                       fm-server#1110
  */
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -86,7 +94,8 @@ public record Market(
     String callBook,
     String callRationing,
     Integer lmsrDepth,
-    Integer lmsrLevels) {
+    Integer lmsrLevels,
+    String allocationRule) {
 
     /** The market trades continuously: an order trades when it crosses. */
     public static final String MECHANISM_CONTINUOUS = "CONTINUOUS";
@@ -130,6 +139,26 @@ public record Market(
     public static final String RATIONING_RANDOM = "RANDOM";
 
     /**
+     * At one price in a continuous market, the earlier order fills first, the
+     * last in part: how every market matched before fm-server#1110.
+     */
+    public static final String ALLOCATION_TIME = "TIME";
+
+    /**
+     * At one price in a continuous market, each resting order fills in
+     * proportion to its units, in whole steps of the unit tick; what whole
+     * steps leave goes a step at a time to the largest remainder, then the
+     * earlier order. The incoming order's owner's own orders are left out.
+     */
+    public static final String ALLOCATION_PRO_RATA = "PRO_RATA";
+
+    /**
+     * At one price in a continuous market, the order with the most units left
+     * fills first, the earlier on a tie, the last in part.
+     */
+    public static final String ALLOCATION_SIZE = "SIZE";
+
+    /**
      * The server's defaults, settled here once: a market from a server older
      * than call auctions, or one that leaves the fields out, is continuous,
      * and a call market that does not say carries. One from a server older
@@ -144,6 +173,7 @@ public record Market(
         unitDecimals = null == unitDecimals ? Decimals.DEFAULT_UNIT_DECIMALS : unitDecimals;
         callBook = null == callBook ? CALL_BOOK_SEALED : callBook;
         callRationing = null == callRationing ? RATIONING_TIME : callRationing;
+        allocationRule = null == allocationRule ? ALLOCATION_TIME : allocationRule;
         if (MECHANISM_LMSR.equals(mechanism)) {
             lmsrDepth = null == lmsrDepth ? 20 : lmsrDepth;
             lmsrLevels = null == lmsrLevels ? 5 : lmsrLevels;
@@ -302,7 +332,44 @@ public record Market(
             String callBook, String callRationing) {
         this(id, marketplaceId, name, description, symbol, privateMarket, priceMinimum, priceMaximum, priceTick,
                 unitMinimum, unitMaximum, unitTick, mechanism, callIntervalSeconds, callCarry, priceDecimals,
-                unitDecimals, callBook, callRationing, null, null);
+                unitDecimals, callBook, callRationing, null, null, null);
+    }
+
+    /**
+     * A market before allocation rules (fm-server#1110): it matches by time.
+     * Kept so code built against it still compiles.
+     *
+     * @param id                  the market's id
+     * @param marketplaceId       the marketplace it belongs to
+     * @param name                its name
+     * @param description         its description
+     * @param symbol              its symbol
+     * @param privateMarket       whether it is hidden from ordinary participants
+     * @param priceMinimum        the lowest legal price
+     * @param priceMaximum        the highest legal price
+     * @param priceTick           the price step
+     * @param unitMinimum         the smallest legal size
+     * @param unitMaximum         the largest legal size
+     * @param unitTick            the size step
+     * @param mechanism           how it trades; continuous when null
+     * @param callIntervalSeconds for a call market, the seconds between calls
+     * @param callCarry           for a call market, whether what a call leaves
+     *                            unfilled waits for the next one; true when null
+     * @param priceDecimals       the decimal places a price carries; 2 when null
+     * @param unitDecimals        the decimal places units carry; 0 when null
+     * @param callBook            for a call market, sealed or indicative; sealed when null
+     * @param callRationing       for a call market, who trades at the margin; time when null
+     * @param lmsrDepth           for an LMSR market, b in units; 20 when null
+     * @param lmsrLevels          for an LMSR market, the curve's prices shown each way; 5 when null
+     */
+    public Market(long id, long marketplaceId, String name, String description, String symbol,
+            boolean privateMarket, long priceMinimum, long priceMaximum, long priceTick,
+            long unitMinimum, long unitMaximum, long unitTick, String mechanism,
+            Integer callIntervalSeconds, Boolean callCarry, Integer priceDecimals, Integer unitDecimals,
+            String callBook, String callRationing, Integer lmsrDepth, Integer lmsrLevels) {
+        this(id, marketplaceId, name, description, symbol, privateMarket, priceMinimum, priceMaximum, priceTick,
+                unitMinimum, unitMaximum, unitTick, mechanism, callIntervalSeconds, callCarry, priceDecimals,
+                unitDecimals, callBook, callRationing, lmsrDepth, lmsrLevels, null);
     }
 
     /**

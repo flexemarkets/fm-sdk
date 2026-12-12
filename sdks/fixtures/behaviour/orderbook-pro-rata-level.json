@@ -1,0 +1,229 @@
+{
+  "type": "Book",
+  "why": "A pro-rata level (fm-server#1110) takes several resting orders in one match: here a buy of 5 against offers of 4, 1 and 1 splits the 4 (3 traded, 1 resting) and takes the two 1s whole. The split marker comes first by id, and the whole-consumed offers after it. A book that skips every removal after a split once the batch has one keeps those two units and shows 3 where the server holds 1; only the pieces cut from a split order -- supplier the marker -- may be skipped. Rows as fm-server's exchange wrote them for this match (feat/allocation-rules-1110), owners renumbered.",
+  "market": {
+    "id": 7,
+    "symbol": "A"
+  },
+  "deliveredIds": [
+    1,
+    2,
+    3,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "steps": [
+    {
+      "note": "offers of 4, 1 and 1 rest at 500",
+      "orders": [
+        {
+          "id": 1,
+          "original": 1,
+          "supplier": 1,
+          "consumer": null,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 4,
+          "price": 500,
+          "ownerId": 900,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 2,
+          "original": 2,
+          "supplier": 2,
+          "consumer": null,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 1,
+          "price": 500,
+          "ownerId": 901,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 3,
+          "original": 3,
+          "supplier": 3,
+          "consumer": null,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 1,
+          "price": 500,
+          "ownerId": 902,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        }
+      ]
+    },
+    {
+      "note": "a pro-rata buy of 5: 3 of the 4, both 1s whole; the buy split into its three trades",
+      "orders": [
+        {
+          "id": 1,
+          "original": 1,
+          "supplier": 1,
+          "consumer": 0,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 4,
+          "price": 500,
+          "ownerId": 900,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 2,
+          "original": 2,
+          "supplier": 2,
+          "consumer": 8,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 1,
+          "price": 500,
+          "ownerId": 901,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 3,
+          "original": 3,
+          "supplier": 3,
+          "consumer": 9,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 1,
+          "price": 500,
+          "ownerId": 902,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 4,
+          "original": 4,
+          "supplier": 4,
+          "consumer": 0,
+          "type": "LIMIT",
+          "side": "BUY",
+          "symbol": "A",
+          "units": 5,
+          "price": 500,
+          "ownerId": 903,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 5,
+          "original": 1,
+          "supplier": 1,
+          "consumer": 6,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 3,
+          "price": 500,
+          "ownerId": 900,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 6,
+          "original": 4,
+          "supplier": 4,
+          "consumer": 5,
+          "type": "LIMIT",
+          "side": "BUY",
+          "symbol": "A",
+          "units": 3,
+          "price": 500,
+          "ownerId": 903,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 7,
+          "original": 1,
+          "supplier": 1,
+          "consumer": null,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 1,
+          "price": 500,
+          "ownerId": 900,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 8,
+          "original": 4,
+          "supplier": 4,
+          "consumer": 2,
+          "type": "LIMIT",
+          "side": "BUY",
+          "symbol": "A",
+          "units": 1,
+          "price": 500,
+          "ownerId": 903,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 9,
+          "original": 4,
+          "supplier": 4,
+          "consumer": 3,
+          "type": "LIMIT",
+          "side": "BUY",
+          "symbol": "A",
+          "units": 1,
+          "price": 500,
+          "ownerId": 903,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "bestSellPrice": 500,
+    "bestSellUnits": 1,
+    "sellLevels": [
+      [
+        500,
+        1
+      ]
+    ],
+    "buyLevels": [],
+    "bestBuyPrice": -1,
+    "bestBuyUnits": -1,
+    "hasValueBuy": false,
+    "hasValueSell": true
+  }
+}

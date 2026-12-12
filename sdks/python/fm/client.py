@@ -307,6 +307,7 @@ def _parse_market(data: dict[str, Any]) -> Market:
         unit_decimals=_or_default(data.get("unitDecimals"), Decimals.DEFAULT_UNIT_DECIMALS),
         call_book=data.get("callBook") or Market.CALL_BOOK_SEALED,
         call_rationing=data.get("callRationing") or Market.RATIONING_TIME,
+        allocation_rule=data.get("allocationRule") or Market.ALLOCATION_TIME,
         **_lmsr_settings(data),
     )
 

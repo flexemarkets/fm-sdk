@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { MARKET_CALL_BOOK_SEALED, MARKET_RATIONING_TIME, MARKET_MECHANISM_CALL, MARKET_MECHANISM_CONTINUOUS, MARKET_MECHANISM_LMSR, orderedSecurities, toOrderType, toSide, toTimeInForce, unitGrid } from "./types.js";
+import { MARKET_ALLOCATION_TIME, MARKET_CALL_BOOK_SEALED, MARKET_RATIONING_TIME, MARKET_MECHANISM_CALL, MARKET_MECHANISM_CONTINUOUS, MARKET_MECHANISM_LMSR, orderedSecurities, toOrderType, toSide, toTimeInForce, unitGrid } from "./types.js";
 import { toInstant } from "./timestamps.js";
 import { Decimals } from "./decimals.js";
 import type {
@@ -317,6 +317,7 @@ export function parseMarket(data: JsonObject): Market {
     unitDecimals: (data.unitDecimals as number) ?? Decimals.DEFAULT_UNIT_DECIMALS,
     callBook: (data.callBook as string) || MARKET_CALL_BOOK_SEALED,
     callRationing: (data.callRationing as string) || MARKET_RATIONING_TIME,
+    allocationRule: (data.allocationRule as string) || MARKET_ALLOCATION_TIME,
     ...lmsrSettings(data),
   };
 }

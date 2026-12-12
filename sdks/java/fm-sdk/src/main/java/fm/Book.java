@@ -75,7 +75,17 @@ public class Book {
      *                     symbol is not this book's are skipped
      */
     public synchronized void update(Order[] ordersUpdate) {
-        boolean wasSplit = false;
+        // The orders split in this batch. A split marker takes its whole
+        // original off the book, so the pieces cut from it -- whose supplier is
+        // the marker -- must not be taken off again. Only those: another
+        // resting order consumed whole in the same batch is still removed.
+        // A batch can hold one, in id order after the split, when an earlier
+        // balance (a high id, an old time) fills whole before a lower id is
+        // split, or when a pro-rata level takes several orders at once.
+        var splitIds = new java.util.HashSet<Long>();
+        for (var order : ordersUpdate) {
+            if (isSplit(order)) splitIds.add(order.id());
+        }
 
         for (var order : ordersUpdate) {
             if (!isSymbol(symbol(), order)) continue;
@@ -111,12 +121,11 @@ public class Book {
             }
 
             if (isSplit(order)) {
-                wasSplit = true;
                 _remove(side, price, units);
                 continue;
             }
 
-            if (!wasSplit && isResting(ordersUpdate, order)) {
+            if (!splitIds.contains(order.supplier()) && isResting(ordersUpdate, order)) {
                 _remove(side, price, units);
                 continue;
             }

@@ -48,7 +48,14 @@ class Book:
             self._update(orders)
 
     def _update(self, orders: list[Order]) -> None:
-        is_split_batch = False
+        # The orders split in this batch. A split marker takes its whole
+        # original off the book, so the pieces cut from it -- whose supplier is
+        # the marker -- must not be taken off again. Only those: another
+        # resting order consumed whole in the same batch is still removed.
+        # A batch can hold one, in id order after the split, when an earlier
+        # balance (a high id, an old time) fills whole before a lower id is
+        # split, or when a pro-rata level takes several orders at once.
+        split_ids = {order.id for order in orders if is_split(order)}
 
         for order in orders:
             if not is_symbol(self.symbol, order):
@@ -86,12 +93,11 @@ class Book:
 
             # Remove split orders from book
             if is_split(order):
-                is_split_batch = True
                 self._remove(side, price, units)
                 continue
 
             # If not a split, remove consumed resting order
-            if not is_split_batch and is_resting(orders, order):
+            if order.supplier not in split_ids and is_resting(orders, order):
                 self._remove(side, price, units)
                 continue
 

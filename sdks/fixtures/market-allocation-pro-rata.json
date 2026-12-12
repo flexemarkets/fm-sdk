@@ -1,0 +1,29 @@
+{
+  "type": "Market",
+  "why": "A continuous market that shares each price level pro rata (fm-server#1110). Without it nothing reads allocationRule from the wire, and an SDK that drops the field or defaults it reads every such market as matching by time -- which is what market.json, a market from a server without the field, must read as.",
+  "source": {
+    "constructed": "the field as fm-server's spec (MarketCreateDto and Market, enum TIME, PRO_RATA, SIZE) sends it on the allocation-rules branch; no released server sends it yet to capture from."
+  },
+  "payload": {
+    "id": 12,
+    "marketplaceId": 3050,
+    "name": "Shared",
+    "symbol": "SHR",
+    "privateMarket": false,
+    "priceMinimum": 0,
+    "priceMaximum": 1000,
+    "priceTick": 1,
+    "unitMinimum": 1,
+    "unitMaximum": 100,
+    "unitTick": 1,
+    "mechanism": "CONTINUOUS",
+    "allocationRule": "PRO_RATA"
+  },
+  "expect": {
+    "id": 12,
+    "symbol": "SHR",
+    "mechanism": "CONTINUOUS",
+    "allocationRule": "PRO_RATA",
+    "callRationing": "TIME"
+  }
+}
