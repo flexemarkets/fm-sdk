@@ -1885,7 +1885,15 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "displayUnits" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "filledUnits" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "hiddenUnits" : {
             "format" : "int64",
             "type" : "integer"
           },
@@ -2010,6 +2018,9 @@
           },
           "description" : {
             "type" : "string"
+          },
+          "hiddenOrders" : {
+            "type" : "boolean"
           },
           "id" : {
             "format" : "int64",
@@ -2171,6 +2182,9 @@
           },
           "description" : {
             "type" : "string"
+          },
+          "hiddenOrders" : {
+            "type" : "boolean"
           },
           "lmsrDepth" : {
             "format" : "int32",
@@ -2840,6 +2854,14 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "displayUnits" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "hiddenUnits" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -2872,6 +2894,10 @@
             "type" : "integer"
           },
           "price" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "priority" : {
             "format" : "int64",
             "type" : "integer"
           },
@@ -2944,7 +2970,15 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "displayUnits" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "filledUnits" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "hiddenUnits" : {
             "format" : "int64",
             "type" : "integer"
           },

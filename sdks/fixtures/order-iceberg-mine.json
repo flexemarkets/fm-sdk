@@ -1,0 +1,38 @@
+{
+  "type": "Order",
+  "why": "An iceberg order, read back by its owner (fm-server#1111): 10 units resting, showing 2 at a time, so 8 the book does not show. The server says displayUnits and hiddenUnits only on the caller's own orders or to a manager; an SDK that drops them leaves a robot unable to tell its iceberg from an ordinary order, or how much of it the market can see. order-limit.json, an ordinary order, must read both as null.",
+  "source": {
+    "constructed": "fm-server#1111 is unreleased (fm-server feat/hidden-iceberg-1111); the shape is its OrderDto as its spec holds it. Recapture from /v1/marketplaces/{marketplaceId}/orders/active once it is deployed."
+  },
+  "payload": {
+    "createdDate": "2026-12-12T08:30:00.118344Z",
+    "lastModifiedDate": "2026-12-12T08:30:00.118802Z",
+    "id": 90020001,
+    "original": 90020001,
+    "supplier": 90020001,
+    "consumer": null,
+    "type": "LIMIT",
+    "side": "SELL",
+    "symbol": "DRK",
+    "units": 10,
+    "price": 520,
+    "mine": true,
+    "ownerTarget": null,
+    "ownerId": 151527,
+    "accountId": 51,
+    "marketplaceId": 3050,
+    "marketId": 13,
+    "sessionId": 186930,
+    "clientDescription": "fixture",
+    "submissionId": "7a2d4f10-5c3e-4b8a-9e61-2f0c8d1b3a57",
+    "displayUnits": 2,
+    "hiddenUnits": 8
+  },
+  "expect": {
+    "id": 90020001,
+    "units": 10,
+    "mine": true,
+    "displayUnits": 2,
+    "hiddenUnits": 8
+  }
+}
