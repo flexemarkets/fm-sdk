@@ -1,0 +1,250 @@
+{
+  "type": "Book",
+  "why": "Under time priority a balance keeps its original's place in time but takes a new, higher id. Here the 4 left of an earlier offer (id 5) fills whole before a later offer with a lower id (2) is split, so in id order the split marker comes before the balance it filled after. A book that skips every removal after a split keeps the balance's 4 units and shows 5 where the server holds 1; only the pieces cut from a split order -- supplier the marker -- may be skipped. Rows as fm-server's exchange wrote them (feat/allocation-rules-1110; time matching is unchanged there), owners renumbered.",
+  "market": {
+    "id": 7,
+    "symbol": "A"
+  },
+  "deliveredIds": [
+    1,
+    2,
+    1,
+    3,
+    4,
+    5,
+    2,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "steps": [
+    {
+      "note": "offers of 5 then 3 rest at 500",
+      "orders": [
+        {
+          "id": 1,
+          "original": 1,
+          "supplier": 1,
+          "consumer": null,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 5,
+          "price": 500,
+          "ownerId": 900,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 2,
+          "original": 2,
+          "supplier": 2,
+          "consumer": null,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 3,
+          "price": 500,
+          "ownerId": 901,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        }
+      ]
+    },
+    {
+      "note": "a buy of 1 takes one unit of the 5, leaving a balance of 4 with id 5",
+      "orders": [
+        {
+          "id": 1,
+          "original": 1,
+          "supplier": 1,
+          "consumer": 0,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 5,
+          "price": 500,
+          "ownerId": 900,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 3,
+          "original": 3,
+          "supplier": 3,
+          "consumer": 4,
+          "type": "LIMIT",
+          "side": "BUY",
+          "symbol": "A",
+          "units": 1,
+          "price": 500,
+          "ownerId": 902,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 4,
+          "original": 1,
+          "supplier": 1,
+          "consumer": 3,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 1,
+          "price": 500,
+          "ownerId": 900,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 5,
+          "original": 1,
+          "supplier": 1,
+          "consumer": null,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 4,
+          "price": 500,
+          "ownerId": 900,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        }
+      ]
+    },
+    {
+      "note": "a buy of 6 takes the balance whole, then 2 of the 3: the 3 is split, its marker (id 2) before the balance (id 5)",
+      "orders": [
+        {
+          "id": 2,
+          "original": 2,
+          "supplier": 2,
+          "consumer": 0,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 3,
+          "price": 500,
+          "ownerId": 901,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 5,
+          "original": 1,
+          "supplier": 1,
+          "consumer": 7,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 4,
+          "price": 500,
+          "ownerId": 900,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 6,
+          "original": 6,
+          "supplier": 6,
+          "consumer": 0,
+          "type": "LIMIT",
+          "side": "BUY",
+          "symbol": "A",
+          "units": 6,
+          "price": 500,
+          "ownerId": 902,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 7,
+          "original": 6,
+          "supplier": 6,
+          "consumer": 5,
+          "type": "LIMIT",
+          "side": "BUY",
+          "symbol": "A",
+          "units": 4,
+          "price": 500,
+          "ownerId": 902,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 8,
+          "original": 6,
+          "supplier": 6,
+          "consumer": 9,
+          "type": "LIMIT",
+          "side": "BUY",
+          "symbol": "A",
+          "units": 2,
+          "price": 500,
+          "ownerId": 902,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 9,
+          "original": 2,
+          "supplier": 2,
+          "consumer": 8,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 2,
+          "price": 500,
+          "ownerId": 901,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        },
+        {
+          "id": 10,
+          "original": 2,
+          "supplier": 2,
+          "consumer": null,
+          "type": "LIMIT",
+          "side": "SELL",
+          "symbol": "A",
+          "units": 1,
+          "price": 500,
+          "ownerId": 901,
+          "marketplaceId": 1,
+          "marketId": 7,
+          "sessionId": 1
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "bestSellPrice": 500,
+    "bestSellUnits": 1,
+    "sellLevels": [
+      [
+        500,
+        1
+      ]
+    ],
+    "buyLevels": [],
+    "bestBuyPrice": -1,
+    "bestBuyUnits": -1,
+    "hasValueBuy": false,
+    "hasValueSell": true
+  }
+}
