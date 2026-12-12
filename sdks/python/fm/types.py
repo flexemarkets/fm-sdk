@@ -566,8 +566,10 @@ class Order:
     # an order that shows every unit, and wherever the server does not say --
     # it says only on the caller's own orders, or to a manager.
     display_units: int | None = None
-    # Of the order's units, how many the book does not show; on a trade's leg,
-    # how many of the units traded were hidden. None as display_units is.
+    # Of the order's units, how many the book does not show; on a trade's leg
+    # of a hidden or iceberg order, how many of its units traded came from its
+    # hidden part (0 for one that took the book). None as display_units is, and
+    # on every ordinary leg, whatever it traded with.
     hidden_units: int | None = None
 
 
