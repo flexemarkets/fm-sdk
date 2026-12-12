@@ -2019,6 +2019,10 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "lmsrGroup" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "lmsrLevels" : {
             "format" : "int32",
             "type" : "integer"
@@ -2164,6 +2168,10 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "lmsrGroup" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "lmsrLevels" : {
             "format" : "int32",
             "type" : "integer"
@@ -2272,6 +2280,14 @@
             "type" : "boolean"
           },
           "callIntervalSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lmsrDepth" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lmsrLevels" : {
             "format" : "int32",
             "type" : "integer"
           },
@@ -3141,6 +3157,12 @@
       },
       "ParameterSpec" : {
         "properties" : {
+          "choices" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "cli" : {
             "type" : "string"
           },
@@ -3639,6 +3661,9 @@
       },
       "QuickTestRequest" : {
         "properties" : {
+          "inOpenSession" : {
+            "type" : "boolean"
+          },
           "participants" : {
             "format" : "int32",
             "type" : "integer"
@@ -3796,6 +3821,12 @@
       },
       "RobotParameter" : {
         "properties" : {
+          "choices" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "cli" : {
             "type" : "string"
           },
@@ -6852,6 +6883,15 @@
     "/api/v1/admin/metrics/legacy" : {
       "get" : {
         "operationId" : "MetricsController_legacy",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "months",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
         "responses" : {
           "2XX" : {
             "content" : {
