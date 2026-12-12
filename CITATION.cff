@@ -8,6 +8,8 @@ authors:
   - family-names: Nielsen
     given-names: Jan
     affiliation: "Ad Hoc Markets"
+  - name: "Ad Hoc Markets LLC"
+    website: "https://adhocmarkets.com"
 version: 0.29.0
 date-released: "2026-12-09"
 url: "https://flexemarkets.com"
