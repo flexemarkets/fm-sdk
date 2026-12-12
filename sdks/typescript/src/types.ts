@@ -765,8 +765,10 @@ export interface Order {
    */
   displayUnits: number | null;
   /**
-   * Of the order's units, how many the book does not show; on a trade's leg,
-   * how many of the units traded were hidden. Null as `displayUnits` is.
+   * Of the order's units, how many the book does not show; on a trade's leg
+   * of a hidden or iceberg order, how many of its units traded came from its
+   * hidden part (0 for one that took the book). Null as `displayUnits` is, and
+   * on every ordinary leg, whatever it traded with.
    */
   hiddenUnits: number | null;
 }
