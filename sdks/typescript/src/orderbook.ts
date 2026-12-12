@@ -36,7 +36,14 @@ export class Book {
   // -- update from WebSocket events ------------------------------------------
 
   update(orders: Order[]): void {
-    let isSplitBatch = false;
+    // The orders split in this batch. A split marker takes its whole
+    // original off the book, so the pieces cut from it -- whose supplier is
+    // the marker -- must not be taken off again. Only those: another
+    // resting order consumed whole in the same batch is still removed.
+    // A batch can hold one, in id order after the split, when an earlier
+    // balance (a high id, an old time) fills whole before a lower id is
+    // split, or when a pro-rata level takes several orders at once.
+    const splitIds = new Set(orders.filter((o) => isSplit(o)).map((o) => o.id));
 
     for (const order of orders) {
       if (!isSymbol(this.symbol, order)) continue;
@@ -75,13 +82,12 @@ export class Book {
 
       // Remove split orders from book
       if (isSplit(order)) {
-        isSplitBatch = true;
         this._remove(side, price, units);
         continue;
       }
 
       // If not a split, remove consumed resting order
-      if (!isSplitBatch && isResting(orders, order)) {
+      if (!splitIds.has(order.supplier) && isResting(orders, order)) {
         this._remove(side, price, units);
         continue;
       }
