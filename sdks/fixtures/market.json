@@ -39,6 +39,7 @@
     "callBook": "SEALED",
     "callRationing": "TIME",
     "lmsrDepth": null,
-    "lmsrLevels": null
+    "lmsrLevels": null,
+    "lmsrGroup": null
   }
 }

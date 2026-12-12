@@ -29,6 +29,7 @@
     "mechanism": "LMSR",
     "callIntervalSeconds": null,
     "lmsrDepth": 30,
-    "lmsrLevels": 7
+    "lmsrLevels": 7,
+    "lmsrGroup": null
   }
 }

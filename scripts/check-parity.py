@@ -270,9 +270,9 @@ ARITY_EXEMPTIONS: dict[str, str] = {
         "The unit grid and privateMarket default in Python and TypeScript; "
         "Java has no default arguments and takes all six.",
     "createLmsrMarket":
-        "The depth and levels default in Python and TypeScript, to the "
-        "server's; Java has no default arguments and takes all seven, null "
-        "for the server's.",
+        "The depth, levels and group default in Python and TypeScript, to "
+        "the server's; Java has no default arguments and takes all seven, "
+        "or eight with the outcome group, null for the server's.",
     "createCallMarket":
         "The unit grid, interval, carry and book default in Python and "
         "TypeScript; Java has no default arguments, and takes seven, or eight "
@@ -922,6 +922,7 @@ EXPORT_EXEMPTIONS: dict[str, str] = {
     "isCall":            "Market.isCall() in Java, Market.is_call() in Python",
     "showsIndicative":   "Market.showsIndicative() in Java, Market.shows_indicative() in Python",
     "isLmsr":            "Market.isLmsr() in Java, Market.is_lmsr() in Python",
+    "outcomes":          "Market.outcomes(markets) in Java and Python",
     "unitGrid":          "Market.unitGrid() in Java",
     "tickRound":         "TickGrid arithmetic, package-private in Java",
     "gridRound":         "TickGrid arithmetic, package-private in Java",
