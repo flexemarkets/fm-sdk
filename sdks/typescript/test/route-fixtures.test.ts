@@ -138,7 +138,7 @@ const RUNNERS: Record<string, (fm: Flexemarkets, a: Args) => Promise<unknown>> =
   indicative: (fm, a) => fm.indicative(a.marketplaceId, a.marketId),
   curve: (fm, a) => fm.curve(a.marketplaceId, a.marketId),
   createLmsrMarket: (fm, a) =>
-    fm.createLmsrMarket(a.marketplaceId, a.symbol, a.name, a.price, a.unitMaximum, a.depth, a.levels),
+    fm.createLmsrMarket(a.marketplaceId, a.symbol, a.name, a.price, a.unitMaximum, a.depth, a.levels, a.group),
   calls: (fm, a) => fm.calls(a.marketplaceId, a.sessionId),
   marketplacesPage: async (fm, a) => ids(await fm.marketplacesPage(a.limit, a.before)),
   currentSessions: (fm) => fm.currentSessions(),
