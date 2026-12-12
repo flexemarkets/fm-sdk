@@ -331,12 +331,18 @@ def _parse_current_session(data: dict[str, Any]) -> CurrentSession:
 
 def _lmsr_settings(data: dict[str, Any]) -> dict[str, int | None]:
     """An LMSR market's depth and levels, the server's 20 and 5 when it does
-    not say; None for any other market."""
+    not say; None for any other market. Its outcome group, None for none
+    and for any market not LMSR."""
     depth, levels = data.get("lmsrDepth"), data.get("lmsrLevels")
+    group = data.get("lmsrGroup")
     if data.get("mechanism") == Market.MECHANISM_LMSR:
         depth = 20 if depth is None else depth
         levels = 5 if levels is None else levels
-    return {"lmsr_depth": depth, "lmsr_levels": levels}
+    else:
+        group = None
+    # As fm-server reads its own: 0 is no group, and a group means nothing off LMSR.
+    return {"lmsr_depth": depth, "lmsr_levels": levels,
+            "lmsr_group": group if group is not None and group > 0 else None}
 
 
 @_reads_an_answer
@@ -1832,6 +1838,7 @@ class Flexemarkets:
         unit_maximum: int,
         depth: int | None = None,
         levels: int | None = None,
+        group: int | None = None,
     ) -> Market:
         """Add an LMSR market (fm-server#1109): it trades against a house that
         prices it on the logarithmic market scoring rule, so it works with one
@@ -1844,6 +1851,15 @@ class Flexemarkets:
         from one half to about 0.73; *levels* how many of the curve's prices
         it shows each way, 1 to 20. None leaves them to the server, which
         makes them 20 and 5.
+
+        *group* makes it one outcome of a group (fm-server 4.64): the LMSR
+        markets of a marketplace with the same number above 0 are n mutually
+        exclusive outcomes priced on one curve, opening at 1/n, their prices
+        summing to one. Give every outcome the same *depth*; each one's
+        *price* must include 1/n rather than one half. None, or 0, is no
+        group. The server refuses a market joining a group with markets while
+        a session is open or paused, as it reprices the outcomes already
+        there.
         """
         url = _marketplace(self._endpoint, marketplace_id) + "/markets"
         market: dict[str, Any] = {
@@ -1862,6 +1878,8 @@ class Flexemarkets:
             market["lmsrDepth"] = depth
         if levels is not None:
             market["lmsrLevels"] = levels
+        if group is not None:
+            market["lmsrGroup"] = group
         resp = self._create(lambda key: self._post(url, market, key))
         return _parse_market(_json(resp))
 
