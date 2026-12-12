@@ -215,6 +215,18 @@ test("a limit sends its time-in-force only when given", async () => {
   });
 });
 
+test("a limit sends its display units only when given, and zero is sent", async () => {
+  await withClient(async (fm, sent) => {
+    await fm.submitLimit(1, 11, "BUY", 5, 135);
+    await fm.submitLimit(1, 11, "BUY", 5, 135, { displayUnits: 0 });
+    await fm.submitLimit(1, 11, "BUY", 5, 135, { displayUnits: 2 });
+    const [plain, hidden, iceberg] = posted(sent);
+    assert.ok(!("displayUnits" in plain));
+    assert.equal(hidden.displayUnits, 0);
+    assert.equal(iceberg.displayUnits, 2);
+  });
+});
+
 // --- the cap itself, without a server ---------------------------------------
 
 function order(side: string, units: number, price: number, marketId = 11, mine: boolean | null = false): Order {

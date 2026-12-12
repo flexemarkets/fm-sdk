@@ -42,6 +42,7 @@ function market(minimum: number, maximum: number, tick: number): Market {
     lmsrDepth: null,
     lmsrLevels: null,
     allocationRule: "TIME",
+    hiddenOrders: false,
   };
 }
 

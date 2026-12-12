@@ -294,6 +294,13 @@ export interface Market {
    * market matched before fm-server#1110.
    */
   allocationRule: string;
+  /**
+   * For a continuous market, whether it takes hidden and iceberg orders
+   * (fm-server#1111): a limit order there may name `displayUnits`, the units
+   * the book shows of it at a time. False when the server does not say, as no
+   * market took them before.
+   */
+  hiddenOrders: boolean;
 }
 
 export const MARKET_MECHANISM_CONTINUOUS = "CONTINUOUS";
@@ -750,6 +757,18 @@ export interface Order {
   filledUnits: number | null;
   averagePrice: number | null;
   cancelledUnits: number | null;
+  /**
+   * For a hidden or iceberg limit order (fm-server#1111), the units the book
+   * shows of it at a time: 0 for a hidden order, which shows nothing. Null for
+   * an order that shows every unit, and wherever the server does not say -- it
+   * says only on the caller's own orders, or to a manager.
+   */
+  displayUnits: number | null;
+  /**
+   * Of the order's units, how many the book does not show; on a trade's leg,
+   * how many of the units traded were hidden. Null as `displayUnits` is.
+   */
+  hiddenUnits: number | null;
 }
 
 /**

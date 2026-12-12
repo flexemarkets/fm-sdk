@@ -204,5 +204,7 @@ export function limit(
     filledUnits: null,
     averagePrice: null,
     cancelledUnits: null,
+    displayUnits: null,
+    hiddenUnits: null,
   };
 }

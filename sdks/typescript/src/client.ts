@@ -318,6 +318,7 @@ export function parseMarket(data: JsonObject): Market {
     callBook: (data.callBook as string) || MARKET_CALL_BOOK_SEALED,
     callRationing: (data.callRationing as string) || MARKET_RATIONING_TIME,
     allocationRule: (data.allocationRule as string) || MARKET_ALLOCATION_TIME,
+    hiddenOrders: data.hiddenOrders === true,
     ...lmsrSettings(data),
   };
 }
@@ -454,6 +455,8 @@ export function parseOrder(data: JsonObject): Order {
     filledUnits: (data.filledUnits as number | null) ?? null,
     averagePrice: (data.averagePrice as number | null) ?? null,
     cancelledUnits: (data.cancelledUnits as number | null) ?? null,
+    displayUnits: (data.displayUnits as number | null) ?? null,
+    hiddenUnits: (data.hiddenUnits as number | null) ?? null,
   };
 }
 
@@ -1971,6 +1974,13 @@ export class Flexemarkets {
    *
    * `clientDescription` is this order's own reference, as the server keeps it
    * on the order; it defaults to the description this client connected with.
+   *
+   * `displayUnits` makes it a hidden or iceberg order (fm-server#1111): the
+   * units the book shows of it at a time, at the same decimals as `units` -- 0
+   * shows nothing, fewer than `units` a slice that refills as it trades. Left
+   * out, every unit shows. The server refuses it where the market does not take
+   * them (`Market.hiddenOrders`), on IOC or FOK, and when it is not fewer than
+   * `units`.
    */
   async submitLimit(
     marketplaceId: number,
@@ -1978,7 +1988,10 @@ export class Flexemarkets {
     side: string,
     units: number,
     price: number,
-    options: { ownerTarget?: string; ownerTargetId?: number; clientDescription?: string; timeInForce?: string } = {},
+    options: {
+      ownerTarget?: string; ownerTargetId?: number; clientDescription?: string; timeInForce?: string;
+      displayUnits?: number;
+    } = {},
   ): Promise<Order> {
     const order = this._limitOrder(marketplaceId, marketId, side, units, price, options);
     const url = `${this._marketplace(marketplaceId)}/orders`;
@@ -2088,9 +2101,12 @@ export class Flexemarkets {
     side: string,
     units: number,
     price: number,
-    options: { ownerTarget?: string; ownerTargetId?: number; clientDescription?: string; timeInForce?: string },
+    options: {
+      ownerTarget?: string; ownerTargetId?: number; clientDescription?: string; timeInForce?: string;
+      displayUnits?: number;
+    },
   ): JsonObject {
-    const { ownerTarget, ownerTargetId, clientDescription, timeInForce } = options;
+    const { ownerTarget, ownerTargetId, clientDescription, timeInForce, displayUnits } = options;
     if (ownerTarget !== undefined && ownerTargetId !== undefined) {
       throw new InvalidArgumentError("Name the counterparty by ownerTarget or ownerTargetId, not both");
     }
@@ -2110,6 +2126,9 @@ export class Flexemarkets {
     // Left out when not given, so a server before time-in-force reads the order
     // it always did.
     if (timeInForce !== undefined) order.timeInForce = timeInForce.trim().toUpperCase();
+    // Left out when not given: an order that shows every unit is sent as it
+    // always was, and a server before fm-server#1111 reads it unchanged.
+    if (displayUnits !== undefined) order.displayUnits = displayUnits;
     // Named, so an order whose answer was lost can be sent again without
     // trading twice: fm-server answers a submission it already holds with the
     // order it made, not a second one. A send that lost its connection may or
