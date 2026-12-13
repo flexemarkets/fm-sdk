@@ -270,6 +270,8 @@ def _parse_security(data: dict[str, Any]) -> Security:
         initial_units=data.get("initialUnits"),
         adjusted_units=data.get("adjustedUnits"),
         adjusted_short_units=data.get("adjustedShortUnits"),
+        # Absent or null: the default, may quote (fm-server#1108).
+        can_quote=data.get("canQuote") is not False,
     )
 
 
@@ -2885,6 +2887,7 @@ def _holding_to_allotment(marketplace_id: int, holding: Holding) -> dict[str, An
                     "shortUnits": s.short_units,
                     "canBuy": s.can_buy,
                     "canSell": s.can_sell,
+                    "canQuote": s.can_quote,
                 }
                 for s in holding.securities
             ],

@@ -279,6 +279,7 @@ export function parseSecurity(data: JsonObject): Security {
     initialUnits: (data.initialUnits as number | null) ?? null,
     adjustedUnits: (data.adjustedUnits as number | null) ?? null,
     adjustedShortUnits: (data.adjustedShortUnits as number | null) ?? null,
+    canQuote: (data.canQuote as boolean) ?? true,
   };
 }
 
@@ -623,6 +624,7 @@ function holdingToAllotment(marketplaceId: number, holding: Holding): JsonObject
         shortUnits: s.shortUnits,
         canBuy: s.canBuy,
         canSell: s.canSell,
+        canQuote: s.canQuote ?? true,
       })),
     },
   } as unknown as JsonObject;

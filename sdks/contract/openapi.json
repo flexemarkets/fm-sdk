@@ -392,6 +392,9 @@
           "canBuy" : {
             "type" : "boolean"
           },
+          "canQuote" : {
+            "type" : "boolean"
+          },
           "canSell" : {
             "type" : "boolean"
           },
@@ -412,7 +415,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "adjustedShortUnits", "adjustedUnits", "availableUnits", "canBuy", "canSell", "initialShortUnits", "initialUnits", "units" ],
+        "required" : [ "adjustedShortUnits", "adjustedUnits", "availableUnits", "canBuy", "canQuote", "canSell", "initialShortUnits", "initialUnits", "units" ],
         "type" : "object"
       },
       "Assets" : {
@@ -1138,6 +1141,9 @@
             "type" : "integer"
           },
           "canBuy" : {
+            "type" : "boolean"
+          },
+          "canQuote" : {
             "type" : "boolean"
           },
           "canSell" : {

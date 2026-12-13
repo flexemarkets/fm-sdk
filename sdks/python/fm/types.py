@@ -118,6 +118,11 @@ class Security:
     # which had no adjustments). Never sent.
     adjusted_units: int | None = None
     adjusted_short_units: int | None = None
+    # Whether the holder's orders may rest in this market: False in a dealer
+    # market for one who only takes, whose every LIMIT order the server makes
+    # immediate or cancel (fm-server#1108). True when the response did not
+    # say, as from a server older than the right.
+    can_quote: bool = True
 
 
 @dataclass

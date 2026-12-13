@@ -1,0 +1,60 @@
+{
+  "type": "Holding",
+  "why": "fm-server#1108: in a dealer market a participant who may not quote only takes, and the server makes their every LIMIT order immediate or cancel. A holding says so per position as canQuote. An SDK that drops it leaves a robot believing its quotes rest when the server cancels them, and one that reads its absence as false makes every robot on an older server a taker.",
+  "source": {
+    "constructed": "No production marketplace is a dealer market yet; the shape is fm-server's Asset as WireManifestTest holds it on feat/dealer-market-1108. Recapture from GET /v1/marketplaces/{marketplaceId}/participants/me/holding in a marketplace where one market's grant has canQuote false."
+  },
+  "payload": {
+    "allocationId": 78690,
+    "assets": [
+      {
+        "adjustedShortUnits": 0,
+        "adjustedUnits": 0,
+        "availableUnits": 50,
+        "canBuy": true,
+        "canQuote": true,
+        "canSell": true,
+        "initialShortUnits": 0,
+        "initialUnits": 50,
+        "marketId": 11008,
+        "units": 50
+      },
+      {
+        "adjustedShortUnits": 0,
+        "adjustedUnits": 0,
+        "availableUnits": 50,
+        "canBuy": true,
+        "canQuote": false,
+        "canSell": true,
+        "initialShortUnits": 0,
+        "initialUnits": 50,
+        "marketId": 11009,
+        "units": 50
+      },
+      {
+        "availableUnits": 0,
+        "canBuy": true,
+        "canSell": true,
+        "initialShortUnits": 0,
+        "initialUnits": 0,
+        "marketId": 11010,
+        "units": 0
+      }
+    ],
+    "availableCash": 100000,
+    "cash": 100000,
+    "cashDecimals": 2,
+    "initialCash": 100000,
+    "marketplaceId": 6421,
+    "name": "T1",
+    "ownerId": 151527,
+    "sessionId": 185766
+  },
+  "expect": {
+    "securities": [
+      { "marketId": 11008, "canQuote": true },
+      { "marketId": 11009, "canQuote": false },
+      { "marketId": 11010, "canQuote": true }
+    ]
+  }
+}

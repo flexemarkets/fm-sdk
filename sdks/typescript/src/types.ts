@@ -67,6 +67,14 @@ export interface Security {
   adjustedUnits?: number | null;
   /** The change adjustments made to the short allowance, already in `shortUnits`; as `adjustedUnits`. Never sent. */
   adjustedShortUnits?: number | null;
+  /**
+   * Whether the holder's orders may rest in this market: false in a dealer
+   * market for one who only takes, whose every LIMIT order the server makes
+   * immediate or cancel (fm-server#1108). True when the response did not say,
+   * as from a server older than the right. Optional so positions built by
+   * hand need not name it; absent is true.
+   */
+  canQuote?: boolean;
 }
 
 /** The capital half of an allotment: opening cash and opening positions. */
