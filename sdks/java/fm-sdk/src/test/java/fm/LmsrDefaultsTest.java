@@ -27,4 +27,17 @@ class LmsrDefaultsTest {
         assertThatThrownBy(() -> older.createLmsrMarket(1, "RAIN", "Rain", new TickGrid(1, 99, 1), 1000, 20, 5))
             .isInstanceOf(UnsupportedOperationException.class).hasMessageContaining("LMSR markets");
     }
+
+    @Test
+    void anOlderImplementationRefusesAnOutcomeGroup() {
+        assertThatThrownBy(() -> older.createLmsrMarket(1, "RAIN", "Rain", new TickGrid(1, 99, 1), 1000, 20, 5, 1))
+            .isInstanceOf(UnsupportedOperationException.class).hasMessageContaining("outcome groups");
+    }
+
+    @Test
+    void anOlderImplementationAskedForNoGroupMakesTheMarketAsBefore() {
+        assertThatThrownBy(() -> older.createLmsrMarket(1, "RAIN", "Rain", new TickGrid(1, 99, 1), 1000, 20, 5, 0))
+            .as("the seven-argument call, which this implementation does not override either")
+            .isInstanceOf(UnsupportedOperationException.class).hasMessageContaining("LMSR markets");
+    }
 }

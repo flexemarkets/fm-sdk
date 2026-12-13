@@ -286,6 +286,14 @@ export interface Market {
    */
   lmsrLevels: number | null;
   /**
+   * For an LMSR market, the outcome group it is one of (fm-server 4.64): the
+   * LMSR markets of a marketplace with the same number are n mutually
+   * exclusive outcomes priced on one curve, their prices summing to one
+   * ({@link outcomes}). Null for a market in no group (the server's 0) and
+   * for any other market.
+   */
+  lmsrGroup: number | null;
+  /**
    * For a continuous market, who of the orders resting at one price fills
    * when an incoming order cannot take them all: {@link MARKET_ALLOCATION_TIME},
    * the earlier first; {@link MARKET_ALLOCATION_PRO_RATA}, each in proportion
@@ -356,6 +364,27 @@ export function isCall(market: Market): boolean {
  */
 export function isLmsr(market: Market): boolean {
   return market.mechanism === MARKET_MECHANISM_LMSR;
+}
+
+/**
+ * The outcomes `market` is priced with, as fm-server groups them
+ * (fm-server 4.64): the LMSR markets of `markets` in its marketplace with its
+ * `lmsrGroup`, itself among them, by id. Their prices sum to one before
+ * rounding to the tick, and a trade in one moves them all. A market in no
+ * group, or alone in its group, is a binary contract and its only outcome,
+ * as is any market not LMSR.
+ *
+ * `markets` is the marketplace's markets, as `markets(marketplaceId)` reads them.
+ */
+export function outcomes(market: Market, markets: readonly Market[]): Market[] {
+  const group = market.lmsrGroup;
+  if (group === null) {
+    return [market];
+  }
+  const found = markets
+    .filter((m) => m.marketplaceId === market.marketplaceId && m.lmsrGroup === group)
+    .sort((a, b) => a.id - b.id);
+  return found.length < 2 ? [market] : found;
 }
 
 /**

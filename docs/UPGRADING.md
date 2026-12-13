@@ -6,6 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
+| [0.30](#030-from-029x) | additive: LMSR outcome groups (fm-server 4.64): `Market.lmsrGroup`, a market's `outcomes`, and a group in `createLmsrMarket`; a required field on TypeScript's `Market`; Java record patterns over `Market` break; study contract 0.9: a study's LMSR markets may be one event's outcomes (`MarketSpec.asLmsr(depth, levels, group)`), and Java record patterns over `MarketSpec` break |
 | [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break; TypeScript and Python take a host's logger at connect; LMSR markets (fm-server#1109), their curve read and streamed; a required field pair on TypeScript's `Market`; Java record patterns over `Market` break; a superseded route is warned of once; a robot parameter's range may have no starting value (fm-server 4.61); fm-spi 0.0.21: a parameter's `unit` is checked (`price`, `price-width`), and study contract 0.7 adds `shape`, `fills` and `caveat`; contract 0.8: a study's market may trade with a house (`MarketSpec.asLmsr`), and Java record patterns over `MarketSpec` break |
 | [0.28](#028-from-027x) | additive: a sign-in kept outside the process renews through the caller (`RefreshTokens`); a robot parameter control with no bounds opens it for participants (fm-server 4.61), and one read back keeps null bounds; acting as another account asks for a token that may write, which fm-server 4.61 requires for a change; TypeScript's `RobotParameterControl` bounds may be null |
 | [0.27](#027-from-026x) | additive: Clear all (`clearAll`) and the calls it groups (`MarketCall.callGroup`), and a marketplace's shared call interval (fm-server 4.48); a close the server never answers lets go after 1 s in Python and TypeScript; TypeScript needs `ws` 8.19 or later; required fields on TypeScript's `MarketCall` and `Marketplace`; Java record patterns over both break |
@@ -37,6 +38,55 @@ moving to, oldest first: from the bottom up.
 | [0.1](#01-from-00x) | Migrating a codebase from 0.0.x to 0.1.x, in all three languages |
 
 ---
+
+## 0.30: from 0.29.x
+
+LMSR outcome groups (fm-server 4.64, fm-server#1109): the LMSR markets of a
+marketplace with the same `lmsrGroup` are n mutually exclusive outcomes priced
+on one curve, opening at 1/n, their prices summing to one.
+
+- **A robot:** `Market.lmsrGroup` (`lmsr_group`) names a market's group, null
+  for none; `outcomes(markets)` (`outcomes(market, markets)` in TypeScript)
+  lists the markets priced with it, by id. A trade in one outcome moves every
+  outcome's price, so a robot that prices one alone, or keeps only the curve
+  of the market it traded, is wrong about the others: follow every outcome's
+  `MarketCurve`.
+- **A manager's code:** `createLmsrMarket` takes the group last, optional in
+  Python and TypeScript; Java gains an eight-argument overload. Give every
+  outcome of a group the same depth, and a range that includes 1/n.
+- **Code that builds a `Market`:** Java's twenty-one-argument constructor
+  stays and makes a market in no group; a record pattern over `Market` gains a
+  component, `lmsrGroup`. A TypeScript `Market` literal needs `lmsrGroup`,
+  null for a market in no group.
+- **Java implementers** of `Administration` inherit the eight-argument
+  `createLmsrMarket` as a default that makes a market in no group as the
+  seven-argument call does, and refuses a group.
+
+Study contract 0.9 (`STUDY_SPI_VERSION` 0.9) lets a study's LMSR markets be
+the outcomes of one event: `MarketSpec.asLmsr(depth, levels, group)` puts a
+market in an outcome group, and the study's LMSR markets with the same group
+are priced together on one curve, opening at 1/n, their prices summing to one
+(fm-server 4.64).
+
+A host on an older fm-spi does not refuse such a study up front. A study
+that leaves `studySpiVersion()` to its default reports the host's own
+contract, since the default is resolved from the fm-spi the host loads, so
+the catalog compares the host with itself and lists the study. The study
+then fails when it builds its markets: on fm-spi 0.0.21 or earlier,
+`asLmsr(depth, levels, group)` does not exist, and the call throws
+`NoSuchMethodError`.
+
+- **Java record patterns over `MarketSpec` break:** it has one more
+  component, `lmsrGroup`. The fourteen-argument constructor stays, so a study
+  that builds one compiles and runs as before.
+- **Hosts must pass the group on, or grouped outcomes run as separate
+  contracts.** A host that makes a run's markets from `MarketSpec` has to
+  copy `lmsrGroup()` onto each LMSR market it creates, beside `lmsrDepth()`
+  and `lmsrLevels()`. fm-server's `StudyRunHandler` copies depth and levels
+  and, as of fm-server f375c335d, not the group: moving it to this fm-spi
+  without adding `.lmsrGroup(m.lmsrGroup())` there, and a hosted-run test
+  that a grouped study's markets come out in one group, runs every outcome as
+  an independent binary contract opening at one half, with no error.
 
 ## 0.29: from 0.28.x
 

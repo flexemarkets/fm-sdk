@@ -337,11 +337,26 @@ trades are ordinary trades. A client reads the curve on subscribe with
 `GET markets/{marketId}/curve` and then applies `MARKET-CURVE` frames with a
 higher `seq` for the same session.
 
-| | add an LMSR market | its curve | is it one |
-|---|---|---|---|
-| Java | `createLmsrMarket(marketplaceId, symbol, name, price, long unitMaximum, Integer depth, Integer levels)` | `MarketCurve curve(marketplaceId, marketId)` | `Market.isLmsr()` |
-| Python | `create_lmsr_market(marketplace_id, symbol, name, price, unit_maximum, depth=None, levels=None)` | `curve(marketplace_id, market_id)` | `Market.is_lmsr()` |
-| TypeScript | `createLmsrMarket(marketplaceId, symbol, name, price, unitMaximum, depth?, levels?)` | `curve(marketplaceId, marketId)` | `isLmsr(market)` |
+LMSR markets of one marketplace with the same `lmsrGroup` (fm-server 4.64), a
+number above 0, are n mutually exclusive outcomes of one event priced on one
+joint curve: they open at 1/n, their prices sum to one before rounding to the
+tick (three outcomes show 0.33 each), they share one `lmsrDepth`, and each
+one's range must include 1/n rather than one half. A trade in one outcome
+moves every outcome's price and sends every outcome's `MARKET-CURVE`; an
+outcome's `asks` and `bids` are cut to what the house holds, so it can show
+fewer asks, or none, once the others have been bought. A group changes, and an
+outcome is added or removed, only between sessions. `lmsrGroup` is null for a
+market in no group (the server's 0, which a save sends to take a market out of
+its group) and for any market not LMSR; with no group, or alone in one, a
+market is a single contract as above. `outcomes` lists a market's outcomes
+from the marketplace's markets: its group's LMSR markets, by id, or the market
+alone.
+
+| | add an LMSR market | its curve | is it one | its outcomes |
+|---|---|---|---|---|
+| Java | `createLmsrMarket(marketplaceId, symbol, name, price, long unitMaximum, Integer depth, Integer levels)`, and `..., Integer group)` | `MarketCurve curve(marketplaceId, marketId)` | `Market.isLmsr()` | `market.outcomes(markets)` |
+| Python | `create_lmsr_market(marketplace_id, symbol, name, price, unit_maximum, depth=None, levels=None, group=None)` | `curve(marketplace_id, market_id)` | `Market.is_lmsr()` | `market.outcomes(markets)` |
+| TypeScript | `createLmsrMarket(marketplaceId, symbol, name, price, unitMaximum, depth?, levels?, group?)` | `curve(marketplaceId, marketId)` | `isLmsr(market)` | `outcomes(market, markets)` |
 
 ### Sessions
 

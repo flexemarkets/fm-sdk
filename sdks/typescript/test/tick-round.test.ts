@@ -41,6 +41,7 @@ function market(minimum: number, maximum: number, tick: number): Market {
     callRationing: "TIME",
     lmsrDepth: null,
     lmsrLevels: null,
+    lmsrGroup: null,
     allocationRule: "TIME",
   };
 }

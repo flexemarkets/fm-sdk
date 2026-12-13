@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import datetime
 
 from .decimals import Decimals
@@ -282,6 +283,12 @@ class Market:
     # For an LMSR market, how many of the curve's prices it shows each way
     # (MarketCurve). None for any other market; 5 for one that does not say.
     lmsr_levels: int | None = None
+    # For an LMSR market, the outcome group it is one of (fm-server 4.64):
+    # the LMSR markets of a marketplace with the same number are n mutually
+    # exclusive outcomes priced on one curve, their prices summing to one
+    # (outcomes()). None for a market in no group (the server's 0) and for
+    # any other market.
+    lmsr_group: int | None = None
     # For a continuous market, who of the orders resting at one price fills
     # when an incoming order cannot take them all: ALLOCATION_TIME, the earlier
     # first; ALLOCATION_PRO_RATA, each in proportion to its units; or
@@ -333,6 +340,26 @@ class Market:
         :meth:`Flexemarkets.curve` reads where it is, and the stream delivers
         each move as a :class:`MarketCurve`."""
         return self.mechanism == Market.MECHANISM_LMSR
+
+    def outcomes(self, markets: Iterable[Market]) -> list[Market]:
+        """The outcomes this market is priced with, as fm-server groups them
+        (fm-server 4.64): the LMSR markets of *markets* in its marketplace
+        with its ``lmsr_group``, itself among them, by id. Their prices sum
+        to one before rounding to the tick, and a trade in one moves them
+        all. A market in no group, or alone in its group, is a binary
+        contract and its only outcome, as is any market not LMSR.
+
+        *markets* is the marketplace's markets, as
+        :meth:`Flexemarkets.markets` reads them.
+        """
+        if self.lmsr_group is None:
+            return [self]
+        found = sorted(
+            (m for m in markets
+             if m.marketplace_id == self.marketplace_id and m.lmsr_group == self.lmsr_group),
+            key=lambda m: m.id,
+        )
+        return found if len(found) >= 2 else [self]
 
     def shows_indicative(self) -> bool:
         """Whether this is a call market that publishes the price its book

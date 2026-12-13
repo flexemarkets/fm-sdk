@@ -322,12 +322,20 @@ export function parseMarket(data: JsonObject): Market {
   };
 }
 
-/** An LMSR market's depth and levels, the server's 20 and 5 when it does not say; null for any other market. */
-function lmsrSettings(data: JsonObject): { lmsrDepth: number | null; lmsrLevels: number | null } {
+/**
+ * An LMSR market's depth and levels, the server's 20 and 5 when it does not say; null for any other market.
+ * Its outcome group, null for none (the server's 0) and for any market not LMSR, as fm-server reads its own.
+ */
+function lmsrSettings(data: JsonObject): { lmsrDepth: number | null; lmsrLevels: number | null; lmsrGroup: number | null } {
   if (data.mechanism !== MARKET_MECHANISM_LMSR) {
-    return { lmsrDepth: (data.lmsrDepth as number) ?? null, lmsrLevels: (data.lmsrLevels as number) ?? null };
+    return { lmsrDepth: (data.lmsrDepth as number) ?? null, lmsrLevels: (data.lmsrLevels as number) ?? null, lmsrGroup: null };
   }
-  return { lmsrDepth: (data.lmsrDepth as number) ?? 20, lmsrLevels: (data.lmsrLevels as number) ?? 5 };
+  const group = (data.lmsrGroup as number) ?? null;
+  return {
+    lmsrDepth: (data.lmsrDepth as number) ?? 20,
+    lmsrLevels: (data.lmsrLevels as number) ?? 5,
+    lmsrGroup: group !== null && group > 0 ? group : null,
+  };
 }
 
 export function parseCurrentSession(data: JsonObject): CurrentSession {
@@ -1690,6 +1698,14 @@ export class Flexemarkets {
    * `depth` is b, 1 to 200 units: how many units bought move the price from
    * one half to about 0.73; `levels` how many of the curve's prices it shows
    * each way, 1 to 20. Left out, the server makes them 20 and 5.
+   *
+   * `group` makes it one outcome of a group (fm-server 4.64): the LMSR
+   * markets of a marketplace with the same number above 0 are n mutually
+   * exclusive outcomes priced on one curve, opening at 1/n, their prices
+   * summing to one. Give every outcome the same `depth`; each one's `price`
+   * must include 1/n rather than one half. Left out, or 0, it is in no group.
+   * The server refuses a market joining a group with markets while a session
+   * is open or paused, as it reprices the outcomes already there.
    */
   async createLmsrMarket(
     marketplaceId: number,
@@ -1699,6 +1715,7 @@ export class Flexemarkets {
     unitMaximum: number,
     depth?: number,
     levels?: number,
+    group?: number,
   ): Promise<Market> {
     return parseMarket(await this._create((key) => this._post(`${this._marketplace(marketplaceId)}/markets`, {
       symbol,
@@ -1713,6 +1730,7 @@ export class Flexemarkets {
       mechanism: MARKET_MECHANISM_LMSR,
       ...(depth === undefined ? {} : { lmsrDepth: depth }),
       ...(levels === undefined ? {} : { lmsrLevels: levels }),
+      ...(group === undefined ? {} : { lmsrGroup: group }),
     }, key)));
   }
 

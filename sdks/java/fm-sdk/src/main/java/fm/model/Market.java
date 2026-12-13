@@ -1,5 +1,9 @@
 package fm.model;
 
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+
 import fm.Decimals;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -62,6 +66,12 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  * @param lmsrLevels     for an LMSR market, how many of the curve's prices
  *                       it shows each way ({@link MarketCurve}); null for any
  *                       other market, and 5 for one that does not say
+ * @param lmsrGroup      for an LMSR market, the outcome group it is one of
+ *                       (fm-server 4.64): the LMSR markets of a marketplace
+ *                       with the same number are n mutually exclusive
+ *                       outcomes priced on one curve, their prices summing to
+ *                       one ({@link #outcomes}). Null for a market in no
+ *                       group (the server's 0) and for any other market
  * @param allocationRule for a continuous market, who of the orders resting at
  *                       one price fills when an incoming order cannot take
  *                       them all: {@link #ALLOCATION_TIME}, the earlier first;
@@ -95,6 +105,7 @@ public record Market(
     String callRationing,
     Integer lmsrDepth,
     Integer lmsrLevels,
+    Integer lmsrGroup,
     String allocationRule) {
 
     /** The market trades continuously: an order trades when it crosses. */
@@ -178,6 +189,8 @@ public record Market(
             lmsrDepth = null == lmsrDepth ? 20 : lmsrDepth;
             lmsrLevels = null == lmsrLevels ? 5 : lmsrLevels;
         }
+        // As fm-server reads its own: 0 is no group, and a group means nothing off LMSR.
+        lmsrGroup = !MECHANISM_LMSR.equals(mechanism) || null == lmsrGroup || lmsrGroup <= 0 ? null : lmsrGroup;
     }
 
     /**
@@ -332,7 +345,45 @@ public record Market(
             String callBook, String callRationing) {
         this(id, marketplaceId, name, description, symbol, privateMarket, priceMinimum, priceMaximum, priceTick,
                 unitMinimum, unitMaximum, unitTick, mechanism, callIntervalSeconds, callCarry, priceDecimals,
-                unitDecimals, callBook, callRationing, null, null, null);
+                unitDecimals, callBook, callRationing, null, null, null, null);
+    }
+
+    /**
+     * A market before LMSR outcome groups: the shape with an LMSR market's
+     * depth and levels, kept so code built against it still compiles. Its
+     * market is in no group.
+     *
+     * @param id                  the market's id
+     * @param marketplaceId       the marketplace it belongs to
+     * @param name                its name
+     * @param description         its description
+     * @param symbol              its symbol
+     * @param privateMarket       whether it is hidden from ordinary participants
+     * @param priceMinimum        the lowest legal price
+     * @param priceMaximum        the highest legal price
+     * @param priceTick           the price step
+     * @param unitMinimum         the smallest legal size
+     * @param unitMaximum         the largest legal size
+     * @param unitTick            the size step
+     * @param mechanism           how it trades; continuous when null
+     * @param callIntervalSeconds for a call market, the seconds between calls
+     * @param callCarry           for a call market, whether what a call leaves
+     *                            unfilled waits for the next one; true when null
+     * @param priceDecimals       the decimal places a price carries; 2 when null
+     * @param unitDecimals        the decimal places units carry; 0 when null
+     * @param callBook            for a call market, sealed or indicative; sealed when null
+     * @param callRationing       for a call market, who trades at the margin; time when null
+     * @param lmsrDepth           for an LMSR market, b in units; 20 when null
+     * @param lmsrLevels          for an LMSR market, the prices shown each way; 5 when null
+     */
+    public Market(long id, long marketplaceId, String name, String description, String symbol,
+            boolean privateMarket, long priceMinimum, long priceMaximum, long priceTick,
+            long unitMinimum, long unitMaximum, long unitTick, String mechanism,
+            Integer callIntervalSeconds, Boolean callCarry, Integer priceDecimals, Integer unitDecimals,
+            String callBook, String callRationing, Integer lmsrDepth, Integer lmsrLevels) {
+        this(id, marketplaceId, name, description, symbol, privateMarket, priceMinimum, priceMaximum, priceTick,
+                unitMinimum, unitMaximum, unitTick, mechanism, callIntervalSeconds, callCarry, priceDecimals,
+                unitDecimals, callBook, callRationing, lmsrDepth, lmsrLevels, null, null);
     }
 
     /**
@@ -360,16 +411,17 @@ public record Market(
      * @param callBook            for a call market, sealed or indicative; sealed when null
      * @param callRationing       for a call market, who trades at the margin; time when null
      * @param lmsrDepth           for an LMSR market, b in units; 20 when null
-     * @param lmsrLevels          for an LMSR market, the curve's prices shown each way; 5 when null
+     * @param lmsrLevels          for an LMSR market, the prices shown each way; 5 when null
+     * @param lmsrGroup           for an LMSR market, its outcome group; none when null
      */
     public Market(long id, long marketplaceId, String name, String description, String symbol,
             boolean privateMarket, long priceMinimum, long priceMaximum, long priceTick,
             long unitMinimum, long unitMaximum, long unitTick, String mechanism,
             Integer callIntervalSeconds, Boolean callCarry, Integer priceDecimals, Integer unitDecimals,
-            String callBook, String callRationing, Integer lmsrDepth, Integer lmsrLevels) {
+            String callBook, String callRationing, Integer lmsrDepth, Integer lmsrLevels, Integer lmsrGroup) {
         this(id, marketplaceId, name, description, symbol, privateMarket, priceMinimum, priceMaximum, priceTick,
                 unitMinimum, unitMaximum, unitTick, mechanism, callIntervalSeconds, callCarry, priceDecimals,
-                unitDecimals, callBook, callRationing, lmsrDepth, lmsrLevels, null);
+                unitDecimals, callBook, callRationing, lmsrDepth, lmsrLevels, lmsrGroup, null);
     }
 
     /**
@@ -407,6 +459,28 @@ public record Market(
     @JsonIgnore
     public boolean isLmsr() {
         return MECHANISM_LMSR.equals(mechanism);
+    }
+
+    /**
+     * The outcomes this LMSR market is priced with, as fm-server groups
+     * them (fm-server 4.64): the LMSR markets of {@code markets} in its
+     * marketplace with its {@link #lmsrGroup}, itself among them, by id.
+     * Their prices sum to one before rounding to the tick, and a trade in
+     * one moves them all. A market in no group, or alone in its group, is a
+     * binary contract and its only outcome, as is any market not LMSR.
+     *
+     * @param markets the marketplace's markets, as {@code markets(marketplaceId)} reads them
+     * @return every outcome of its group, two or more, by id; or this market alone
+     */
+    public List<Market> outcomes(Collection<Market> markets) {
+        if (null == lmsrGroup) {
+            return List.of(this);
+        }
+        List<Market> outcomes = markets.stream()
+            .filter(m -> m.marketplaceId == marketplaceId && lmsrGroup.equals(m.lmsrGroup))
+            .sorted(Comparator.comparingLong(Market::id))
+            .toList();
+        return outcomes.size() < 2 ? List.of(this) : outcomes;
     }
 
     /**

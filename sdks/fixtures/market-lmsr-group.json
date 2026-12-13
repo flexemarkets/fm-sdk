@@ -1,0 +1,34 @@
+{
+  "type": "Market",
+  "why": "One outcome of an LMSR group (fm-server 4.64). Read without its lmsrGroup it looks like a binary contract opening at one half: a robot prices it alone, and a client cannot find the other outcomes whose prices sum to one with it.",
+  "source": {
+    "constructed": "the fields as fm-server's MarketplaceV1Controller answers them for an LMSR market in outcome group 2 (#1109, 'n outcomes'): one of three outcomes on 0.01 to 0.60, so its range includes 1/3 and not only one half, at depth 30."
+  },
+  "payload": {
+    "id": 15,
+    "marketplaceId": 3050,
+    "name": "Sun on Friday",
+    "description": "pays 1.00 if it is sunny",
+    "symbol": "SUN",
+    "privateMarket": false,
+    "priceMinimum": 1,
+    "priceMaximum": 60,
+    "priceTick": 1,
+    "unitMinimum": 1,
+    "unitMaximum": 1000,
+    "unitTick": 1,
+    "mechanism": "LMSR",
+    "priceDecimals": 2,
+    "unitDecimals": 0,
+    "lmsrDepth": 30,
+    "lmsrLevels": 5,
+    "lmsrGroup": 2
+  },
+  "expect": {
+    "id": 15,
+    "symbol": "SUN",
+    "mechanism": "LMSR",
+    "lmsrDepth": 30,
+    "lmsrGroup": 2
+  }
+}

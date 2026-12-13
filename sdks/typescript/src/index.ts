@@ -59,6 +59,7 @@ export {
   isCall,
   showsIndicative,
   isLmsr,
+  outcomes,
   MARKET_MECHANISM_CONTINUOUS,
   MARKET_MECHANISM_CALL,
   MARKET_MECHANISM_LMSR,
