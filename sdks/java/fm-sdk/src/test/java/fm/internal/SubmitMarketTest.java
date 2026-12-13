@@ -299,6 +299,19 @@ class SubmitMarketTest {
         assertThat(_posts().get(1)).contains("\"timeInForce\":\"FOK\"");
     }
 
+    @Test
+    void aLimitSendsItsDisplayUnitsOnlyWhenGiven_andZeroIsSent() throws Exception {
+        try (Flexemarkets fm = _connect()) {
+            fm.submitLimit(1L, 11L, OrderSide.BUY, 5L, 135L, null, null, null, null);
+            fm.submitLimit(1L, 11L, OrderSide.BUY, 5L, 135L, null, null, null, null, 0L);
+            fm.submitLimit(1L, 11L, OrderSide.BUY, 5L, 135L, null, null, null, null, 2L);
+        }
+
+        assertThat(_posts().get(0)).doesNotContain("displayUnits");
+        assertThat(_posts().get(1)).contains("\"displayUnits\":0");
+        assertThat(_posts().get(2)).contains("\"displayUnits\":2");
+    }
+
     // --- the cap itself, without a server -----------------------------------
 
     private static Order _order(OrderSide side, long units, long price, long marketId, Boolean mine) {

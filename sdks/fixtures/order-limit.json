@@ -55,6 +55,8 @@
     "timeInForce": null,
     "filledUnits": null,
     "averagePrice": null,
-    "cancelledUnits": null
+    "cancelledUnits": null,
+    "displayUnits": null,
+    "hiddenUnits": null
   }
 }

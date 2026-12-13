@@ -218,6 +218,16 @@ def test_a_limit_sends_its_time_in_force_only_when_given(client):
     assert submitted[1]["timeInForce"] == "FOK"
 
 
+def test_a_limit_sends_its_display_units_only_when_given_and_zero_is_sent(client):
+    client.submit_limit(1, 11, "BUY", 5, 135)
+    client.submit_limit(1, 11, "BUY", 5, 135, display_units=0)
+    client.submit_limit(1, 11, "BUY", 5, 135, display_units=2)
+
+    assert "displayUnits" not in submitted[0]
+    assert submitted[1]["displayUnits"] == 0
+    assert submitted[2]["displayUnits"] == 2
+
+
 # --- the cap itself, without a server ---------------------------------------
 
 def _o(side: str, units: int, price: int, market_id: int = 11, mine: bool | None = False) -> Order:

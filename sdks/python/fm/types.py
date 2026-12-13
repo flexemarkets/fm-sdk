@@ -296,6 +296,11 @@ class Market:
     # Time when the server does not say, as every market matched before
     # fm-server#1110.
     allocation_rule: str = "TIME"
+    # For a continuous market, whether it takes hidden and iceberg orders
+    # (fm-server#1111): a limit order there may name display_units, the units
+    # the book shows of it at a time. False when the server does not say, as no
+    # market took them before.
+    hidden_orders: bool = False
 
     MECHANISM_CONTINUOUS = "CONTINUOUS"
     MECHANISM_CALL = "CALL"
@@ -583,6 +588,16 @@ class Order:
     filled_units: int | None = None
     average_price: float | None = None
     cancelled_units: int | None = None
+    # For a hidden or iceberg limit order (fm-server#1111), the units the book
+    # shows of it at a time: 0 for a hidden order, which shows nothing. None for
+    # an order that shows every unit, and wherever the server does not say --
+    # it says only on the caller's own orders, or to a manager.
+    display_units: int | None = None
+    # Of the order's units, how many the book does not show; on a trade's leg
+    # of a hidden or iceberg order, how many of its units traded came from its
+    # hidden part (0 for one that took the book). None as display_units is, and
+    # on every ordinary leg, whatever it traded with.
+    hidden_units: int | None = None
 
 
 @dataclass

@@ -1,0 +1,29 @@
+{
+  "type": "Market",
+  "why": "A continuous market that takes hidden and iceberg orders (fm-server#1111). Without it nothing reads hiddenOrders from the wire, and an SDK that drops the field reads every such market as taking none -- which is what market.json, a market from a server without the field, must read as.",
+  "source": {
+    "constructed": "the field as fm-server's spec (MarketCreateDto and Market, boolean) sends it on the hidden-iceberg branch; no released server sends it yet to capture from."
+  },
+  "payload": {
+    "id": 13,
+    "marketplaceId": 3050,
+    "name": "Dark",
+    "symbol": "DRK",
+    "privateMarket": false,
+    "priceMinimum": 0,
+    "priceMaximum": 1000,
+    "priceTick": 1,
+    "unitMinimum": 1,
+    "unitMaximum": 100,
+    "unitTick": 1,
+    "mechanism": "CONTINUOUS",
+    "hiddenOrders": true
+  },
+  "expect": {
+    "id": 13,
+    "symbol": "DRK",
+    "mechanism": "CONTINUOUS",
+    "hiddenOrders": true,
+    "allocationRule": "TIME"
+  }
+}
