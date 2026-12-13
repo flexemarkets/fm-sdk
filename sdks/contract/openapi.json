@@ -489,6 +489,10 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "poolNanos" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "unsplitNanos" : {
             "format" : "int64",
             "type" : "integer"
@@ -498,7 +502,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "afterNanos", "commitNanos", "flushNanos", "unsplitNanos", "workNanos" ],
+        "required" : [ "afterNanos", "commitNanos", "flushNanos", "poolNanos", "unsplitNanos", "workNanos" ],
         "type" : "object"
       },
       "CallCreate" : {
@@ -2012,6 +2016,18 @@
           "callRationing" : {
             "type" : "string"
           },
+          "cfmmLevels" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "cfmmPrice" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "cfmmUnits" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "createdDate" : {
             "format" : "date-time",
             "type" : "string"
@@ -2180,6 +2196,18 @@
           "callRationing" : {
             "type" : "string"
           },
+          "cfmmLevels" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "cfmmPrice" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "cfmmUnits" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "description" : {
             "type" : "string"
           },
@@ -2281,6 +2309,14 @@
             "type" : "integer"
           },
           "q" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "reserveCash" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "reserveUnits" : {
             "format" : "int64",
             "type" : "integer"
           },
@@ -4526,8 +4562,18 @@
       },
       "StudyDto" : {
         "properties" : {
+          "caveat" : {
+            "type" : "string"
+          },
           "description" : {
             "type" : "string"
+          },
+          "fills" : {
+            "additionalProperties" : {
+              "enum" : [ "GENERAL", "MARKETS", "SCREEN", "ORDER_ENTRY", "SESSION", "ROBOTS", "PARTICIPANTS", "ASSETS" ],
+              "type" : "string"
+            },
+            "type" : "object"
           },
           "id" : {
             "type" : "string"
@@ -4543,6 +4589,9 @@
           },
           "periodic" : {
             "type" : "boolean"
+          },
+          "shape" : {
+            "$ref" : "#/components/schemas/StudyShape"
           }
         },
         "required" : [ "periodic" ],
@@ -4721,6 +4770,29 @@
         "required" : [ "mine", "useCount" ],
         "type" : "object"
       },
+      "StudyPreview" : {
+        "properties" : {
+          "marketplaces" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MarketplaceSpec"
+            },
+            "type" : "array"
+          },
+          "roster" : {
+            "type" : "string"
+          },
+          "rotations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Rotation"
+            },
+            "type" : "array"
+          },
+          "shape" : {
+            "$ref" : "#/components/schemas/StudyShape"
+          }
+        },
+        "type" : "object"
+      },
       "StudyProvenance" : {
         "properties" : {
           "robotsBuilt" : {
@@ -4876,6 +4948,27 @@
           }
         },
         "required" : [ "rankOff" ],
+        "type" : "object"
+      },
+      "StudyShape" : {
+        "properties" : {
+          "atMost" : {
+            "type" : "boolean"
+          },
+          "marketplaces" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "robots" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sessions" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "atMost", "marketplaces", "robots", "sessions" ],
         "type" : "object"
       },
       "StudyViewDto" : {
@@ -5246,12 +5339,16 @@
           "split" : {
             "$ref" : "#/components/schemas/BusySplit"
           },
+          "withdrawn" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "workerStartedAt" : {
             "format" : "date-time",
             "type" : "string"
           }
         },
-        "required" : [ "accepted", "batches", "busyNanos", "completed", "depth", "depthHighWater", "fills", "marketplaceId", "nanos", "refused" ],
+        "required" : [ "accepted", "batches", "busyNanos", "completed", "depth", "depthHighWater", "fills", "marketplaceId", "nanos", "refused", "withdrawn" ],
         "type" : "object"
       },
       "WorkerSecond" : {
@@ -5281,9 +5378,12 @@
           },
           "utilisation" : {
             "type" : "number"
+          },
+          "withdrawn" : {
+            "type" : "number"
           }
         },
-        "required" : [ "arrivals", "batches", "completions", "depth", "depthHighWater", "fills", "refused", "utilisation" ],
+        "required" : [ "arrivals", "batches", "completions", "depth", "depthHighWater", "fills", "refused", "utilisation", "withdrawn" ],
         "type" : "object"
       },
       "WorkerStatus" : {
@@ -5311,9 +5411,13 @@
           "refused" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "withdrawn" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
-        "required" : [ "accepted", "busyNanos", "completed", "depth", "marketplaceId", "refused" ],
+        "required" : [ "accepted", "busyNanos", "completed", "depth", "marketplaceId", "refused", "withdrawn" ],
         "type" : "object"
       }
     },
@@ -16043,7 +16147,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/StudyPlan"
+                  "$ref" : "#/components/schemas/StudyPreview"
                 }
               }
             },
