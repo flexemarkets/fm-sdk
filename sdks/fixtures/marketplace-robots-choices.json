@@ -1,0 +1,74 @@
+{
+  "type": "MarketplaceRobots",
+  "why": "What a client reads to offer a participant a trader's role: ZI, ZIP, GD and AA declare 'role' with the choices buyer and seller, and fm-server refuses any other pick. Without it nothing holds the three parsers to reading those choices at all, to a parameter fm-server sends with no choices ('choices': []) read as empty, and to a server before 4.61, which sends no 'choices', read as empty too rather than null -- so 'no choices, any value goes' reads the same from every server.",
+  "source": {
+    "constructed": "Modelled on fm-server's RobotManifest.RobotParameter (choices never null, an empty list when the robot declares none) and fm-zi's fm-manifest.json in fm-robots 0.68.0 (role: buyer, seller with no default; mode: zi-c, zi-u, default zi-c); the second robot is as a server before 4.61 sent it, with no choices field."
+  },
+  "payload": [
+    {
+      "manifest": {
+        "id": "fm-zi",
+        "version": "0.68.0",
+        "name": "Zero intelligence",
+        "parameters": {
+          "manager": [],
+          "user": [
+            {"name": "role", "cli": "--role", "type": "option", "valueType": "string",
+             "label": "Role", "description": "buyer or seller", "required": null,
+             "default": null, "unit": null, "source": null, "min": null, "max": null,
+             "choices": ["buyer", "seller"]},
+            {"name": "mode", "cli": "--mode", "type": "option", "valueType": "string",
+             "label": "Mode", "required": null, "default": "zi-c", "unit": null, "source": null,
+             "min": null, "max": null, "choices": ["zi-c", "zi-u"]},
+            {"name": "markets", "cli": "--markets", "type": "option", "valueType": "string",
+             "label": "Markets", "required": null, "default": null, "unit": "symbols", "source": null,
+             "min": null, "max": null, "choices": []}
+          ],
+          "platform": []
+        }
+      },
+      "enabled": true,
+      "configuration": []
+    },
+    {
+      "manifest": {
+        "id": "fm-maker-mvo",
+        "version": "0.62.0",
+        "parameters": {
+          "manager": [
+            {"name": "penalty", "cli": "--penalty", "type": "option", "valueType": "decimal",
+             "required": null, "default": "0.003", "unit": null, "min": 0, "max": null}
+          ]
+        }
+      },
+      "enabled": true,
+      "configuration": []
+    }
+  ],
+  "expect": {
+    "robots": [
+      {
+        "manifest": {
+          "id": "fm-zi",
+          "parameters": {
+            "user": [
+              {"name": "role", "defaultValue": null, "choices": ["buyer", "seller"]},
+              {"name": "mode", "defaultValue": "zi-c", "choices": ["zi-c", "zi-u"]},
+              {"name": "markets", "unit": "symbols", "choices": []}
+            ]
+          }
+        }
+      },
+      {
+        "manifest": {
+          "id": "fm-maker-mvo",
+          "parameters": {
+            "manager": [
+              {"name": "penalty", "defaultValue": "0.003", "choices": []}
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
