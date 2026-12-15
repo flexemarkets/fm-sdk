@@ -1,6 +1,7 @@
 package fm.model;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -23,15 +24,32 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param unit         its unit, or null
  * @param min          the lowest value the robot accepts, or null
  * @param max          the highest value the robot accepts, or null
+ * @param choices      the only values the parameter may take, e.g. a trader's
+ *                     {@code buyer} and {@code seller}; empty when the robot
+ *                     declares none, as every parameter did before fm-server
+ *                     4.61, and any value goes
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record RobotParameter(String name, String label, String description, String type,
                              String valueType, boolean required, String defaultValue,
-                             String unit, BigDecimal min, BigDecimal max) {
+                             String unit, BigDecimal min, BigDecimal max,
+                             List<String> choices) {
+
+    public RobotParameter {
+        choices = null == choices ? List.of() : List.copyOf(choices);
+    }
+
+    /** Without {@code choices}, as every parameter was before fm-sdk 0.30. */
+    public RobotParameter(String name, String label, String description, String type,
+                          String valueType, boolean required, String defaultValue,
+                          String unit, BigDecimal min, BigDecimal max) {
+        this(name, label, description, type, valueType, required, defaultValue, unit, min, max, List.of());
+    }
 
     /**
-     * Built from the wire, where the default is spelled {@code default} and
-     * {@code required} may be null for a parameter that is not.
+     * Built from the wire, where the default is spelled {@code default},
+     * {@code required} may be null for a parameter that is not, and a server
+     * before 4.61 sends no {@code choices}.
      */
     @JsonCreator
     static RobotParameter fromWire(
@@ -44,8 +62,9 @@ public record RobotParameter(String name, String label, String description, Stri
             @JsonProperty("default") String defaultValue,
             @JsonProperty("unit") String unit,
             @JsonProperty("min") BigDecimal min,
-            @JsonProperty("max") BigDecimal max) {
+            @JsonProperty("max") BigDecimal max,
+            @JsonProperty("choices") List<String> choices) {
         return new RobotParameter(name, label, description, type, valueType,
-                required != null && required, defaultValue, unit, min, max);
+                required != null && required, defaultValue, unit, min, max, choices);
     }
 }
