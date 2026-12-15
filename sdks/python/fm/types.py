@@ -721,7 +721,10 @@ class RobotParameter:
     ``min`` and ``max`` are the robot's hard bounds -- what is physically
     valid, not what suits a study -- and None when it declares none. A
     manager's range must sit inside them. ``default_value`` is what the robot
-    runs on unless configured; the wire spells it ``default``.
+    runs on unless configured; the wire spells it ``default``. ``choices`` are
+    the only values the parameter may take, e.g. a trader's ``buyer`` and
+    ``seller``; empty when the robot declares none, as every parameter did
+    before fm-server 4.61, and any value goes.
     """
     name: str = ""
     label: str | None = None
@@ -733,6 +736,7 @@ class RobotParameter:
     unit: str | None = None
     min: float | None = None
     max: float | None = None
+    choices: list[str] = field(default_factory=list)
 
 
 @dataclass

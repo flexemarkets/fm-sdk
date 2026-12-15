@@ -539,6 +539,8 @@ def _parse_robot_parameter(data: dict[str, Any]) -> RobotParameter:
         unit=data.get("unit"),
         min=_number(data.get("min")),
         max=_number(data.get("max")),
+        # A server before 4.61 sends no choices.
+        choices=[str(c) for c in data.get("choices") or []],
     )
 
 
