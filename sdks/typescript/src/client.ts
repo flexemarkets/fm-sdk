@@ -498,6 +498,8 @@ function parseRobotParameter(data: JsonObject): RobotParameter {
     unit: (data.unit as string) ?? null,
     min: numberOrNull(data.min),
     max: numberOrNull(data.max),
+    // A server before 4.61 sends no choices.
+    choices: Array.isArray(data.choices) ? (data.choices as unknown[]).map(String) : [],
   };
 }
 

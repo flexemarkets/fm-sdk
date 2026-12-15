@@ -912,7 +912,9 @@ export interface ConflictFailure {
  * `min` and `max` are the robot's hard bounds -- what is physically valid, not
  * what suits a study -- and null when it declares none. A manager's range must
  * sit inside them. `defaultValue` is what the robot runs on unless configured;
- * the wire spells it `default`.
+ * the wire spells it `default`. `choices` are the only values the parameter
+ * may take, e.g. a trader's `buyer` and `seller`; empty when the robot declares
+ * none, as every parameter did before fm-server 4.61, and any value goes.
  */
 export interface RobotParameter {
   name: string;
@@ -925,6 +927,7 @@ export interface RobotParameter {
   unit: string | null;
   min: number | null;
   max: number | null;
+  choices: string[];
 }
 
 /**
