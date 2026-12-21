@@ -6,7 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
-| [0.30](#030-from-029x) | additive: LMSR outcome groups (fm-server 4.64): `Market.lmsrGroup`, a market's `outcomes`, and a group in `createLmsrMarket`; a required field on TypeScript's `Market`; Java record patterns over `Market` break; study contract 0.9: a study's LMSR markets may be one event's outcomes (`MarketSpec.asLmsr(depth, levels, group)`), and Java record patterns over `MarketSpec` break; hidden and iceberg orders (fm-server#1111): a market's `hiddenOrders` and a limit order's `displayUnits`; required fields on TypeScript's `Order`; Java record patterns over `Order` break; Java implementers of `Writing` inherit a default that refuses display units; a robot parameter's `choices` (fm-server 4.61): a required field on TypeScript's `RobotParameter`, and Java record patterns over it break |
+| [0.30](#030-from-029x) | additive: LMSR outcome groups (fm-server 4.64): `Market.lmsrGroup`, a market's `outcomes`, and a group in `createLmsrMarket`; a required field on TypeScript's `Market`; Java record patterns over `Market` break; study contract 0.9: a study's LMSR markets may be one event's outcomes (`MarketSpec.asLmsr(depth, levels, group)`), and Java record patterns over `MarketSpec` break; hidden and iceberg orders (fm-server#1111): a market's `hiddenOrders` and a limit order's `displayUnits`; required fields on TypeScript's `Order`; Java record patterns over `Order` break; Java implementers of `Writing` inherit a default that refuses display units; a robot parameter's `choices` (fm-server 4.61): a required field on TypeScript's `RobotParameter`, and Java record patterns over it break; Java: a kept sign-in may act as another account (`connectKept` with an account and the administrator's password) |
 | [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break; TypeScript and Python take a host's logger at connect; LMSR markets (fm-server#1109), their curve read and streamed; a required field pair on TypeScript's `Market`; Java record patterns over `Market` break; a superseded route is warned of once; a robot parameter's range may have no starting value (fm-server 4.61); fm-spi 0.0.21: a parameter's `unit` is checked (`price`, `price-width`), and study contract 0.7 adds `shape`, `fills` and `caveat`; contract 0.8: a study's market may trade with a house (`MarketSpec.asLmsr`), and Java record patterns over `MarketSpec` break |
 | [0.28](#028-from-027x) | additive: a sign-in kept outside the process renews through the caller (`RefreshTokens`); a robot parameter control with no bounds opens it for participants (fm-server 4.61), and one read back keeps null bounds; acting as another account asks for a token that may write, which fm-server 4.61 requires for a change; TypeScript's `RobotParameterControl` bounds may be null |
 | [0.27](#027-from-026x) | additive: Clear all (`clearAll`) and the calls it groups (`MarketCall.callGroup`), and a marketplace's shared call interval (fm-server 4.48); a close the server never answers lets go after 1 s in Python and TypeScript; TypeScript needs `ws` 8.19 or later; required fields on TypeScript's `MarketCall` and `Marketplace`; Java record patterns over both break |
@@ -142,6 +142,19 @@ empty: any value goes.
   at the end, never null. The ten-argument constructor remains and declares
   none; a record pattern over `RobotParameter` must name it.
 - **Python:** nothing; `choices` defaults to an empty list.
+
+### A kept sign-in may act as another account (Java)
+
+`Flexemarkets.connectKept(refreshTokens, endpoint, description,
+impersonateAccount, password)` is the kept sign-in of 0.28 acting as another
+account. fm-server issues an impersonation token only for the
+administrator's password, asked again, and a kept sign-in holds none, so the
+caller gives it here; the connection keeps it in memory to ask for the next
+token as each lapses. A named account with a blank password is refused at
+connect with a `ConfigurationException`, before the refresh token is spent.
+
+Additive: the three-argument `connectKept` is unchanged, and nothing else
+moves. Python and TypeScript have no impersonation, as before.
 
 ---
 
