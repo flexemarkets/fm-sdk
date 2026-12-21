@@ -183,6 +183,36 @@ public interface Flexemarkets
         return HttpFlexemarkets.open(refreshTokens, endpoint, clientDescription);
     }
 
+    /**
+     * {@link #connectKept(RefreshTokens, String, String)}, acting as another
+     * account, as {@link #connect(String, String, String, boolean, String)}
+     * does with a password.
+     *
+     * <p>fm-server issues an impersonation token only for the administrator's
+     * password, asked again, and a kept sign-in holds none: so it is given
+     * here. The connection keeps it in memory to ask for a token at connect
+     * and again as each one lapses, and sends it nowhere but
+     * {@code POST /api/v1/impersonation}. Refused at connect when an account
+     * is named and the password is blank.
+     *
+     * @param refreshTokens      where the refresh token is kept
+     * @param endpoint           a URL, a bare marketplace id, or a file holding
+     *                           either; see {@link Endpoints#resolve}
+     * @param clientDescription  how this client identifies itself to the server
+     * @param impersonateAccount the account an administrator wishes to act as,
+     *                           or null to act as themselves
+     * @param password           the administrator's password, for the
+     *                           impersonation token; may be null when
+     *                           {@code impersonateAccount} is
+     * @return an open connection, which the caller must close
+     * @throws IOException if the endpoint cannot be resolved, the connection
+     *                     cannot be established, or {@code refreshTokens} fails
+     */
+    static Flexemarkets connectKept(RefreshTokens refreshTokens, String endpoint, String clientDescription,
+                                    String impersonateAccount, String password) throws IOException {
+        return HttpFlexemarkets.open(refreshTokens, endpoint, clientDescription, impersonateAccount, password);
+    }
+
     /** Releases the connection. Overridden to drop {@code AutoCloseable}'s checked exception. */
     @Override
     void close();

@@ -48,6 +48,10 @@ class KeptRefreshTokenTest {
             "rt-2", new String[] { OLD, "rt-3" },
             "rt-3", new String[] { NEW, "rt-4" }));
     private final List<String> _renewals = new CopyOnWriteArrayList<>();
+    /** Each ask for an impersonation token: its Authorization header, then its body. */
+    private final List<String> _grants = new CopyOnWriteArrayList<>();
+    /** The account and impersonation token headers on each other call. */
+    private final List<String> _actingAs = new CopyOnWriteArrayList<>();
     /** The kept sign-in, as a file would hold it. */
     private final AtomicReference<String> _kept = new AtomicReference<>("rt-1");
     private final RefreshTokens _keeper = exchange -> {
@@ -72,7 +76,16 @@ class KeptRefreshTokenTest {
                 {"token":"%s","refreshToken":"%s","person":{"id":7,"accountId":1,"email":"dev@dev"},"account":{"id":1,"name":"dev"}}
                 """.formatted(traded[0], traded[1]));
         });
+        _server.createContext("/api/v1/impersonation", exchange -> {
+            _grants.add(exchange.getRequestHeaders().getFirst("Authorization"));
+            _grants.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            _respond(exchange, 200, """
+                {"token":"imp-1","accountId":2,"expiresAt":"%s"}
+                """.formatted(java.time.Instant.now().plus(java.time.Duration.ofMinutes(15))));
+        });
         _server.createContext("/", exchange -> {
+            _actingAs.add(exchange.getRequestHeaders().getFirst("X-FM-Account") + " "
+                    + exchange.getRequestHeaders().getFirst("X-FM-Impersonation"));
             if (!("Bearer " + NEW).equals(exchange.getRequestHeaders().getFirst("Authorization"))) {
                 _respond(exchange, 401, "{\"error\":\"ACCOUNT_TOKEN_EXPIRED\",\"message\":\"JWT expired for dev@dev\"}");
                 return;
@@ -163,5 +176,48 @@ class KeptRefreshTokenTest {
                 .isInstanceOf(ConfigurationException.class)
                 .hasMessageContaining("no refresh token");
         assertThat(_renewals).isEmpty();
+    }
+
+    /**
+     * A kept sign-in holds no password, so the administrator gives theirs at
+     * connect, and it buys the impersonation token the calls then carry.
+     */
+    @Test
+    void aKeptSignInActsAsAnotherAccountWithThePasswordGiven() throws Exception {
+        _kept.set("rt-3");
+
+        try (Flexemarkets fm = Flexemarkets.connectKept(_keeper, _endpoint(), "kept-test", "acme", "secret")) {
+            assertThat(fm.markets(1L)).isEmpty();
+        }
+
+        assertThat(_renewals).containsExactly("rt-3");
+        assertThat(_grants).hasSize(2);
+        assertThat(_grants.get(0)).isEqualTo("Bearer " + NEW);
+        assertThat(_grants.get(1)).contains("\"account\":\"acme\"").contains("\"currentPassword\":\"secret\"")
+                .contains("\"write\":true");
+        assertThat(_actingAs).containsExactly("acme imp-1");
+    }
+
+    /** Refused before the keeper is asked: a renewal spent on a connection that cannot work is a token lost. */
+    @Test
+    void aKeptSignInNamingAnAccountWithoutAPasswordIsRefusedAtConnect() {
+        assertThatThrownBy(() -> Flexemarkets.connectKept(_keeper, _endpoint(), "kept-test", "acme", " "))
+                .isInstanceOf(ConfigurationException.class)
+                .hasMessageContaining("needs the administrator's password");
+        assertThat(_renewals).isEmpty();
+        assertThat(_grants).isEmpty();
+    }
+
+    /** No account named: the plain kept connection, and the password, if any, goes nowhere. */
+    @Test
+    void aKeptSignInNamingNoAccountActsAsItself() throws Exception {
+        _kept.set("rt-3");
+
+        try (Flexemarkets fm = Flexemarkets.connectKept(_keeper, _endpoint(), "kept-test", null, "secret")) {
+            assertThat(fm.markets(1L)).isEmpty();
+        }
+
+        assertThat(_grants).isEmpty();
+        assertThat(_actingAs).containsExactly("null null");
     }
 }

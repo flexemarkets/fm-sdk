@@ -167,6 +167,29 @@ public class HttpFlexemarkets implements Flexemarkets {
      */
     public static Flexemarkets open(fm.RefreshTokens refreshTokens, String endpoint, String clientDescription)
             throws IOException {
+        return open(refreshTokens, endpoint, clientDescription, null, null);
+    }
+
+    /**
+     * {@link #open(fm.RefreshTokens, String, String)}, acting as another
+     * account: a kept sign-in holds no password, so the administrator's is
+     * given here, for the impersonation token fm-server issues only for one.
+     * It is kept in memory for as long as the connection runs, to ask for the
+     * token again as each one lapses, and sent nowhere else.
+     *
+     * @param refreshTokens      where the refresh token is kept
+     * @param endpoint           the endpoint to connect to
+     * @param clientDescription  how this client identifies itself
+     * @param impersonateAccount the account an administrator wishes to act as,
+     *                           or null to act as themselves
+     * @param password           the administrator's password; needed when
+     *                           {@code impersonateAccount} is given
+     * @return an open connection, which the caller must close
+     * @throws IOException if the connection cannot be established, or
+     *                     {@code refreshTokens} fails
+     */
+    public static Flexemarkets open(fm.RefreshTokens refreshTokens, String endpoint, String clientDescription,
+                                    String impersonateAccount, String password) throws IOException {
         java.util.Objects.requireNonNull(refreshTokens, "refreshTokens");
         var properties = loadProperties(null, endpoint, clientDescription);
         properties.setProperty("account", "");
@@ -174,8 +197,13 @@ public class HttpFlexemarkets implements Flexemarkets {
         properties.setProperty("password", "");
         properties.remove("token");
         properties.remove(REFRESH_TOKEN_PROPERTY);
+        if (null != impersonateAccount && !impersonateAccount.isBlank()) {
+            properties.setProperty("impersonate-account", impersonateAccount);
+        } else {
+            properties.remove("impersonate-account");
+        }
         try {
-            return new HttpFlexemarkets(properties, refreshTokens);
+            return new HttpFlexemarkets(properties, refreshTokens, password);
         } catch (KeptRenewalFailed failed) {
             throw failed.getCause();
         }
@@ -432,6 +460,8 @@ public class HttpFlexemarkets implements Flexemarkets {
     private final Person _user;
 
     private final String _impersonateAccount;
+    /** The administrator's password, traded for each impersonation token; null or blank when there is none. */
+    private final String _impersonationPassword;
     /** The current impersonation token, renewed by {@link #_impersonationToken}; null when not impersonating. */
     private volatile ImpersonationGrant _impersonation;
     private final Object _impersonationLock = new Object();
@@ -447,8 +477,19 @@ public class HttpFlexemarkets implements Flexemarkets {
     }
 
     HttpFlexemarkets(Properties properties, fm.RefreshTokens refreshTokens) {
+        this(properties, refreshTokens, null);
+    }
+
+    /**
+     * @param impersonationPassword the administrator's password for an
+     *                              impersonation token, when the sign-in holds
+     *                              none; null to use the credential's
+     */
+    HttpFlexemarkets(Properties properties, fm.RefreshTokens refreshTokens, String impersonationPassword) {
         this._properties = properties;
         this._refreshTokens = refreshTokens;
+        this._impersonationPassword = _isBlank(impersonationPassword)
+                ? properties.getProperty("password") : impersonationPassword;
         // NORMAL, not the JDK's default of NEVER. The edge in front of
         // production answers plain HTTP with a 301 to the same host on HTTPS,
         // and a client that does not follow it reads the edge's HTML error page
@@ -480,11 +521,11 @@ public class HttpFlexemarkets implements Flexemarkets {
             // connect, rather than as a 403 on the first call that names the
             // account -- by which time a robot has started and a script has
             // half run.
-            if (_isBlank(properties.getProperty("password"))) {
+            if (_isBlank(_impersonationPassword)) {
                 throw new ConfigurationException("Acting as another account (" + _impersonateAccount
                         + ") needs the administrator's password: fm-server asks for it again to issue an"
                         + " impersonation token. Connect with a credential file holding account, email and"
-                        + " password, not a token.");
+                        + " password, or give the password with a kept sign-in.");
             }
         }
 
@@ -2441,7 +2482,7 @@ public class HttpFlexemarkets implements Flexemarkets {
         // grant issued for one, and impersonating is how an administrator acts
         // in a customer's account, not only looks (fm-server DPIA A7).
         var json = MAPPER.writeValueAsString(Map.of(
-                "account", _impersonateAccount, "currentPassword", _properties.getProperty("password"),
+                "account", _impersonateAccount, "currentPassword", _impersonationPassword,
                 "write", true));
         var builder = HttpRequest.newBuilder()
             .uri(URI.create(_v1("/impersonation")))
