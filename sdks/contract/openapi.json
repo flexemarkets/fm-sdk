@@ -565,6 +565,22 @@
         "required" : [ "callId", "orderId" ],
         "type" : "object"
       },
+      "Candidate" : {
+        "properties" : {
+          "busy" : {
+            "enum" : [ "RUNNING", "GROUP" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "personId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "ChangeStatus" : {
         "properties" : {
           "endedAt" : {
@@ -573,6 +589,26 @@
           },
           "status" : {
             "enum" : [ "INVESTIGATING", "IDENTIFIED", "MONITORING", "RESOLVED" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CliLoginCode" : {
+        "properties" : {
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "otp" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CliLoginRequest" : {
+        "properties" : {
+          "challenge" : {
             "type" : "string"
           }
         },
@@ -1175,6 +1211,47 @@
           }
         },
         "required" : [ "canBuy", "canSell", "shortUnits", "units" ],
+        "type" : "object"
+      },
+      "Group" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "maxPosition" : {
+            "type" : "number"
+          },
+          "members" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Member"
+            },
+            "type" : "array"
+          },
+          "people" : {
+            "type" : "boolean"
+          },
+          "prices" : {
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/Prices"
+            },
+            "type" : "object"
+          },
+          "robot" : {
+            "type" : "string"
+          },
+          "units" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "values" : {
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/Range"
+            },
+            "type" : "object"
+          }
+        },
+        "required" : [ "people" ],
         "type" : "object"
       },
       "Holding" : {
@@ -1945,6 +2022,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "robot" : {
+            "type" : "boolean"
+          },
           "sessionId" : {
             "format" : "int64",
             "type" : "integer"
@@ -2490,6 +2570,65 @@
         },
         "type" : "object"
       },
+      "MarketplaceEvent" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "counterparty" : {
+            "type" : "string"
+          },
+          "counterpartyId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "SESSION", "TRADE", "ORDER", "CONNECTION", "ANNOUNCEMENT", "ROBOT", "REFUSAL" ],
+            "type" : "string"
+          },
+          "marketId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "price" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sessionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sessionTime" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "side" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "units" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "user" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "what" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "MarketplaceRobot" : {
         "properties" : {
           "createdDate" : {
@@ -2707,6 +2846,28 @@
         "required" : [ "acts", "asked", "lateMaxMs", "lateMeanMs", "ownShare", "receiveMsPerSecond", "thinkShare" ],
         "type" : "object"
       },
+      "Member" : {
+        "properties" : {
+          "buyer" : {
+            "type" : "boolean"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "personId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "state" : {
+            "enum" : [ "WAITING", "RUNNING", "STOPPED", "FAILED" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "MigrationReport" : {
         "properties" : {
           "migrated" : {
@@ -2729,6 +2890,30 @@
           }
         },
         "required" : [ "migrated", "skipped", "total" ],
+        "type" : "object"
+      },
+      "Mine" : {
+        "properties" : {
+          "markets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Side"
+            },
+            "type" : "array"
+          },
+          "maxPosition" : {
+            "type" : "number"
+          },
+          "refused" : {
+            "type" : "string"
+          },
+          "robot" : {
+            "type" : "string"
+          },
+          "state" : {
+            "enum" : [ "WAITING", "RUNNING", "STOPPED", "FAILED" ],
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "MyData" : {
@@ -2799,6 +2984,9 @@
           "createdDate" : {
             "format" : "date-time",
             "type" : "string"
+          },
+          "dismissible" : {
+            "type" : "boolean"
           },
           "endDate" : {
             "format" : "date-time",
@@ -2943,6 +3131,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "robot" : {
+            "type" : "boolean"
+          },
           "sessionId" : {
             "format" : "int64",
             "type" : "integer"
@@ -3057,6 +3248,9 @@
           "price" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "robot" : {
+            "type" : "boolean"
           },
           "sessionId" : {
             "format" : "int64",
@@ -3697,6 +3891,17 @@
         "required" : [ "k", "price", "volume" ],
         "type" : "object"
       },
+      "Prices" : {
+        "properties" : {
+          "buy" : {
+            "type" : "number"
+          },
+          "sell" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "PushRates" : {
         "properties" : {
           "marketplace" : {
@@ -3803,6 +4008,17 @@
         "required" : [ "limit", "orders", "perSecond", "reached", "running", "sessionOpen" ],
         "type" : "object"
       },
+      "Range" : {
+        "properties" : {
+          "high" : {
+            "type" : "number"
+          },
+          "low" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "Rank" : {
         "properties" : {
           "of" : {
@@ -3856,6 +4072,102 @@
         },
         "type" : "object"
       },
+      "ReplicationFile" : {
+        "properties" : {
+          "bytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "participants" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "recordedOn" : {
+            "$ref" : "#/components/schemas/ReplicationRelease"
+          },
+          "rounds" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sha256" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "bytes", "rounds" ],
+        "type" : "object"
+      },
+      "ReplicationPackage" : {
+        "properties" : {
+          "archiveDoi" : {
+            "type" : "string"
+          },
+          "package" : {
+            "$ref" : "#/components/schemas/ReplicationFile"
+          },
+          "paper" : {
+            "type" : "string"
+          },
+          "paperUrl" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "summary" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "verdicts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReplicationVerdict"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "ReplicationRelease" : {
+        "properties" : {
+          "commit" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ReplicationVerdict" : {
+        "properties" : {
+          "commit" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string"
+          },
+          "packageSha256" : {
+            "type" : "string"
+          },
+          "reproduced" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rounds" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "reproduced", "rounds" ],
+        "type" : "object"
+      },
       "ResetPasswordRequest" : {
         "properties" : {
           "password" : {
@@ -3881,6 +4193,90 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "RobotGroupRequest" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "maxPosition" : {
+            "type" : "number"
+          },
+          "personIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "prices" : {
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/Prices"
+            },
+            "type" : "object"
+          },
+          "robot" : {
+            "type" : "string"
+          },
+          "units" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "values" : {
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/Range"
+            },
+            "type" : "object"
+          }
+        },
+        "type" : "object"
+      },
+      "RobotGroupsPatch" : {
+        "properties" : {
+          "announced" : {
+            "type" : "boolean"
+          },
+          "marked" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "RobotGroupsView" : {
+        "properties" : {
+          "announced" : {
+            "type" : "boolean"
+          },
+          "groups" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Group"
+            },
+            "type" : "array"
+          },
+          "marked" : {
+            "type" : "boolean"
+          },
+          "marketplaceId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "most" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "people" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Candidate"
+            },
+            "type" : "array"
+          },
+          "session" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "announced", "marked", "most" ],
         "type" : "object"
       },
       "RobotManifest" : {
@@ -4006,6 +4402,25 @@
           }
         },
         "required" : [ "cancels", "depthHighWater", "drops", "submits", "waitP50Ms", "waitP95Ms", "waitShare" ],
+        "type" : "object"
+      },
+      "RobotsHere" : {
+        "properties" : {
+          "marked" : {
+            "type" : "boolean"
+          },
+          "marketplaceId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "mine" : {
+            "$ref" : "#/components/schemas/Mine"
+          },
+          "trading" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "marked", "trading" ],
         "type" : "object"
       },
       "RoleRequest" : {
@@ -4495,6 +4910,30 @@
           },
           "value" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Side" : {
+        "properties" : {
+          "buyer" : {
+            "type" : "boolean"
+          },
+          "launchId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "prices" : {
+            "$ref" : "#/components/schemas/Prices"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "values" : {
+            "items" : {
+              "type" : "number"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
@@ -9809,6 +10248,97 @@
         }
       }
     },
+    "/api/v1/marketplaces/{id}/events" : {
+      "get" : {
+        "operationId" : "MarketplaceEventV1Controller_events",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sessions",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "kinds",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "user",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "market",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "before",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/MarketplaceEvent"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
     "/api/v1/marketplaces/{id}/holdings" : {
       "get" : {
         "operationId" : "MarketplaceV1Controller_holdings",
@@ -11915,6 +12445,255 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/QuickTestView"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
+    "/api/v1/marketplaces/{id}/robot-groups" : {
+      "get" : {
+        "operationId" : "RobotGroupV1Controller_groups",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RobotGroupsView"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      },
+      "patch" : {
+        "operationId" : "RobotGroupV1Controller_announce",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RobotGroupsPatch"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RobotGroupsView"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      },
+      "post" : {
+        "operationId" : "RobotGroupV1Controller_create",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RobotGroupRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RobotGroupsView"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
+    "/api/v1/marketplaces/{id}/robot-groups/me" : {
+      "get" : {
+        "operationId" : "RobotGroupV1Controller_here",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RobotsHere"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
+    "/api/v1/marketplaces/{id}/robot-groups/{groupId}" : {
+      "delete" : {
+        "operationId" : "RobotGroupV1Controller_remove",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "groupId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      },
+      "put" : {
+        "operationId" : "RobotGroupV1Controller_change",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "groupId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RobotGroupRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RobotGroupsView"
                 }
               }
             },
@@ -14217,6 +14996,13 @@
           }
         }, {
           "in" : "query",
+          "name" : "verifier",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
           "name" : "refresh",
           "required" : false,
           "schema" : {
@@ -14319,6 +15105,43 @@
         }
       }
     },
+    "/api/v1/otp/cli" : {
+      "post" : {
+        "operationId" : "TokenController_cliLogin",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CliLoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CliLoginCode"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
     "/api/v1/otp/manager" : {
       "post" : {
         "operationId" : "TokenController_managerOneTimePasswords",
@@ -14338,6 +15161,71 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ManagerOtpBundle"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
+    "/api/v1/replication-packages" : {
+      "get" : {
+        "operationId" : "ReplicationPackageV1Controller_all",
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReplicationPackage"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
+    "/api/v1/replication-packages/{slug}" : {
+      "get" : {
+        "operationId" : "ReplicationPackageV1Controller_one",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReplicationPackage"
                 }
               }
             },
