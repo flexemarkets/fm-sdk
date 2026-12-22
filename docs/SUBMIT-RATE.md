@@ -297,6 +297,10 @@ socket (`SessionLimitExceeded`, a send buffer past 4 MB, never happened).
   client's CPU per order was 1.12x (1.05-1.23). Not taken: the reply goes
   through the same broker send, under the same lock, as the fan-out.
 - The benchmark host: W3 ran locally only (below). Rerun it there before a
-  number in this section is quoted as production's.
+  number in this section is quoted as production's. One command runs the
+  table's four rows and writes it, with exact percentiles over every
+  process's orders and the server's cores from /proc (the server must run on
+  that machine, as the same user), about five minutes:
+  `sdks/python/.venv/bin/python sdks/python/tools/socket_load_matrix.py --out ~/socket-load -- --account dev --manager credential --trader credential`.
 - Whether `send_limit` should become what robots reach for first once it has
   run in a course.

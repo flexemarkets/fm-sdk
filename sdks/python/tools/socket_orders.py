@@ -337,7 +337,7 @@ def order(api, token, mp, market, n: int, window: int) -> dict:
             "largest_id_gap_inverted": worst}
 
 
-def load(api, tokens, mp, market, sockets: int, seconds: float, window: int = 1) -> dict:
+def load(api, tokens, mp, market, sockets: int, seconds: float, window: int = 1, samples: str | None = None) -> dict:
     """
     `sockets` connections for `seconds`, each keeping `window` orders in
     flight: a new one sent as each is answered, as the SDKs' order streams do.
@@ -390,6 +390,11 @@ def load(api, tokens, mp, market, sockets: int, seconds: float, window: int = 1)
     elapsed = max(answered_at) - started if any(answered_at) else time.perf_counter() - started
     client_cpu = (time.process_time() - cpu) / elapsed
     all_ms = [ms for r in results for ms in r]
+    if samples:
+        # Every order's ms, so runs in several processes combine into exact
+        # percentiles (socket_load_matrix.py), not an average of each one's.
+        with open(samples, "w") as f:
+            json.dump([round(ms, 2) for ms in all_ms], f)
     return {"sockets": sockets, "window": window, "client_cpu_cores": round(client_cpu, 2), "seconds": round(elapsed, 1), "orders": len(all_ms),
             "orders_per_s": round(len(all_ms) / elapsed, 1), "p50_ms": round(_pct(all_ms, .5), 1),
             "p95_ms": round(_pct(all_ms, .95), 1), "p99_ms": round(_pct(all_ms, .99), 1),
@@ -410,6 +415,7 @@ def main() -> None:
     p.add_argument("--window", type=int, default=10, help="orders in flight at once, for order and load")
     p.add_argument("--sockets", type=int, default=20, help="connections, for load")
     p.add_argument("--seconds", type=float, default=30, help="duration, for load")
+    p.add_argument("--samples", help="load: write every order's ms to this file, as a JSON list")
     args = p.parse_args()
 
     if urlparse(args.url).hostname not in LOOPBACK:
@@ -437,7 +443,7 @@ def main() -> None:
             elif name == "order":
                 result = order(api, tokens[0], mp, market, args.n, args.window)
             else:
-                result = load(api, tokens, mp, market, args.sockets, args.seconds, args.window)
+                result = load(api, tokens, mp, market, args.sockets, args.seconds, args.window, args.samples)
             print(json.dumps({name: result}))
             sys.stdout.flush()
     finally:
