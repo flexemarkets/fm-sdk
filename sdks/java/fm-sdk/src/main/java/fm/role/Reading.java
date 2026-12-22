@@ -183,9 +183,14 @@ public interface Reading {
      * Every replication package this server's release carries, by slug: the
      * packages papers cite, each with every release's verdict on it. Public.
      *
+     * <p>A default for implementations that predate it, which refuses.
+     *
      * @return the packages, empty if the release carries none
+     * @throws UnsupportedOperationException from an implementation that predates it
      */
-    List<ReplicationPackage> replicationPackages();
+    default List<ReplicationPackage> replicationPackages() {
+        throw new UnsupportedOperationException(getClass().getSimpleName() + " reads no replication packages");
+    }
 
     /**
      * One replication package and its verdicts, newest first: what the page a
@@ -193,9 +198,14 @@ public interface Reading {
      * reproduced is {@code reproduced == rounds} on a verdict.
      *
      * @param slug the name in its page's address
+     * <p>A default for implementations that predate it, which refuses.
+     *
      * @return the package; the server answers 404 for a slug this release does not carry
+     * @throws UnsupportedOperationException from an implementation that predates it
      */
-    ReplicationPackage replicationPackage(String slug);
+    default ReplicationPackage replicationPackage(String slug) {
+        throw new UnsupportedOperationException(getClass().getSimpleName() + " reads no replication packages");
+    }
 
     /**
      * Where an LMSR market is on its curve: its price and the next prices
