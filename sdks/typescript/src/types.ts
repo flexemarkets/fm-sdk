@@ -485,6 +485,74 @@ export interface CurrentSession {
   state: string;
 }
 
+/**
+ * A replication package a paper cites, and every release's verdict on it:
+ * the page a paper's QR code opens (`/r/<slug>`) reads this. Public: read it
+ * with no account. Each fm-server release replays every package it carries
+ * before it is released, so the newest verdict is the release the server
+ * runs, and a miss can only be an older release's.
+ */
+export interface ReplicationPackage {
+  /** The name in its page's address. */
+  slug: string;
+  /** What the page calls it. */
+  title: string;
+  /** The study, and what its rounds show; null when not given. */
+  summary: string | null;
+  /** The paper's citation; null when not given. */
+  paper: string | null;
+  /** The paper's address, null until it has one. */
+  paperUrl: string | null;
+  /** The DOI of the archived copy, null until it has one. */
+  archiveDoi: string | null;
+  /** The package itself (`package` on the wire). */
+  file: ReplicationFile | null;
+  /** Each release's verdict, newest first; empty before any. */
+  verdicts: ReplicationVerdict[];
+}
+
+/** A replication package's zip: what it is and where it came from. */
+export interface ReplicationFile {
+  /** The zip's SHA-256, the same as its archived copy's. */
+  sha256: string;
+  bytes: number;
+  /** Its format, e.g. `fm-replication-package/2`. */
+  format: string;
+  rounds: number;
+  /** The participants trading in them; null when not recorded. */
+  participants: number | null;
+  /** The release its rounds were recorded on; null when not recorded. */
+  recordedOn: ReplicationRelease | null;
+}
+
+/** A release of fm-server. */
+export interface ReplicationRelease {
+  /** Its version, e.g. `4.76.0`. */
+  version: string;
+  /** Its commit, abbreviated. */
+  commit: string;
+}
+
+/**
+ * What one release did with a replication package: it replayed the package on
+ * the run the release was cut from, and of its rounds this many reproduced --
+ * every holding, and the tape trade for trade. Every round reproduced is
+ * `reproduced === rounds`.
+ */
+export interface ReplicationVerdict {
+  version: string;
+  /** Its commit, abbreviated. */
+  commit: string;
+  /** When it was released, as ISO date text (`2026-12-22`). */
+  date: string;
+  /** The package's rounds. */
+  rounds: number;
+  /** How many of them reproduced. */
+  reproduced: number;
+  /** The SHA-256 of the package it replayed. */
+  packageSha256: string;
+}
+
 export interface CallIndicative {
   marketplaceId: number;
   marketId: number;

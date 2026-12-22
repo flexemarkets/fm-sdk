@@ -20,7 +20,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  parseAccount, parseConnection, parseHolding, parseMarket, parseMarketCall, parseCallIndicative, parseMarketCurve, parseCurrentSession, parseMarketplace,
+  parseAccount, parseConnection, parseHolding, parseMarket, parseMarketCall, parseCallIndicative, parseReplicationPackage, parseMarketCurve, parseCurrentSession, parseMarketplace,
   parseOrder, parseParticipantState, parsePerson, parseSecurity, parseSession, parseToken,
   parseWidget,
   parseMarketplaceRobot,
@@ -45,6 +45,7 @@ const PARSERS: Record<string, [string, (data: Json) => unknown][]> = {
   Market: [["client", (d) => parseMarket(d)]],
   MarketCall: [["client", (d) => parseMarketCall(d)], ["stomp", (d) => parseMarketCallOverWs(d)]],
   CallIndicative: [["client", (d) => parseCallIndicative(d)], ["stomp", (d) => parseCallIndicativeOverWs(d)]],
+  ReplicationPackage: [["client", (d) => parseReplicationPackage(d)]],
   MarketCurve: [["client", (d) => parseMarketCurve(d)], ["stomp", (d) => parseMarketCurveOverWs(d)]],
   CurrentSession: [["client", (d) => parseCurrentSession(d)]],
   Marketplace: [["client", (d) => parseMarketplace(d)]],

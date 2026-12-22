@@ -16,6 +16,8 @@ import type {
   Allotment,
   Assets,
   CallIndicative,
+  ReplicationPackage,
+  ReplicationRelease,
   MarketCurve,
   Rung,
   CurrentSession,
@@ -346,6 +348,41 @@ export function parseCurrentSession(data: JsonObject): CurrentSession {
     marketplaceId: (data.marketplaceId as number) ?? 0,
     sessionId: (data.sessionId as number) ?? 0,
     state: (data.state as string) ?? "",
+  };
+}
+
+function parseReplicationRelease(data: unknown): ReplicationRelease | null {
+  if (data === null || data === undefined) return null;
+  const d = data as JsonObject;
+  return { version: (d.version as string) ?? "", commit: (d.commit as string) ?? "" };
+}
+
+export function parseReplicationPackage(data: JsonObject): ReplicationPackage {
+  requireObject(data);
+  const file = data.package as JsonObject | null | undefined;
+  return {
+    slug: (data.slug as string) ?? "",
+    title: (data.title as string) ?? "",
+    summary: (data.summary as string) ?? null,
+    paper: (data.paper as string) ?? null,
+    paperUrl: (data.paperUrl as string) ?? null,
+    archiveDoi: (data.archiveDoi as string) ?? null,
+    file: file == null ? null : {
+      sha256: (file.sha256 as string) ?? "",
+      bytes: (file.bytes as number) ?? 0,
+      format: (file.format as string) ?? "",
+      rounds: (file.rounds as number) ?? 0,
+      participants: (file.participants as number) ?? null,
+      recordedOn: parseReplicationRelease(file.recordedOn),
+    },
+    verdicts: ((data.verdicts as JsonObject[] | null) ?? []).map((v) => ({
+      version: (v.version as string) ?? "",
+      commit: (v.commit as string) ?? "",
+      date: (v.date as string) ?? "",
+      rounds: (v.rounds as number) ?? 0,
+      reproduced: (v.reproduced as number) ?? 0,
+      packageSha256: (v.packageSha256 as string) ?? "",
+    })),
   };
 }
 
@@ -1907,6 +1944,24 @@ export class Flexemarkets {
    */
   async indicative(marketplaceId: number, marketId: number): Promise<CallIndicative> {
     return parseCallIndicative(await this._get(`${this._marketplace(marketplaceId)}/markets/${marketId}/indicative`));
+  }
+
+  /**
+   * Every replication package this server's release carries, by slug: the
+   * packages papers cite, each with every release's verdict on it. Public.
+   */
+  async replicationPackages(): Promise<ReplicationPackage[]> {
+    const data = await this._get(this._v1("/replication-packages"));
+    return rows(data).map(parseReplicationPackage);
+  }
+
+  /**
+   * One replication package and its verdicts, newest first: what the page a
+   * paper's QR code opens (`/r/<slug>`) shows. Public. The server answers 404
+   * for a slug this release does not carry.
+   */
+  async replicationPackage(slug: string): Promise<ReplicationPackage> {
+    return parseReplicationPackage(await this._get(this._v1(`/replication-packages/${encodeURIComponent(slug)}`)));
   }
 
   /**

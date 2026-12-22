@@ -136,6 +136,8 @@ const RUNNERS: Record<string, (fm: Flexemarkets, a: Args) => Promise<unknown>> =
   clearNow: (fm, a) => fm.clearNow(a.marketplaceId, a.marketId),
   clearAll: (fm, a) => fm.clearAll(a.marketplaceId),
   indicative: (fm, a) => fm.indicative(a.marketplaceId, a.marketId),
+  replicationPackages: (fm) => fm.replicationPackages(),
+  replicationPackage: (fm, a) => fm.replicationPackage(a.slug),
   curve: (fm, a) => fm.curve(a.marketplaceId, a.marketId),
   createLmsrMarket: (fm, a) =>
     fm.createLmsrMarket(a.marketplaceId, a.symbol, a.name, a.price, a.unitMaximum, a.depth, a.levels, a.group),
