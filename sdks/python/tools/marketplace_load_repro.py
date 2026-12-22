@@ -50,7 +50,7 @@ def mint_user_tokens(mgr: Flexemarkets, marketplace_id: int, count: int):
     redeem each for a per-user bearer token. Returns a list of dicts:
     {user_id, email, bearer}."""
     root = _root(mgr.endpoint_url)
-    auth = {"Authorization": mgr._bearer_token, "Accept": "application/json",
+    auth = {"Authorization": mgr._bearer_token(), "Accept": "application/json",
             "Content-Type": "application/json"}
 
     mp = mgr._http.get(f"{root}/marketplaces/{marketplace_id}", headers=auth).json()
