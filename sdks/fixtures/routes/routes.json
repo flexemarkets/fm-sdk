@@ -2786,6 +2786,112 @@
         ],
         "next": null
       }
+    },
+    {
+      "call": "replicationPackages",
+      "args": {},
+      "why": "The packages papers cite are public and account-wide, under /api/v1/replication-packages rather than a marketplace: a client that built the path from its marketplace endpoint would ask a route that does not exist.",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/v1/replication-packages",
+          "response": {
+            "status": 200,
+            "body": [
+              {
+                "slug": "smith62-jbef",
+                "title": "Smith (1962), replicated on Flexemarkets",
+                "summary": "Four rounds of a continuous double auction with induced values.",
+                "paper": "A paper.",
+                "paperUrl": null,
+                "archiveDoi": "10.5281/zenodo.1234567",
+                "package": {
+                  "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+                  "bytes": 48213,
+                  "format": "fm-replication-package/2",
+                  "rounds": 4,
+                  "participants": 10,
+                  "recordedOn": {
+                    "version": "4.75.0",
+                    "commit": "abc1234"
+                  }
+                },
+                "verdicts": [
+                  {
+                    "version": "4.77.0",
+                    "commit": "2222222",
+                    "date": "2026-12-23",
+                    "rounds": 4,
+                    "reproduced": 4,
+                    "packageSha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+                  },
+                  {
+                    "version": "4.76.0",
+                    "commit": "1111111",
+                    "date": "2026-12-22",
+                    "rounds": 4,
+                    "reproduced": 3,
+                    "packageSha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "call": "replicationPackage",
+      "args": {
+        "slug": "smith62-jbef"
+      },
+      "why": "One package by the slug in its page's address (/r/<slug>): the slug is the path's last segment, as given.",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/v1/replication-packages/smith62-jbef",
+          "response": {
+            "status": 200,
+            "body": {
+              "slug": "smith62-jbef",
+              "title": "Smith (1962), replicated on Flexemarkets",
+              "summary": "Four rounds of a continuous double auction with induced values.",
+              "paper": "A paper.",
+              "paperUrl": null,
+              "archiveDoi": "10.5281/zenodo.1234567",
+              "package": {
+                "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+                "bytes": 48213,
+                "format": "fm-replication-package/2",
+                "rounds": 4,
+                "participants": 10,
+                "recordedOn": {
+                  "version": "4.75.0",
+                  "commit": "abc1234"
+                }
+              },
+              "verdicts": [
+                {
+                  "version": "4.77.0",
+                  "commit": "2222222",
+                  "date": "2026-12-23",
+                  "rounds": 4,
+                  "reproduced": 4,
+                  "packageSha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+                },
+                {
+                  "version": "4.76.0",
+                  "commit": "1111111",
+                  "date": "2026-12-22",
+                  "rounds": 4,
+                  "reproduced": 3,
+                  "packageSha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

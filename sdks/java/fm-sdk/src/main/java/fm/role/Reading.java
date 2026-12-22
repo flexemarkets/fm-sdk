@@ -16,6 +16,7 @@ import fm.model.Marketplace;
 import fm.model.MarketplaceRobot;
 import fm.model.Order;
 import fm.model.Person;
+import fm.model.ReplicationPackage;
 import fm.model.Session;
 import java.util.List;
 
@@ -177,6 +178,34 @@ public interface Reading {
      * @return the price it would clear at now, or a null price when nothing crosses
      */
     CallIndicative indicative(long marketplaceId, long marketId);
+
+    /**
+     * Every replication package this server's release carries, by slug: the
+     * packages papers cite, each with every release's verdict on it. Public.
+     *
+     * <p>A default for implementations that predate it, which refuses.
+     *
+     * @return the packages, empty if the release carries none
+     * @throws UnsupportedOperationException from an implementation that predates it
+     */
+    default List<ReplicationPackage> replicationPackages() {
+        throw new UnsupportedOperationException(getClass().getSimpleName() + " reads no replication packages");
+    }
+
+    /**
+     * One replication package and its verdicts, newest first: what the page a
+     * paper's QR code opens ({@code /r/<slug>}) shows. Public. Every round
+     * reproduced is {@code reproduced == rounds} on a verdict.
+     *
+     * @param slug the name in its page's address
+     * <p>A default for implementations that predate it, which refuses.
+     *
+     * @return the package; the server answers 404 for a slug this release does not carry
+     * @throws UnsupportedOperationException from an implementation that predates it
+     */
+    default ReplicationPackage replicationPackage(String slug) {
+        throw new UnsupportedOperationException(getClass().getSimpleName() + " reads no replication packages");
+    }
 
     /**
      * Where an LMSR market is on its curve: its price and the next prices

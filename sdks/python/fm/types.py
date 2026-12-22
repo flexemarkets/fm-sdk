@@ -447,6 +447,76 @@ class CurrentSession:
 
 
 @dataclass
+class ReplicationRelease:
+    """A release of fm-server."""
+    # Its version, e.g. 4.76.0.
+    version: str = ""
+    # Its commit, abbreviated.
+    commit: str = ""
+
+
+@dataclass
+class ReplicationFile:
+    """A replication package's zip: what it is and where it came from."""
+    # The zip's SHA-256, the same as its archived copy's.
+    sha256: str = ""
+    bytes: int = 0
+    # Its format, e.g. fm-replication-package/2.
+    format: str = ""
+    rounds: int = 0
+    # The participants trading in them; None when not recorded.
+    participants: int | None = None
+    # The release its rounds were recorded on; None when not recorded.
+    recorded_on: ReplicationRelease | None = None
+
+
+@dataclass
+class ReplicationVerdict:
+    """What one release did with a replication package: it replayed the
+    package on the run the release was cut from, and of its rounds this many
+    reproduced -- every holding, and the tape trade for trade. Every round
+    reproduced is ``reproduced == rounds``.
+    """
+    version: str = ""
+    # Its commit, abbreviated.
+    commit: str = ""
+    # When it was released, as ISO date text (2026-12-22).
+    date: str = ""
+    # The package's rounds.
+    rounds: int = 0
+    # How many of them reproduced.
+    reproduced: int = 0
+    # The SHA-256 of the package it replayed.
+    package_sha256: str = ""
+
+
+@dataclass
+class ReplicationPackage:
+    """A replication package a paper cites, and every release's verdict on it:
+    the page a paper's QR code opens (``/r/<slug>``) reads this. Public: read
+    it with no account. Each fm-server release replays every package it
+    carries before it is released, so the newest verdict is the release the
+    server runs, and a miss can only be an older release's.
+    """
+    # The name in its page's address.
+    slug: str = ""
+    # What the page calls it.
+    title: str = ""
+    # The study, and what its rounds show; None when not given.
+    summary: str | None = None
+    # The paper's citation; None when not given.
+    paper: str | None = None
+    # The paper's address, None until it has one.
+    paper_url: str | None = None
+    # The DOI of the archived copy, None until it has one.
+    archive_doi: str | None = None
+    # The package itself ("package" on the wire).
+    file: ReplicationFile | None = None
+    # Each release's verdict, newest first; empty before any.
+    verdicts: list[ReplicationVerdict] = field(default_factory=list)
+
+
+@dataclass
 class CallIndicative:
     """What an indicative call market's book would clear at if it were called
     now: the price and volume a call would make, and nothing of the orders

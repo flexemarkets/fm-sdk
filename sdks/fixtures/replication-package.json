@@ -1,0 +1,47 @@
+{
+  "type": "ReplicationPackage",
+  "why": "What the page a paper's QR code opens reads, and what a script checking that a paper's package still replays would read: without it nothing holds the three parsers to the wire's 'package' read as file (a Java field cannot be named package), to the verdicts read newest first, to a verdict's reproduced and rounds read as counts that say whether every round reproduced, or to a paper not yet out read as a null paperUrl and archiveDoi.",
+  "source": {
+    "constructed": "fm-server's ReplicationPackage record (main 69c122035, GET /api/v1/replication-packages/{slug}), as the file fm-release tag writes into the release (fm-administration scripts/replication-verdicts.py) serialises it; field set checked against fm-server's contract/wire-manifest.json."
+  },
+  "payload": {
+    "slug": "smith62-jbef",
+    "title": "Smith (1962), replicated on Flexemarkets",
+    "summary": "Four rounds of a continuous double auction with induced values.",
+    "paper": "A paper.",
+    "paperUrl": null,
+    "archiveDoi": "10.5281/zenodo.1234567",
+    "package": {
+      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "bytes": 48213,
+      "format": "fm-replication-package/2",
+      "rounds": 4,
+      "participants": 10,
+      "recordedOn": {"version": "4.75.0", "commit": "abc1234"}
+    },
+    "verdicts": [
+      {"version": "4.77.0", "commit": "2222222", "date": "2026-12-23", "rounds": 4, "reproduced": 4,
+       "packageSha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"},
+      {"version": "4.76.0", "commit": "1111111", "date": "2026-12-22", "rounds": 4, "reproduced": 3,
+       "packageSha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}
+    ]
+  },
+  "expect": {
+    "slug": "smith62-jbef",
+    "title": "Smith (1962), replicated on Flexemarkets",
+    "paperUrl": null,
+    "archiveDoi": "10.5281/zenodo.1234567",
+    "file": {
+      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "bytes": 48213,
+      "format": "fm-replication-package/2",
+      "rounds": 4,
+      "participants": 10,
+      "recordedOn": {"version": "4.75.0", "commit": "abc1234"}
+    },
+    "verdicts": [
+      {"version": "4.77.0", "commit": "2222222", "date": "2026-12-23", "rounds": 4, "reproduced": 4},
+      {"version": "4.76.0", "commit": "1111111", "date": "2026-12-22", "rounds": 4, "reproduced": 3}
+    ]
+  }
+}
