@@ -47,6 +47,7 @@ import statistics
 import sys
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 
@@ -108,7 +109,7 @@ def _wait_for_state(q: "queue.Queue[object]", timeout: float):
 class SharedConn:
     """WS connection reusing a pre-authenticated bearer (isolates WS cost)."""
 
-    def __init__(self, ws_url: str, bearer: str, marketplace_id: int, description: str):
+    def __init__(self, ws_url: str, bearer: str | Callable[[], str], marketplace_id: int, description: str):
         self._q: queue.Queue[object] = queue.Queue()
         self._listener = EventListener(
             ws_url=ws_url, bearer_token=bearer, marketplace_id=marketplace_id,
@@ -291,7 +292,7 @@ def _server_connections(hub: Flexemarkets, marketplace_id: int):
     root = _server(hub.endpoint_url)
     resp = hub._http.get(
         f"{root}/marketplaces/{marketplace_id}/agents?format=application/json",
-        headers={"Authorization": hub._bearer_token, "Accept": "application/json"},
+        headers={"Authorization": hub._bearer_token(), "Accept": "application/json"},
     )
     resp.raise_for_status()
     out = []

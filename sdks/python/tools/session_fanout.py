@@ -60,7 +60,7 @@ class Watcher:
                 return
 
     def await_change(self, t0: float, state: str, want_book: bool, timeout: float):
-        got = {"session": None, "holding": None, "orders": None}
+        got: dict[str, float | None] = {"session": None, "holding": None, "orders": None}
         deadline = time.perf_counter() + timeout
         while time.perf_counter() < deadline:
             try:
@@ -108,7 +108,7 @@ def main(argv=None):
 
     mgr = Flexemarkets(credential=args.credential, endpoint=f"{args.endpoint}/marketplaces/{args.marketplace}")
     root = _root(mgr.endpoint_url)
-    auth = {"Authorization": mgr._bearer_token, "Accept": "application/json"}
+    auth = {"Authorization": mgr._bearer_token(), "Accept": "application/json"}
     users = mint_user_tokens(mgr, args.marketplace, args.users)
     print(f"  {len(users)} users; connecting ...", flush=True)
 
