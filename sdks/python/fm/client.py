@@ -57,6 +57,10 @@ from .exceptions import (
 )
 from .enums import OrderRoute, OrderType, OrderSide, TimeInForce
 from .types import (
+    ReplicationFile,
+    ReplicationPackage,
+    ReplicationRelease,
+    ReplicationVerdict,
     Account,
     Allotment,
     Approval,
@@ -365,6 +369,37 @@ def _parse_market_curve(data: dict[str, Any]) -> MarketCurve:
         bids=rungs(data.get("bids")),
         seq=data.get("seq", 0),
         at=_timestamp(data.get("at")),
+    )
+
+
+@_reads_an_answer
+def _parse_replication_package(data: dict[str, Any]) -> ReplicationPackage:
+    file = data.get("package")
+    recorded = None if file is None else file.get("recordedOn")
+    return ReplicationPackage(
+        slug=data.get("slug", ""),
+        title=data.get("title", ""),
+        summary=data.get("summary"),
+        paper=data.get("paper"),
+        paper_url=data.get("paperUrl"),
+        archive_doi=data.get("archiveDoi"),
+        file=None if file is None else ReplicationFile(
+            sha256=file.get("sha256", ""),
+            bytes=file.get("bytes", 0),
+            format=file.get("format", ""),
+            rounds=file.get("rounds", 0),
+            participants=file.get("participants"),
+            recorded_on=None if recorded is None else ReplicationRelease(
+                version=recorded.get("version", ""), commit=recorded.get("commit", "")),
+        ),
+        verdicts=[ReplicationVerdict(
+            version=v.get("version", ""),
+            commit=v.get("commit", ""),
+            date=v.get("date", ""),
+            rounds=v.get("rounds", 0),
+            reproduced=v.get("reproduced", 0),
+            package_sha256=v.get("packageSha256", ""),
+        ) for v in (data.get("verdicts") or [])],
     )
 
 
@@ -1733,6 +1768,22 @@ class Flexemarkets:
         """
         url = _marketplace(self._endpoint, marketplace_id) + f"/markets/{market_id}/indicative"
         return _parse_call_indicative(_json(self._get(url)))
+
+    def replication_packages(self) -> list[ReplicationPackage]:
+        """Every replication package this server's release carries, by slug:
+        the packages papers cite, each with every release's verdict on it.
+        Public.
+        """
+        url = _v1(self._endpoint, "/replication-packages")
+        return [_parse_replication_package(p) for p in _rows(_json(self._get(url)))]
+
+    def replication_package(self, slug: str) -> ReplicationPackage:
+        """One replication package and its verdicts, newest first: what the
+        page a paper's QR code opens (``/r/<slug>``) shows. Public. The server
+        answers 404 for a slug this release does not carry.
+        """
+        url = _v1(self._endpoint, f"/replication-packages/{_segment(slug)}")
+        return _parse_replication_package(_json(self._get(url)))
 
     def curve(self, marketplace_id: int, market_id: int) -> MarketCurve:
         """Where an LMSR market is on its curve: its price and the next prices
