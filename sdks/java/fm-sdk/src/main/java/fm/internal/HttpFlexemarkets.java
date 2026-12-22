@@ -5,6 +5,7 @@ import fm.model.Account;
 import fm.model.Allotment;
 import fm.model.Assets;
 import fm.model.CallIndicative;
+import fm.model.ReplicationPackage;
 import fm.model.MarketCurve;
 import fm.model.ClientConnection;
 import fm.model.ConflictFailure;
@@ -302,6 +303,8 @@ public class HttpFlexemarkets implements Flexemarkets {
     private static final TypeReference<Market>               MARKET_TYPE       = new TypeReference<>() {};
     private static final TypeReference<MarketCall>           MARKET_CALL_TYPE  = new TypeReference<>() {};
     private static final TypeReference<CallIndicative>       INDICATIVE_TYPE   = new TypeReference<>() {};
+    private static final TypeReference<ReplicationPackage>   REPLICATION_PACKAGE_TYPE  = new TypeReference<>() {};
+    private static final TypeReference<List<ReplicationPackage>> REPLICATION_PACKAGES_TYPE = new TypeReference<>() {};
     private static final TypeReference<MarketCurve>          CURVE_TYPE        = new TypeReference<>() {};
     private static final TypeReference<List<MarketCall>>     MARKET_CALLS_TYPE = new TypeReference<>() {};
     private static final TypeReference<List<Session>>        SESSIONS_TYPE     = new TypeReference<>() {};
@@ -596,6 +599,16 @@ public class HttpFlexemarkets implements Flexemarkets {
     @Override
     public CallIndicative indicative(long marketplaceId, long marketId) {
         return _get(_marketplace(marketplaceId) + "/markets/" + marketId + "/indicative", INDICATIVE_TYPE);
+    }
+
+    @Override
+    public List<ReplicationPackage> replicationPackages() {
+        return _get(_v1("/replication-packages"), REPLICATION_PACKAGES_TYPE);
+    }
+
+    @Override
+    public ReplicationPackage replicationPackage(String slug) {
+        return _get(_v1("/replication-packages/" + _segment(slug)), REPLICATION_PACKAGE_TYPE);
     }
 
     @Override

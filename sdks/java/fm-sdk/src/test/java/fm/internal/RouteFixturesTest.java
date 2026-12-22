@@ -268,6 +268,8 @@ class RouteFixturesTest {
             case "clearNow" -> fm.clearNow(mp, a.get("marketId").asLong());
             case "clearAll" -> fm.clearAll(mp);
             case "indicative" -> fm.indicative(mp, a.get("marketId").asLong());
+            case "replicationPackages" -> fm.replicationPackages();
+            case "replicationPackage" -> fm.replicationPackage(a.get("slug").asString());
             case "curve" -> fm.curve(mp, a.get("marketId").asLong());
             case "createLmsrMarket" -> a.has("group")
                     ? fm.createLmsrMarket(mp, a.get("symbol").asString(), a.get("name").asString(),
