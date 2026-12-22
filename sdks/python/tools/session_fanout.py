@@ -60,7 +60,7 @@ class Watcher:
                 return
 
     def await_change(self, t0: float, state: str, want_book: bool, timeout: float):
-        got = {"session": None, "holding": None, "orders": None}
+        got: dict[str, float | None] = {"session": None, "holding": None, "orders": None}
         deadline = time.perf_counter() + timeout
         while time.perf_counter() < deadline:
             try:

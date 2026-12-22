@@ -39,6 +39,7 @@ import warnings
 from urllib.parse import urlparse
 
 import websockets.sync.client as ws_sync
+from websockets.typing import Subprotocol
 
 # websockets 14+ warns on connect() outside a with-block; fm-sdk's own stream
 # connects the same way (a follow-up of its own), and the warning here would
@@ -118,10 +119,12 @@ def _frame(command: str, headers: dict, body: str = "") -> str:
     return command + "\n" + "".join(f"{k}:{v}\n" for k, v in headers.items()) + "\n" + body + NULL
 
 
-def _parse(raw: str) -> tuple[str, dict, str]:
+def _parse(raw: str | bytes) -> tuple[str, dict[str, str], str]:
+    if isinstance(raw, bytes):
+        raw = raw.decode()
     head, _, body = raw.partition("\n\n")
     lines = head.split("\n")
-    headers = {}
+    headers: dict[str, str] = {}
     for line in lines[1:]:
         k, _, v = line.partition(":")
         headers.setdefault(k, v)
@@ -158,7 +161,7 @@ class Socket:
         self.mp, self.market = mp, market
         url = api.url.replace("https://", "wss://").replace("http://", "ws://") + "/api/events"
         self.ws = ws_sync.connect(url, additional_headers={"Authorization": token},
-                                  subprotocols=["v12.stomp"], max_size=128 * 1024 * 1024)
+                                  subprotocols=[Subprotocol("v12.stomp")], max_size=128 * 1024 * 1024)
         self.ws.send(_frame("CONNECT", {"accept-version": "1.2", "heart-beat": "0,0",
                                         "agent-description": "fm-sdk socket_orders", "marketplace-id": str(mp)}))
         command, _, _ = _parse(self.ws.recv(timeout=10))

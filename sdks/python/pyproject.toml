@@ -54,7 +54,7 @@ packages = ["fm"]
 # because an unannotated helper is where such a call hides.
 [tool.mypy]
 python_version = "3.11"
-files = ["fm", "first_robot.py", "ticker.py"]
+files = ["fm", "first_robot.py", "ticker.py", "tools"]
 check_untyped_defs = true
 
 [tool.coverage.run]
