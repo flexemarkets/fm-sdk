@@ -305,9 +305,9 @@ against 1,500), as on 12-09.
 
 This host is not production's speed either way. fm-knee on the same server
 (fm-server#1090) put one marketplace's knee at 1,280-1,408 orders/s, a
-quarter of the laptop's 5,376-5,888: its order worker waits on commits, on a
-2013 CPU (one core about a third of the laptop's) and a disk that flushes in
-0.58 ms against 0.23-0.35. Production's commits also cross the network to
+quarter of the laptop's 5,376-5,888: its one order worker spends 646 µs on each
+order against 165, mostly one thread's CPU on a 2013 Xeon (the inserts and the
+worker's own code), less the disk's flush (574 µs against 353). Production's commits also cross the network to
 Heroku Postgres, so neither machine bounds its rate: quote these as the
 protocol's behaviour (order kept, nothing lost, the window's latency), not as
 production's rate.
