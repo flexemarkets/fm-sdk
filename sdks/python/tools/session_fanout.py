@@ -13,11 +13,12 @@ session), timing:
     and on open to that user's Holding and the OrdersUpdate.
 
     ./session_fanout.py --marketplace 3948 --users 1000 \\
-        --credential ~/.fm/credential --endpoint http://127.0.0.1:8090/api
+        --profile dev --endpoint http://127.0.0.1:8090/api
 """
 from __future__ import annotations
 
 import argparse
+import os
 import queue
 import statistics
 import sys
@@ -30,6 +31,7 @@ import httpx
 from fm.client import Flexemarkets
 from fm.events import OrdersUpdate
 from fm.types import Holding, Session
+from _fm_signin import kept_signin
 
 from connect_stress import SharedConn, _ws_url
 from marketplace_load_repro import mint_user_tokens, _root
@@ -100,13 +102,15 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--marketplace", type=int, required=True)
     p.add_argument("--users", type=int, default=50)
-    p.add_argument("--credential", required=True, help="MANAGER credential of the marketplace's account")
+    p.add_argument("--profile", default=os.environ.get("FM_PROFILE"),
+                   help="the fm profile of a MANAGER of the marketplace's account (default $FM_PROFILE, else fm's default sign-in)")
     p.add_argument("--endpoint", default="http://localhost:8080/api")
     p.add_argument("--ready-timeout", type=float, default=60.0)
     p.add_argument("--timeout", type=float, default=120.0, help="seconds to wait for a change to reach everyone")
     args = p.parse_args(argv)
 
-    mgr = Flexemarkets(credential=args.credential, endpoint=f"{args.endpoint}/marketplaces/{args.marketplace}")
+    signin = kept_signin(args.profile, server=args.endpoint)
+    mgr = Flexemarkets(token=signin["token"], endpoint=f"{args.endpoint}/marketplaces/{args.marketplace}")
     root = _root(mgr.endpoint_url)
     auth = {"Authorization": mgr._bearer_token(), "Accept": "application/json"}
     users = mint_user_tokens(mgr, args.marketplace, args.users)

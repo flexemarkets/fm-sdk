@@ -23,7 +23,8 @@ Usage:
   ./marketplace_load_repro.py --marketplace 1524 --users 7 --no-ws
   ./marketplace_load_repro.py --marketplace 1524 --users 7 --rounds 3
 
-Defaults target a local server with the manager credential ``fain-premium``.
+Defaults target a local server as the manager's kept sign-in, fm profile ``fain-premium``
+(fm --profile fain-premium auth login --server http://localhost:8080, once).
 """
 from __future__ import annotations
 
@@ -39,6 +40,7 @@ from fm.client import Flexemarkets, _server
 
 # Reuse the WS plumbing connect_stress.py already exercises.
 from connect_stress import SharedConn, _ws_url  # noqa: E402
+from _fm_signin import kept_signin  # noqa: E402
 
 
 def _root(endpoint: str) -> str:
@@ -122,8 +124,8 @@ def main(argv=None):
                    help="marketplace id to load (e.g. 1524)")
     p.add_argument("--users", type=int, default=7,
                    help="number of distinct users / simulated browsers (default 7)")
-    p.add_argument("--credential", default="/home/jan/.fm/credential.fain-premium",
-                   help="MANAGER credential used to mint OTPs (owner of the marketplace)")
+    p.add_argument("--profile", default="fain-premium",
+                   help="the fm profile of a MANAGER's kept sign-in, to mint OTPs (owner of the marketplace)")
     p.add_argument("--endpoint", default="http://localhost:8080/api",
                    help="API endpoint (default local server)")
     p.add_argument("--rounds", type=int, default=1,
@@ -138,13 +140,14 @@ def main(argv=None):
                    help="seconds to wait for first WS state per user (default 30)")
     args = p.parse_args(argv)
 
-    print(f"  authenticating manager from {args.credential} ...", flush=True)
+    print(f"  authenticating manager as fm profile {args.profile} ...", flush=True)
+    signin = kept_signin(args.profile, server=args.endpoint)
     mgr = Flexemarkets.connect(
-        credential=args.credential, endpoint=args.endpoint,
+        credential=signin["token"], endpoint=args.endpoint,
         client_description="repro751 manager",
     )
     if not mgr.is_manager():
-        print(f"  ! manager credential lacks ROLE_MANAGER (roles={mgr.user.roles}); "
+        print(f"  ! the {args.profile} sign-in lacks ROLE_MANAGER (roles={mgr.user.roles}); "
               f"OTP minting will fail", file=sys.stderr)
     root = _root(mgr.endpoint_url)
     ws_url = _ws_url(mgr.endpoint_url)

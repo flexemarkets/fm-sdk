@@ -41,6 +41,8 @@ from urllib.parse import urlparse
 import websockets.sync.client as ws_sync
 from websockets.typing import Subprotocol
 
+from _fm_signin import kept_signin
+
 # websockets 14+ warns on connect() outside a with-block; fm-sdk's own stream
 # connects the same way (a follow-up of its own), and the warning here would
 # bury the results.
@@ -411,9 +413,10 @@ def main() -> None:
     p.add_argument("--url", default="http://localhost:8080")
     p.add_argument("--account", default="dev")
     p.add_argument("--manager", required=True,
-                   help="email:password of a manager of the account, 'credential' for ~/.fm/credential's, or @FILE for "
-                        "another credential file's")
-    p.add_argument("--trader", action="append", required=True, help="email:password, 'credential' or @FILE; repeat for more")
+                   help="a manager of the account: 'signin' for fm's kept sign-in, 'signin:PROFILE' for a profile's, "
+                        "or email:password")
+    p.add_argument("--trader", action="append", required=True,
+                   help="'signin', 'signin:PROFILE' or email:password; repeat for more")
     p.add_argument("--n", type=int, default=200, help="orders for latency and order")
     p.add_argument("--window", type=int, default=10, help="orders in flight at once, for order and load")
     p.add_argument("--sockets", type=int, default=20, help="connections, for load")
@@ -424,18 +427,21 @@ def main() -> None:
     if urlparse(args.url).hostname not in LOOPBACK:
         sys.exit(f"socket_orders.py drives a local server only, not {urlparse(args.url).hostname}")
     api = Api(args.url, args.account)
-    def person(given: str) -> list[str]:
-        if given != "credential" and not given.startswith("@"):
-            return given.split(":", 1)
-        path = given[1:] if given.startswith("@") else "~/.fm/credential"
-        cred = dict(line.strip().split("=", 1) for line in open(os.path.expanduser(path)) if "=" in line)
-        return [cred["email"], cred["password"]]
+    def person(given: str) -> tuple[str, str]:
+        """(email, token): a kept sign-in's (fm auth token, no password), or a made-up participant's, signed in here."""
+        if given == "signin" or given.startswith("signin:"):
+            signin = kept_signin(given.partition(":")[2] or None, server=args.url)
+            if signin.get("account") != args.account:
+                sys.exit(f"the sign-in {given} is in account {signin.get('account')}, not --account {args.account}")
+            # As sign_in's answer reads: the Authorization header, Bearer and all.
+            return signin["email"], "Bearer " + signin["token"]
+        email, _, password = given.partition(":")
+        return email, api.sign_in(email, password)
 
-    manager_email, manager_password = person(args.manager)
+    manager_email, manager_token = person(args.manager)
     traders = [person(t) for t in args.trader]
-    manager_token = api.sign_in(manager_email, manager_password)
     mp, market = build_marketplace(api, manager_token, [email for email, _ in traders])
-    tokens = [api.sign_in(email, password) for email, password in traders]
+    tokens = [token for _, token in traders]
     print(json.dumps({"marketplace": mp, "market": market}))
     try:
         for name in args.experiments:

@@ -26,8 +26,9 @@ Auth
 ----
   --auth shared      authenticate once, reuse the bearer for all N WS
                      connections — isolates pure WS cost (default)
-  --auth per-conn    authenticate a fresh client per connection — includes the
-                     token round-trip, closer to N independent robots
+  --auth per-conn    a full client per connection (its own connect requests,
+                     then its own WS), closer to N independent robots; all of
+                     them carry the one token, so no sign-in round-trip
 
 Examples
 --------
@@ -42,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import queue
 import statistics
 import sys
@@ -52,6 +54,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 
 from fm import Flexemarkets
+from _fm_signin import kept_signin
 from fm.client import _server
 from fm.events import EventListener, OrdersUpdate, FrameUnreadable, StreamDropped
 from fm.types import Holding, Session, Version
@@ -129,8 +132,8 @@ class SharedConn:
 class PerConnClient:
     """Full client per connection — authenticates, then opens its own WS."""
 
-    def __init__(self, credential, endpoint, marketplace_id: int, description: str):
-        self._credential = credential
+    def __init__(self, token, endpoint, marketplace_id: int, description: str):
+        self._token = token
         self._endpoint = endpoint
         self._marketplace_id = marketplace_id
         self._description = description
@@ -139,7 +142,7 @@ class PerConnClient:
 
     def connect(self) -> None:
         self._fm = Flexemarkets.connect(
-            credential=self._credential, endpoint=self._endpoint,
+            credential=self._token, endpoint=self._endpoint,
             client_description=self._description,
         )
         self._fm.listen(self._marketplace_id, self._q)
@@ -344,14 +347,15 @@ def main(argv=None):
     p.add_argument("--connect-interval", type=float, default=0.0,
                    help="seconds between connection starts; 0 (default) connects all at once (ASAP)")
     p.add_argument("--auth", choices=["shared", "per-conn"], default="shared",
-                   help="reuse one bearer (shared) or authenticate per connection (per-conn)")
+                   help="reuse one bearer (shared) or a full client per connection (per-conn)")
     p.add_argument("--ready-timeout", type=float, default=15.0,
                    help="max seconds to wait for initial session state per connection; "
                         "0 = establish only, don't wait for state (default 15)")
     p.add_argument("--hold", type=float, default=3.0,
                    help="seconds to keep connections open after the last is ready (default 3)")
-    p.add_argument("--credential", default=None, help="credential file or token (default ~/.fm/credential)")
-    p.add_argument("--endpoint", default=None, help="endpoint file or URL (default ~/.fm/endpoint)")
+    p.add_argument("--profile", default=os.environ.get("FM_PROFILE"),
+                   help="the fm profile whose kept sign-in to connect as (default $FM_PROFILE, else fm's default sign-in)")
+    p.add_argument("--endpoint", default=None, help="the API URL (default: the sign-in's server's /api)")
     p.add_argument("--client-description", default="fm-sdk-stress",
                    help="base client description; a unique per-connection suffix is appended")
     p.add_argument("--verify-server", action="store_true",
@@ -367,8 +371,10 @@ def main(argv=None):
 
     if not args.json:
         print(f"  authenticating hub client (tag {tag}) ...", flush=True)
+    signin = kept_signin(args.profile, server=args.endpoint)
+    endpoint = args.endpoint or signin["server"] + "/api"
     hub = Flexemarkets.connect(
-        credential=args.credential, endpoint=args.endpoint,
+        credential=signin["token"], endpoint=endpoint,
         client_description=f"{args.client_description} {tag} hub",
     )
     ws_url = _ws_url(hub.endpoint_url)
@@ -381,7 +387,7 @@ def main(argv=None):
     else:
         def make_conn(i):
             d = describe(i)
-            return PerConnClient(args.credential, args.endpoint, args.marketplace, d), d
+            return PerConnClient(signin["token"], endpoint, args.marketplace, d), d
 
     origin = time.perf_counter()
     if args.connect_interval <= 0:

@@ -15,7 +15,7 @@ server's cores (its process's CPU time over the row, read from /proc: the
 server must run on this machine).
 
   socket_load_matrix.py --url http://localhost:8080 --out ~/socket-load \\
-      -- --account dev --manager credential --trader credential
+      -- --account dev --manager signin:dev --trader signin:dev
 
 Everything after ``--`` goes to each socket_orders.py process as it is. Writes
 ``<out>/<host>-<stamp>.jsonl`` (a line per row) and ``.md`` (the table).
