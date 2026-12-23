@@ -307,9 +307,10 @@ This host is not production's speed either way. fm-knee on the same server
 (fm-server#1090) put one marketplace's knee at 1,280-1,408 orders/s, a
 quarter of the laptop's 5,376-5,888: its order worker waits on commits, on a
 2013 CPU (one core about a third of the laptop's) and a disk that flushes in
-0.58 ms against 0.23-0.35. Production's Performance-M probably lies between the two;
-quote these as the protocol's behaviour (order kept, nothing lost, the window's
-latency), not as production's rate.
+0.58 ms against 0.23-0.35. Production's commits also cross the network to
+Heroku Postgres, so neither machine bounds its rate: quote these as the
+protocol's behaviour (order kept, nothing lost, the window's latency), not as
+production's rate.
 
 ## Open
 
@@ -323,8 +324,8 @@ latency), not as production's rate.
   0.97-1.11), a burst placed 0.81x as many orders (0.67-1.01), and the
   client's CPU per order was 1.12x (1.05-1.23). Not taken: the reply goes
   through the same broker send, under the same lock, as the fan-out.
-- Production's own rate: the benchmark host (above) is slower than
-  production's dyno, so its rates bound nothing from above. A socket run
+- Production's own rate: the benchmark host (above) is not production, and
+  its rates bound production's neither way. A socket run
   against production needs a load window the owner agrees.
 - Whether `send_limit` should become what robots reach for first once it has
   run in a course.
