@@ -284,6 +284,33 @@ socket (`SessionLimitExceeded`, a send buffer past 4 MB, never happened).
   every `ORDERS-UPDATE`) at about 300 orders a second, with the server at 1.5
   cores. The table is from several processes.
 
+### On the benchmark host (2026-12-23)
+
+`tools/socket_load_matrix.py` on the T7610 (12 cores, Xeon E5-2630 v2),
+fm-server 4.76.0 on the `bench` profile (production's order path: batch 50,
+rewritten inserts, synchronous commit on), each row 60 s:
+
+| Clients | Sockets | Window | Orders/s | p50 ms | p99 ms | Max ms | Server cores | Client cores |
+|---------|--------:|-------:|---------:|-------:|-------:|-------:|-------------:|-------------:|
+| 4 processes x 5 | 20 | 1 | 1,499 | 12 | 24 | 78 | 5.4 | 3.1 |
+| 4 processes x 5 | 20 | 64 | 1,502 | 825 | 1,026 | 1,110 | 5.5 | 3.0 |
+| 8 processes x 5 | 40 | 1 | 1,093 | 35 | 48 | 74 | 5.0 | 2.7 |
+| 8 processes x 5 | 40 | 64 | 1,068 | 168 | 2,707 | 4,057 | 5.0 | 2.5 |
+
+About 311,000 orders: again none out of its socket's order, none unanswered,
+no socket closed. Each row is within 7% of the 2026-12-09 table, whose 12
+cores say it ran on this machine too; with synchronous commit on, the rates
+did not fall. Forty sockets place fewer orders than twenty (1,070-1,090
+against 1,500), as on 12-09.
+
+This host is not production's speed either way. fm-knee on the same server
+(fm-server#1090) put one marketplace's knee at 1,280-1,408 orders/s, a
+quarter of the laptop's 5,376-5,888: its order worker waits on commits, on a
+2013 CPU (one core about a third of the laptop's) and a disk that flushes in
+0.58 ms against 0.23-0.35. Production's Performance-M probably lies between the two;
+quote these as the protocol's behaviour (order kept, nothing lost, the window's
+latency), not as production's rate.
+
 ## Open
 
 - One at a time, the socket was slower than REST (8.3 against ~6 ms): the
@@ -296,11 +323,8 @@ socket (`SessionLimitExceeded`, a send buffer past 4 MB, never happened).
   0.97-1.11), a burst placed 0.81x as many orders (0.67-1.01), and the
   client's CPU per order was 1.12x (1.05-1.23). Not taken: the reply goes
   through the same broker send, under the same lock, as the fan-out.
-- The benchmark host: W3 ran locally only (below). Rerun it there before a
-  number in this section is quoted as production's. One command runs the
-  table's four rows and writes it, with exact percentiles over every
-  process's orders and the server's cores from /proc (the server must run on
-  that machine, as the same user), about five minutes:
-  `sdks/python/.venv/bin/python sdks/python/tools/socket_load_matrix.py --out ~/socket-load -- --account dev --manager credential --trader credential`.
+- Production's own rate: the benchmark host (above) is slower than
+  production's dyno, so its rates bound nothing from above. A socket run
+  against production needs a load window the owner agrees.
 - Whether `send_limit` should become what robots reach for first once it has
   run in a course.
