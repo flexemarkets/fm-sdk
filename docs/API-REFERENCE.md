@@ -513,7 +513,7 @@ A widget is:
   "key": "role",                                    // [A-Za-z0-9_-]{1,64}; the panel's option
   "title": "Your role",                             // optional
   "emphasis": "strong",                             // normal | strong | warn
-  "ttlSeconds": 60,                                 // optional: blank the panel this long after the push
+  "ttlSeconds": 60,                                 // optional: panels stop showing the widget this long after the push
   "content": { "kind": "text", "lines": ["You are a SELLER"] } }
 ```
 
