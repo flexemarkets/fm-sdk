@@ -143,6 +143,16 @@ class Holding:
     # ``cash - initial_cash - adjusted_cash``. None when the response did not
     # say; see Security.adjusted_units.
     adjusted_cash: int | None = None
+    # The credit line the allotment gave (fm-server#1129): how far below zero
+    # ``cash`` may go. None when the response did not say.
+    initial_credit_limit: int | None = None
+    # The change adjustments made to the line, net; the line is the sum, as
+    # ``credit_line()``.
+    adjusted_credit_limit: int | None = None
+
+    def credit_line(self) -> int:
+        """The credit line as it stands: the allotment's and the changes to it; 0 is none."""
+        return (self.initial_credit_limit or 0) + (self.adjusted_credit_limit or 0)
 
     def __post_init__(self) -> None:
         """Positions are never None and always in market order.
@@ -708,6 +718,8 @@ class Assets:
     name: str | None = None
     cash: int = 0
     securities: list[Security] = field(default_factory=list)
+    # The credit line (fm-server#1129); None is none.
+    credit_limit: int | None = None
 
 
 @dataclass
