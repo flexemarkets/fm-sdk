@@ -217,6 +217,19 @@ def test_allocate_sends_positions_as_grants(fm):
     assert '"cash": 10000' in body or '"cash":10000' in body
 
 
+def test_allocate_carries_the_credit_line_and_none_sends_nothing(fm):
+    """fm-server#1129: the line as it stands goes as the allotment's creditLimit."""
+    lent = Holding(marketplace_id=1, owner_id=8, name="alice", cash=-300, available_cash=700,
+                   initial_credit_limit=1000, adjusted_credit_limit=-200)
+    plain = Holding(marketplace_id=1, owner_id=9, name="bob", cash=100, available_cash=100)
+
+    fm.allocate(1, [lent, plain])
+
+    body = json.loads(bodies["POST /api/v1/marketplaces/1/allocations"])
+    assert [a["assets"].get("creditLimit") for a in body] == [800, None]
+    assert plain.credit_line() == 0
+
+
 def test_allocate_returns_what_the_server_created(fm):
     holding = Holding(marketplace_id=1, owner_id=8, name="alice", cash=10000)
 

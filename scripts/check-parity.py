@@ -920,6 +920,7 @@ EXPORT_EXEMPTIONS: dict[str, str] = {
     "isApproved":        "Account.isApproved() in Java",
     "orderedSecurities": "Holding.orderedSecurities() in Java",
     "holdingUnits":      "Holding.units() in Java",
+    "creditLine":        "Holding.creditLine() in Java, Holding.credit_line() in Python",
     "priceRound":        "Market.priceRound() in Java",
     "unitRound":         "Market.unitRound() in Java",
     "isCall":            "Market.isCall() in Java, Market.is_call() in Python",

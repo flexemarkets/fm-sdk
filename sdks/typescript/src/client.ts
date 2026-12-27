@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { MARKET_ALLOCATION_TIME, MARKET_CALL_BOOK_SEALED, MARKET_RATIONING_TIME, MARKET_MECHANISM_CALL, MARKET_MECHANISM_CONTINUOUS, MARKET_MECHANISM_LMSR, orderedSecurities, toOrderType, toSide, toTimeInForce, unitGrid } from "./types.js";
+import { MARKET_ALLOCATION_TIME, MARKET_CALL_BOOK_SEALED, MARKET_RATIONING_TIME, MARKET_MECHANISM_CALL, MARKET_MECHANISM_CONTINUOUS, MARKET_MECHANISM_LMSR, creditLine, orderedSecurities, toOrderType, toSide, toTimeInForce, unitGrid } from "./types.js";
 import { toInstant } from "./timestamps.js";
 import { Decimals } from "./decimals.js";
 import type {
@@ -628,6 +628,7 @@ function parseAllotment(data: JsonObject): Allotment {
       name: (assetsRaw.name as string) ?? null,
       cash: (assetsRaw.cash as number) ?? 0,
       securities: orderedSecurities(rows(securitiesRaw).map(parseSecurity)),
+      creditLimit: (assetsRaw.creditLimit as number | null) ?? null,
     };
   }
   return {
@@ -656,6 +657,8 @@ function holdingToAllotment(marketplaceId: number, holding: Holding): JsonObject
     assets: {
       name: holding.name,
       cash: holding.cash,
+      // The line as it stands goes with the position; none is left off, so an older server meets nothing new.
+      ...(creditLine(holding) > 0 ? { creditLimit: creditLine(holding) } : {}),
       grants: holding.securities.map((s) => ({
         marketId: s.marketId,
         units: s.units,
@@ -687,6 +690,7 @@ function allotmentsToHoldings(allotments: Allotment[]): Holding[] {
       securities: a.assets?.securities ?? [],
       // As in Java and Python: a holding built from an allotment does not carry the opening value.
       initialCash: null,
+      initialCreditLimit: a.assets?.creditLimit ?? null,
     };
   });
 }
@@ -706,8 +710,11 @@ export function parseHolding(data: JsonObject): Holding {
     securities: orderedSecurities(rows(securitiesRaw).map(parseSecurity)),
     initialCash: (data.initialCash as number | null) ?? null,
     adjustedCash: (data.adjustedCash as number | null) ?? null,
+    initialCreditLimit: (data.initialCreditLimit as number | null) ?? null,
+    adjustedCreditLimit: (data.adjustedCreditLimit as number | null) ?? null,
   };
 }
+
 
 export function parseConnection(data: JsonObject): ClientConnection {
   requireObject(data);

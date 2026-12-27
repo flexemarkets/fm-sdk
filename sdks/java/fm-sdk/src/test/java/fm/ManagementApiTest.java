@@ -343,6 +343,21 @@ class ManagementApiTest {
         assertThat(body).contains("\"cash\":10000").contains("\"ownerId\":8");
     }
 
+    /** fm-server#1129: a holding's line as it stands goes as the allotment's creditLimit; none sends nothing. */
+    @Test
+    void allocateCarriesTheCreditLine_andNoneSendsNothing() throws Exception {
+        var lent = new Holding(1, 0, 0, 8, "alice", -300, 700, List.of(), 0L, 0L, 1000L, -200L);
+        var plain = new Holding(1, 0, 0, 9, "bob", 100, 100, List.of());
+
+        try (Flexemarkets fm = _connect()) {
+            fm.allocate(1, List.of(lent, plain));
+        }
+
+        var body = _bodyOf("POST /api/v1/marketplaces/1/allocations");
+        assertThat(body).contains("\"creditLimit\":800");
+        assertThat(body.split("creditLimit", -1)).as("only alice's line").hasSize(2);
+    }
+
     @Test
     void allocateReturnsWhatTheServerCreated() throws Exception {
         var holding = new Holding(1, 0, 0, 8, "alice", 10000, 10000, List.of());

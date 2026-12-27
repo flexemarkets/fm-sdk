@@ -1560,7 +1560,9 @@ public class HttpFlexemarkets implements Flexemarkets {
      */
 
     private static Allotment _toAllotment(long marketplaceId, Holding holding) {
-        var assets = new Assets(null, holding.name(), holding.cash(), holding.securities());
+        // The line as it stands goes with the position, as fm-server's own carry keeps it; none is left off.
+        long line = holding.creditLine();
+        var assets = new Assets(null, holding.name(), holding.cash(), holding.securities(), line > 0 ? line : null);
         return new Allotment(null, null, marketplaceId, holding.ownerId(), holding.name(), assets);
     }
 
@@ -1584,7 +1586,11 @@ public class HttpFlexemarkets implements Flexemarkets {
                 allotment.name(),
                 cash,
                 cash,
-                assets != null ? assets.securities() : List.of());
+                assets != null ? assets.securities() : List.of(),
+                null,
+                null,
+                assets != null ? assets.creditLimit() : null,
+                null);
     }
 
     private static long _unbox(Long value) {

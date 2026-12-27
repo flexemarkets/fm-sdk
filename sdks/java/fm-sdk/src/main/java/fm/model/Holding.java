@@ -46,6 +46,13 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  *                      {@code cash - initialCash - adjustedCash}. Null when
  *                      the response did not say; see
  *                      {@link Security#adjustedUnits()}
+ * @param initialCreditLimit the credit line the allotment gave (fm-server#1129):
+ *                      how far below zero {@code cash} may go, at the cash
+ *                      decimals; null when the response did not say, which
+ *                      a server without credit lines never does
+ * @param adjustedCreditLimit the change adjustments made to the line, net;
+ *                      null when the response did not say. The line is the
+ *                      sum: {@link #creditLine()}
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record Holding(
@@ -58,7 +65,9 @@ public record Holding(
     long availableCash,
     @JsonAlias("assets") List<Security> securities,
     @JsonInclude(JsonInclude.Include.NON_NULL) Long initialCash,
-    @JsonInclude(JsonInclude.Include.NON_NULL) Long adjustedCash) {
+    @JsonInclude(JsonInclude.Include.NON_NULL) Long adjustedCash,
+    @JsonInclude(JsonInclude.Include.NON_NULL) Long initialCreditLimit,
+    @JsonInclude(JsonInclude.Include.NON_NULL) Long adjustedCreditLimit) {
 
     /**
      * Never null, and always in market order.
@@ -103,7 +112,7 @@ public record Holding(
      */
     public Holding(long marketplaceId, long sessionId, long allocationId, long ownerId,
                    String name, long cash, long availableCash, List<Security> securities) {
-        this(marketplaceId, sessionId, allocationId, ownerId, name, cash, availableCash, securities, null, null);
+        this(marketplaceId, sessionId, allocationId, ownerId, name, cash, availableCash, securities, null, null, null, null);
     }
 
     /**
@@ -124,7 +133,40 @@ public record Holding(
      */
     public Holding(long marketplaceId, long sessionId, long allocationId, long ownerId,
                    String name, long cash, long availableCash, List<Security> securities, Long initialCash) {
-        this(marketplaceId, sessionId, allocationId, ownerId, name, cash, availableCash, securities, initialCash, null);
+        this(marketplaceId, sessionId, allocationId, ownerId, name, cash, availableCash, securities, initialCash, null, null, null);
+    }
+
+    /**
+     * A holding with its starting and adjusted cash, and no credit line said.
+     *
+     * <p>The canonical constructor until credit lines (fm-server#1129), kept
+     * so callers that name {@code adjustedCash} still compile.
+     *
+     * @param marketplaceId the marketplace this holding is in
+     * @param sessionId     the session it belongs to
+     * @param allocationId  the allocation it started from
+     * @param ownerId       the participant it belongs to
+     * @param name          the participant's display name
+     * @param cash          settled cash
+     * @param availableCash cash free to spend
+     * @param securities    the position in each market
+     * @param initialCash   the cash the session opened with, or null
+     * @param adjustedCash  cash adjustments moved, net, or null
+     */
+    public Holding(long marketplaceId, long sessionId, long allocationId, long ownerId,
+                   String name, long cash, long availableCash, List<Security> securities, Long initialCash, Long adjustedCash) {
+        this(marketplaceId, sessionId, allocationId, ownerId, name, cash, availableCash, securities, initialCash, adjustedCash, null, null);
+    }
+
+    /**
+     * The credit line as it stands: the allotment's and the changes to it.
+     * 0 is none, which is also what a response that said nothing means: a
+     * server without credit lines lends nobody anything.
+     *
+     * @return how far below zero {@code cash} may go
+     */
+    public long creditLine() {
+        return (null == initialCreditLimit ? 0L : initialCreditLimit) + (null == adjustedCreditLimit ? 0L : adjustedCreditLimit);
     }
 
     /**

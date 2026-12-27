@@ -519,6 +519,8 @@ def _parse_holding(data: dict[str, Any]) -> Holding:
         securities=[_parse_security(s) for s in securities_raw],
         initial_cash=data.get("initialCash"),
         adjusted_cash=data.get("adjustedCash"),
+        initial_credit_limit=data.get("initialCreditLimit"),
+        adjusted_credit_limit=data.get("adjustedCreditLimit"),
     )
 
 
@@ -534,6 +536,7 @@ def _parse_allotment(data: dict[str, Any]) -> Allotment:
             name=assets_raw.get("name"),
             cash=assets_raw.get("cash", 0),
             securities=[_parse_security(s) for s in secs_raw],
+            credit_limit=assets_raw.get("creditLimit"),
         )
     return Allotment(
         id=data.get("id"),
@@ -2925,7 +2928,7 @@ def _holding_to_allotment(marketplace_id: int, holding: Holding) -> dict[str, An
     positions, and answers 200 -- an experiment whose participants hold
     nothing. ``_parse_allotment`` accepts either spelling coming back.
     """
-    return {
+    allotment: dict[str, Any] = {
         "marketplaceId": marketplace_id,
         "ownerId": holding.owner_id,
         "name": holding.name,
@@ -2946,6 +2949,11 @@ def _holding_to_allotment(marketplace_id: int, holding: Holding) -> dict[str, An
             ],
         },
     }
+    # The line as it stands goes with the position; none is left off, so an
+    # older server meets nothing new (fm-server#1129).
+    if holding.credit_line() > 0:
+        allotment["assets"]["creditLimit"] = holding.credit_line()
+    return allotment
 
 
 def _allotments_to_holdings(allotments: list[Allotment]) -> list[Holding]:
@@ -2962,5 +2970,6 @@ def _allotments_to_holdings(allotments: list[Allotment]) -> list[Holding]:
             owner_id=a.owner_id or 0,
             session_id=0,
             securities=securities,
+            initial_credit_limit=a.assets.credit_limit if a.assets else None,
         ))
     return holdings
