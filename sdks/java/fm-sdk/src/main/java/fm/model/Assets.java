@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
@@ -28,11 +29,29 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param cash       opening cash, an integer at the marketplace's
  *                   {@link Marketplace#cashDecimals}
  * @param securities the opening position in each market
+ * @param creditLimit the credit line (fm-server#1129): how far below zero
+ *                   cash may go, at the cash decimals. Null, and left off
+ *                   the wire, when there is none, so a server without
+ *                   credit lines never meets the field
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record Assets(
     Long id,
     String name,
     long cash,
-    @JsonProperty("grants") @JsonAlias("securities") List<Security> securities) {
+    @JsonProperty("grants") @JsonAlias("securities") List<Security> securities,
+    @JsonInclude(JsonInclude.Include.NON_NULL) Long creditLimit) {
+
+    /**
+     * Assets with no credit line: the canonical constructor until credit
+     * lines, kept so callers still compile.
+     *
+     * @param id         the assets' own id
+     * @param name       the holder's display name
+     * @param cash       opening cash
+     * @param securities the opening position in each market
+     */
+    public Assets(Long id, String name, long cash, List<Security> securities) {
+        this(id, name, cash, securities, null);
+    }
 }

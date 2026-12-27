@@ -146,4 +146,21 @@ class AssetsWireFormatTest {
         assertThat(viaCapital.assets().cash()).isEqualTo(10_000L);
         assertThat(viaAssets.assets().cash()).isEqualTo(10_000L);
     }
+
+    /** fm-server#1129: a credit line goes as creditLimit; none is left off, so an older server meets nothing new. */
+    @Test
+    void aCreditLineIsWrittenOnlyWhenThereIsOne() {
+        assertThat(_mapper.writeValueAsString(_assets())).doesNotContain("creditLimit");
+        var lent = new Assets(null, "alice", 10_000, List.of(), 500L);
+        assertThat(_mapper.writeValueAsString(lent)).contains("\"creditLimit\":500");
+        assertThat(_mapper.readValue("{\"cash\":1,\"creditLimit\":500}", Assets.class).creditLimit()).isEqualTo(500L);
+    }
+
+    /** The line as it stands is the allotment's and the changes to it; a holding that says nothing has none. */
+    @Test
+    void aHoldingsCreditLineIsTheSumOfItsTwoParts() {
+        var parsed = _mapper.readValue("{\"marketplaceId\":1,\"sessionId\":1,\"allocationId\":1,\"ownerId\":8,\"availableCash\":0,\"cash\":-300,\"initialCreditLimit\":1000,\"adjustedCreditLimit\":-200}", fm.model.Holding.class);
+        assertThat(parsed.creditLine()).isEqualTo(800L);
+        assertThat(_mapper.readValue("{\"marketplaceId\":1,\"sessionId\":1,\"allocationId\":1,\"ownerId\":8,\"availableCash\":0,\"cash\":1}", fm.model.Holding.class).creditLine()).isZero();
+    }
 }
