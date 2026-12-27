@@ -58,6 +58,7 @@ export {
   isApproved,
   orderedSecurities,
   holdingUnits,
+  creditLine,
   priceRound,
   unitRound,
   isCall,

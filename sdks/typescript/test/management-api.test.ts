@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { Flexemarkets, HttpError, InvalidArgumentError, parseSecurity } from "../src/client.ts";
-import type { Holding } from "../src/types.ts";
+import { creditLine, type Holding } from "../src/types.ts";
 
 const TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkZXZAZGV2In0.c2lnbmF0dXJl";
 
@@ -257,6 +257,29 @@ test("allocate sends positions as grants", async () => {
   assert.ok(body.includes('"grants"'), "the server reads opening positions from 'grants'");
   assert.ok(!body.includes('"securities"'));
   assert.ok(body.includes('"cash":10000'));
+});
+
+test("allocate carries a holding's credit line, and none sends nothing (fm-server#1129)", async () => {
+  const lent: Holding = {
+    marketplaceId: 1, sessionId: 0, allocationId: 0, ownerId: 8, name: "alice",
+    cash: -300, availableCash: 700, initialCash: 0, initialCreditLimit: 1000, adjustedCreditLimit: -200, securities: [],
+  };
+  const plain: Holding = {
+    marketplaceId: 1, sessionId: 0, allocationId: 0, ownerId: 9, name: "bob",
+    cash: 100, availableCash: 100, initialCash: 100, securities: [],
+  };
+
+  const fm = await connect();
+  try {
+    await fm.allocate(1, [lent, plain]);
+  } finally {
+    fm.close();
+  }
+
+  const body = bodies.get("POST /api/v1/marketplaces/1/allocations") ?? "";
+  assert.ok(body.includes('"creditLimit":800'));
+  assert.equal(body.split("creditLimit").length, 2, "only alice's line");
+  assert.equal(creditLine(plain), 0);
 });
 
 test("allocate returns what the server created", async () => {

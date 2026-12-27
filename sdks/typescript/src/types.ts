@@ -83,6 +83,8 @@ export interface Assets {
   name: string | null;
   cash: number;
   securities: Security[];
+  /** The credit line (fm-server#1129): how far below zero cash may go; null or absent is none. */
+  creditLimit?: number | null;
 }
 
 /**
@@ -191,6 +193,10 @@ export interface Holding {
    * `cash - initialCash - adjustedCash`. As `Security.adjustedUnits`.
    */
   adjustedCash?: number | null;
+  /** The credit line the allotment gave (fm-server#1129); null when the response did not say. */
+  initialCreditLimit?: number | null;
+  /** The change adjustments made to the line, net; the line is the sum, as `creditLine()`. */
+  adjustedCreditLimit?: number | null;
 }
 
 /**
@@ -213,6 +219,11 @@ export function getSecurity(holding: Holding, marketId: number): Security | null
  */
 export function orderedSecurities(securities: Security[] | null | undefined): Security[] {
   return [...(securities ?? [])].sort((a, b) => a.marketId - b.marketId);
+}
+
+/** The credit line as it stands (fm-server#1129): the allotment's and the changes to it; 0 is none. */
+export function creditLine(holding: Holding): number {
+  return (holding.initialCreditLimit ?? 0) + (holding.adjustedCreditLimit ?? 0);
 }
 
 /**
