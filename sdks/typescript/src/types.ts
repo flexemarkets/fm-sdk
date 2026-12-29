@@ -322,9 +322,9 @@ export interface Market {
    */
   allocationRule: string;
   /**
-   * For a continuous market, whether it takes hidden and iceberg orders
-   *: a limit order there may name `displayUnits`, the units
-   * the book shows of it at a time. False when the server does not say, as no
+   * For a continuous market, whether it takes hidden and iceberg orders:
+   * a limit order there may name `displayUnits`, the units the book shows of it
+   * at a time. False when the server does not say, as no
    * market took them before.
    */
   hiddenOrders: boolean;
@@ -667,12 +667,10 @@ export function gridRound(grid: TickGrid, value: number): number {
  * The server applies this rule twice, to price and to units, spelling it the
  * same way both times: a value must lie within its bounds and satisfy
  * `(value - minimum) % tick`. So the grid is anchored at the *minimum*, not at
- * zero — this used to subtract `value % tick`, right whenever the floor happens
- * to be a multiple of the tick and wrong for the rest in a way that yields a
- * plausible number rather than an error.
+ * zero: with a floor of 110 and a tick of 25 the legal values are 110, 135, 160.
  *
  * The ceiling is the highest legal tick rather than `maximum` itself, and a
- * tick of zero marks a fixed dimension — which used to return NaN.
+ * tick of zero marks a fixed dimension, with one legal value.
  */
 export function tickRound(value: number, minimum: number, maximum: number, tick: number): number {
   if (tick <= 0) return Math.min(Math.max(value, minimum), maximum);

@@ -7,9 +7,7 @@ import { join } from "node:path";
  *
  * That holds in both layouts: `src/` beside package.json in a checkout, and
  * `dist/` beside it in the published package, which npm always ships with
- * package.json. It used to read the repository's VERSION file three levels
- * up, which exists only in a checkout, so an npm install reported 0.0.0 --
- * and fm-server keys its endpoint metrics by this.
+ * package.json.
  *
  * @param from the module's own directory; a parameter only so a test can
  *             stand up the installed layout.

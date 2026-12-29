@@ -537,12 +537,9 @@ export class EventListener {
   /**
    * Sends the heartbeats this client promises.
    *
-   * It once promised them and never sent one. The CONNECT frame has always carried
-   * `heart-beat:30000,30000` -- "I will send every 30s, send me one every 30s"
-   * -- and nothing here wrote to the socket again except SUBSCRIBE. Worse than
-   * the other two SDKs: `ws` sends no WebSocket ping of its own unless asked,
-   * so this client had no keepalive at any layer. Java fixed this first;
-   * TypeScript and Python advertised the same thing and were left behind.
+   * The CONNECT frame carries `heart-beat:30000,30000`: "I will send every 30s,
+   * send me one every 30s". `ws` sends no ping of its own, so these are what
+   * keep an idle robot's socket open.
    *
    * unref()'d, so it can never hold the process open.
    */
@@ -891,9 +888,7 @@ export class EventListener {
       const frame = decodeFrame(data);
 
       if (frame.command === "MESSAGE") {
-        // A frame that cannot be read is reported and the next one read. A
-        // non-JSON body used to vanish without a word, and one whose orders
-        // could not be parsed threw out of this callback. Java reports both.
+        // A frame that cannot be read is reported and the next one read.
         let event: FmEvent | null;
         try {
           event = parseEvent(frame, this._parseHolding, this._parseOrder, this._refusal);

@@ -758,9 +758,8 @@ export function ordersOf(data: unknown): JsonObject[] {
  * is empty. The caller's own orders are left out: a match with oneself is a
  * cancel, not a trade.
  *
- * Not the market's extreme, which a buy used to bid: the cash check then priced
- * every unit at the most the market allows, and refused buys the trader could
- * afford.
+ * Not the market's extreme: the cash check prices every unit at the limit, and
+ * would refuse buys the trader can afford.
  */
 export function marketCap(book: readonly Order[], marketId: number, side: string, units: number): number | null {
   // The side must be named. This was the complement of buy rather than a test
@@ -818,9 +817,8 @@ export function server(endpoint: string): string {
 /**
  * The marketplace an endpoint names, from its last path segment.
  *
- * With no marketplace configured the endpoint is the bare default host, and
- * this used to answer NaN without complaint: the robot went on to ask for
- * marketplace NaN and failed far from the cause.
+ * With no marketplace configured the endpoint is the bare default host, so
+ * the error says that, and how to name a marketplace.
  */
 export function resourceId(endpoint: string): number {
   const trimmed = endpoint.replace(/\/+$/, "");
@@ -2018,9 +2016,7 @@ export class Flexemarkets {
   /**
    * The marketplace's sessions — all of them.
    *
-   * There is no server-side filter. The route takes no session argument, so
-   * the `sessionIds` this used to accept was silently ignored: it returned the
-   * whole history and looked like it had filtered. Filter the result.
+   * The server has no filter by session: filter the result.
    */
   async sessions(marketplaceId: number): Promise<Session[]> {
     const url = `${this._marketplace(marketplaceId)}/sessions`;
@@ -3104,10 +3100,8 @@ async function signIn(
     // A caller who already holds a token has no account/email/password to
     // present, so signing in is not available: POSTing /tokens with blanks is
     // rejected -- the server answers 400 MESSAGE_NOT_READABLE for an empty
-    // password, which is what this used to send. Refreshing the token both
-    // validates it and returns the account and person behind it.
-    //
-    // Covered by a test. POST, as minting a token is (fm-server 4.6).
+    // password. Refreshing the token both validates it and returns the account
+    // and person behind it. POST, as minting a token is (fm-server 4.6).
     const resp = await fetchWithin(`${baseUrl}/v1/tokens/refresh`, {
       method: "POST",
       headers: {
