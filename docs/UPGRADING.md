@@ -6,6 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
+| [0.34](#034-from-033x) | additive: posted offer and posted bid markets, their rounds read, streamed and moved on; three required fields on TypeScript's `Market`; Java record patterns over `Market` break; Java implementers of `Reading`, `Writing` and `Management` inherit defaults that refuse |
 | [0.33](#033-from-032x) | no change for a robot or a client; for a study, fm-spi 0.0.24 (contract 0.11) adds `Settlement.state`, what participants' panels show once everyone is paid; Java record patterns over `Settlement` break |
 | [0.32](#032-from-031x) | no change for a robot or a client; for a study, fm-spi 0.0.23 (contract 0.10) adds `StudyProvider.draw`, for a draw made in front of the room, and a carry's line for each participant; the contract's minor has two digits; the `ssw-sequestered-dividends` view reads two more state fields; Java record patterns over `Carry` break |
 | [0.31](#031-from-030x) | additive: replication packages (fm-server 4.76), the public reads papers cite: `replicationPackages()` and `replicationPackage(slug)`; Java implementers of `Reading` inherit defaults that refuse; credit lines (fm-server 4.79): `Holding.creditLine()` and `Assets.creditLimit`; Java record patterns over `Holding` and `Assets` break |
@@ -41,6 +42,25 @@ moving to, oldest first: from the bottom up.
 | [0.1](#01-from-00x) | Migrating a codebase from 0.0.x to 0.1.x, in all three languages |
 
 ---
+
+## 0.34: from 0.33.x
+
+Posted offer and posted bid markets, which run in rounds: one
+side posts prices unseen, they are shown together, and the other side takes
+them.
+
+- **A robot:** check `Market.isPosted()` (`is_posted()` in Python,
+  `isPosted(market)` in TypeScript). An order the phase does not allow is
+  refused, so a robot that quotes both sides or requotes does not work in one.
+  `marketPhase` reads where the round is and the stream delivers each change as
+  a `MarketPhase`: keep the highest `seq` per session, and read it again when
+  shopping begins in turns, for `yourTurn`.
+- **TypeScript** code that builds a `Market` must pass `postingSeconds`,
+  `shoppingSeconds` and `turnSeconds`, null for any other market.
+- **Java:** `Market` has the same three more components, at the end. The
+  constructors of the old arity remain; a record pattern over it must name them.
+  Implementers of `Reading`, `Writing` and `Management` inherit `marketPhase`,
+  `passTurn` and `movePhase` as defaults that refuse.
 
 ## 0.33: from 0.32.x
 

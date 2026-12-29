@@ -57,6 +57,8 @@ EXEMPTIONS: dict[str, str] = {
         "create_user signature is decided.",
     "routes.json clearAll request 1 (POST /api/v1/marketplaces/1/calls/all)":
         "the SDKs POST an empty object to a route that takes no body; the server ignores it.",
+    "routes.json passTurn request 1 (POST /api/v1/marketplaces/1/markets/15/phase/pass)":
+        "as clearAll: an empty object to a route that takes no body.",
 }
 
 

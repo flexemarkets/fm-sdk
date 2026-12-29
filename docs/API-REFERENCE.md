@@ -255,6 +255,10 @@ way the last one did:
 | `GET participants` | user | the participants the caller may name in a private order: `{name}`, and `userId` for a manager |
 | `POST calls` | manager | Clear now: `{"marketId": ...}` calls that call-auction market, while a session is open; 201 with the call (fm-server 4.17; `POST markets/{marketId}/calls` before) |
 | `GET markets/{marketId}/curve` | user | where an `LMSR` market is on its curve: `{marketplaceId, marketId, sessionId, q, depth, price, asks, bids, seq, at}`, each rung `{price, units}`, nearest first; refused for any other market, or with no open session |
+| `GET markets/{marketId}/phase` | user | where a posted market is in its round: `{marketplaceId, marketId, sessionId, round, phase, running, remainingMs, turn, turns, turnRemainingMs, yourTurn, seq, at}`; refused for any other market, or with no session |
+| `PUT markets/{marketId}/phase` | manager | move a posted market on: `{"phase": "SHOPPING"}` shows the posts, `{"phase": "POSTING"}` begins the next round; answers as the `GET` |
+| `POST markets/{marketId}/phase/pass` | user | end your own turn in a posted market |
+| `GET rounds`, `GET rounds/turns` | manager | each posted market's rounds with their posts, and who shopped in which order; `Accept: text/csv` for the same as CSV. No SDK method |
 | `GET markets/{marketId}/indicative` | user | what an `INDICATIVE` call market's book would clear at now: `{marketplaceId, marketId, sessionId, price, volume, seq, at}`, `price` null when nothing crosses; refused for a sealed or continuous market, or with no open session (fm-server 4.17) |
 | `GET calls` | manager | every call the marketplace's call markets have made, oldest first; `?sessions=` for one session's (`?sessionId=` before 4.17); `Accept: text/csv` for the same as CSV |
 
@@ -353,6 +357,23 @@ alone.
 | Java | `createLmsrMarket(marketplaceId, symbol, name, price, long unitMaximum, Integer depth, Integer levels)`, and `..., Integer group)` | `MarketCurve curve(marketplaceId, marketId)` | `Market.isLmsr()` | `market.outcomes(markets)` |
 | Python | `create_lmsr_market(marketplace_id, symbol, name, price, unit_maximum, depth=None, levels=None, group=None)` | `curve(marketplace_id, market_id)` | `Market.is_lmsr()` | `market.outcomes(markets)` |
 | TypeScript | `createLmsrMarket(marketplaceId, symbol, name, price, unitMaximum, depth?, levels?, group?)` | `curve(marketplaceId, marketId)` | `isLmsr(market)` | `outcomes(market, markets)` |
+
+A market whose `mechanism` is `POSTED_OFFER` runs in rounds:
+sellers post one resting order each, which nobody else sees; the posts are shown
+together and stand; buyers' orders then trade at once or not at all, whatever
+their time in force says. `POSTED_BID` swaps the sides. The server refuses an
+order the phase does not allow, saying why. `postingSeconds` and
+`shoppingSeconds` are how long each phase lasts, null when the manager moves it
+on, and with `turnSeconds` set the shoppers go one at a time in a random order.
+A client reads the phase on subscribe, applies `MARKET-PHASE` frames with a
+higher `seq` for the same session, and reads it again when `SHOPPING` begins
+with `turns` above 0, since only the read says its own place, `yourTurn`.
+
+| | is it one | where it is | move it on (manager) | end your turn |
+|---|---|---|---|---|
+| Java | `Market.isPosted()` | `MarketPhase marketPhase(marketplaceId, marketId)` | `movePhase(marketplaceId, marketId, phase)` | `passTurn(marketplaceId, marketId)` |
+| Python | `Market.is_posted()` | `market_phase(marketplace_id, market_id)` | `move_phase(marketplace_id, market_id, phase)` | `pass_turn(marketplace_id, market_id)` |
+| TypeScript | `isPosted(market)` | `marketPhase(marketplaceId, marketId)` | `movePhase(marketplaceId, marketId, phase)` | `passTurn(marketplaceId, marketId)` |
 
 ### Sessions
 
@@ -835,6 +856,7 @@ Every frame carries a `message-type` header naming the payload:
 | `WIDGETS-UPDATE` | pushed widgets: a snapshot of what the recipient may see in the subscribe burst, then upserts and removals (topic for the marketplace's, user queue for their own) |
 | `CALL-UPDATE` | a call of a call-auction market, as `GET calls` answers each (topic); its trades come as an `ORDERS-UPDATE`. The stream delivers it as a `MarketCall` |
 | `MARKET-CURVE` | where an `LMSR` market is on its curve, as `GET markets/{marketId}/curve` answers it (topic), after each batch that moved it. The stream delivers it as a `MarketCurve`; keep the highest `seq` per session |
+| `MARKET-PHASE` | where a posted market is in its round, as `GET markets/{marketId}/phase` answers it but with no `yourTurn` (topic), at each change. The stream delivers it as a `MarketPhase`; keep the highest `seq` per session |
 | `CALL-INDICATIVE` | what an `INDICATIVE` call market's book would clear at now, as `GET markets/{marketId}/indicative` answers it (topic), sent only when it changed. The stream delivers it as a `CallIndicative`; keep the highest `seq` per session |
 | `ORDER-REJECTED` | an order sent on the socket and refused: REST's failure body, with a `submission-id` header (user queue) |
 | `ORDER-ACCEPTED` | an order sent on the socket again, already placed: the order, with a `submission-id` header (user queue) |
