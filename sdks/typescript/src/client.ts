@@ -165,8 +165,8 @@ export class HttpError extends FlexemarketsError {
 export class ApiError extends FlexemarketsError {}
 
 /**
- * The most orders one `POST .../orders/batch` carries: fm-server's limit
- * (OrderBatchV1Controller.MOST_ORDERS). {@link Flexemarkets.submitLimits}
+ * The most orders one `POST .../orders/batch` carries: fm-server's limit.
+ * {@link Flexemarkets.submitLimits}
  * sends a longer list as several requests, one after the other.
  */
 export const MOST_BATCHED = 64;
@@ -1657,11 +1657,9 @@ export class Flexemarkets {
   /**
    * Add a market to a marketplace.
    *
-   * Both dimensions are the caller's. Unit bounds used to be fixed at 1/100/1
-   * with no way to say otherwise, on a call that set the price grid three
-   * arguments earlier — and the server enforces the two identically, refusing
-   * an order for "units is not on a tic" exactly as for a price. Omitting
-   * `units` keeps the old default.
+   * Both dimensions are the caller's. The server enforces units as it does
+   * prices: it refuses an order that is not on the tick. Omitting `units`
+   * gives 1 to 100 in steps of 1.
    */
   async createMarket(
     marketplaceId: number,

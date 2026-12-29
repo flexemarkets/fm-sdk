@@ -2,18 +2,15 @@
  * A client given a refresh token signs in with it, and renews with each one it
  * is handed after.
  *
- * A robot fm-server launches used to run on the participant's access token,
- * and stopped when that expired: it held no password to sign in again with.
- * Once access tokens live two hours rather than a day, that is every robot
- * left running through a class. Now it is handed a refresh token of its own.
- * Against a loopback server that, as fm-server does, takes each refresh token
+ * A robot the server launches holds no password, so it is handed a refresh token
+ * of its own and outlives the access token it started with. Against a loopback server that, as fm-server does, takes each refresh token
  * once, answers with the next, and refuses one presented again.
  */
 
 // First: these tests write ~/.fm/credential and ~/.fm/robot. Under `npm test`
-// the home is already a temporary one, but a run of this file alone skipped
-// that and wrote refresh-token=rt-1 over a developer's real credential
-// (2026-12-08). The file gives itself an empty home, whoever runs it.
+// the home is already a temporary one, but a run of this file alone would
+// skip that and write over a developer's real credential. So the file
+// gives itself an empty home, whoever runs it.
 import "./isolated-home.ts";
 
 import { test } from "node:test";

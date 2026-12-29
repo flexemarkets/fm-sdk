@@ -642,7 +642,7 @@ export interface TickGrid {
  * Whole units, not smallest steps: at three unit decimals this is 1000 to
  * 100000 by 1000 -- the one to a hundred units a person means -- rather than
  * 0.001 to 0.100. At the default of 0 it is 1 to 100 by 1, what `createMarket`
- * used before it took a unit grid. Throws a `RangeError` for negative
+ * uses when given none. Throws a `RangeError` for negative
  * `unitDecimals`, or one whose grid is beyond a safe integer.
  */
 export function unitGrid(unitDecimals: number = Decimals.DEFAULT_UNIT_DECIMALS): TickGrid {

@@ -2,8 +2,8 @@
  * The EventListener against a real WebSocket, with `ws`'s own server.
  *
  * Mirrors Java's EventsSocketTest and Python's test_events_socket.
- * stream-reconnect.test.ts stubs start(), so before this the receive callback
- * -- where frames are decoded and handed on -- ran in no test.
+ * stream-reconnect.test.ts stubs start(), so the receive callback, where
+ * frames are decoded and handed on, is tested here.
  */
 
 import { test, mock } from "node:test";
