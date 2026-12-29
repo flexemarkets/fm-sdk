@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Your account or your data
+    url: https://github.com/flexemarkets/fm-sdk#support
+    about: Write to support instead. Issues are public.
+  - name: A security problem
+    url: https://github.com/flexemarkets/fm-sdk/blob/main/SECURITY.md
+    about: Do not open an issue. This page says what to do.
