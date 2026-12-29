@@ -3,6 +3,7 @@ package fm.study;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import fm.manifest.ParameterSpec;
 
@@ -74,13 +75,17 @@ import fm.manifest.ParameterSpec;
  * <p>A study's LMSR markets may be the outcomes of one event
  * ({@link MarketSpec#asLmsr(Integer, Integer, Integer)}): those with the same
  * group are priced together, their prices summing to one. Contract 0.9.
+ *
+ * <p>A study that draws something as a period closes can say what is in the
+ * urn ({@link #draw}), so that an instructor may make the draw in the room.
+ * Contract 0.10.
  */
 public interface StudyProvider {
     /**
      * The contract's major.minor. A host rejects a provider whose major differs
      * from its own, or whose minor is newer.
      */
-    String STUDY_SPI_VERSION = "0.9";
+    String STUDY_SPI_VERSION = "0.10";
 
     /**
      * The study's id, as its page and its command line name it.
@@ -353,6 +358,29 @@ public interface StudyProvider {
      */
     default Carry carry(Map<String, String> parameters, Rotation rotation, Close close, String carried) {
         return carry(parameters, rotation, close.holdings(), carried);
+    }
+
+    /**
+     * The next draw to make at this close, or none once every one is made
+     * (contract 0.10): SSW's dividend, which decides what {@link #carry} or
+     * {@link #settle} then pays.
+     *
+     * <p>A host asks before it carries or settles the rotation, and asks
+     * again with each result in the parameters until nothing is left, so a
+     * second draw may depend on the first. The study says which are made by
+     * asking {@link Draws#made}, and its {@code carry} and {@code settle} use
+     * the same result. A study that offers no draw leaves the default, and
+     * draws from {@link Draws#of} alone.
+     *
+     * @param parameters the answers the run was set up with, and the draws made
+     * @param rotation   the rotation that just ran
+     * @param close      the holdings at close and the session's orders
+     * @param carried    what the last carry in this marketplace kept, or
+     *                   null before the first
+     * @return the next draw to make, or none
+     */
+    default Optional<Draw> draw(Map<String, String> parameters, Rotation rotation, Close close, String carried) {
+        return Optional.empty();
     }
 
     /**

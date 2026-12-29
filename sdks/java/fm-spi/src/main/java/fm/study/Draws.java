@@ -1,6 +1,7 @@
 package fm.study;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.SplittableRandom;
 import java.util.random.RandomGenerator;
 
@@ -17,11 +18,18 @@ import java.util.random.RandomGenerator;
  *
  * <p>Parameters without a seed -- a study's own command line, or a host before
  * 0.6 -- draw afresh.
+ *
+ * <p>A draw may be made in the room instead ({@link StudyProvider#draw}). Its
+ * result is then in the parameters, and a study that offers one asks
+ * {@link #made} before it draws. Contract 0.10.
  */
 public final class Draws {
 
     /** The parameter a host puts a run's seed under: a whole number, as text. */
     public static final String SEED = "fm.seed";
+
+    /** The start of the parameter a host puts a draw's result under: see {@link #madeKey}. */
+    public static final String MADE = "fm.draw.";
 
     private Draws() {
     }
@@ -52,5 +60,29 @@ public final class Draws {
         mixed = mixed * 31 + (purpose == null ? 0 : purpose.hashCode());
         mixed = mixed * 31 + index;
         return new SplittableRandom(mixed);
+    }
+
+    /**
+     * The result of a draw that has been made and kept, by hand or by the host.
+     *
+     * @param parameters the parameters the host passed
+     * @param purpose    the draw's {@link Draw#key}
+     * @param index      the rotation it was made for
+     * @return the {@link Draw.Ball#value} drawn, or none: the study draws from {@link #of}
+     */
+    public static Optional<String> made(Map<String, String> parameters, String purpose, int index) {
+        return Optional.ofNullable(parameters).map(p -> p.get(madeKey(purpose, index)))
+                .filter(value -> !value.isBlank()).map(String::trim);
+    }
+
+    /**
+     * The parameter a host puts a draw's result under.
+     *
+     * @param purpose the draw's {@link Draw#key}
+     * @param index   the rotation it was made for
+     * @return {@code fm.draw.dividend.3}
+     */
+    public static String madeKey(String purpose, int index) {
+        return MADE + purpose + "." + index;
     }
 }
