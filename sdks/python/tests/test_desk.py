@@ -186,8 +186,7 @@ def _trade(market: Market, resting_id: int, aggressor_id: int, price: int) -> li
 
 def test_each_tape_is_seeded_from_its_own_markets_read():
     """Read for every market at once, a busy market's legs filled the shared
-    limit and a quiet market's tape came up empty though it had traded
-."""
+    limit and a quiet market's tape came up empty though it had traded."""
     busy, quiet = _market(1, "BUSY"), _market(2, "QUIET")
     legs = _trade(busy, 101, 102, 500) + _trade(quiet, 11, 12, 700)
     fake = FakeClient([busy, quiet], Snapshot(body=[], as_of_seq=4), Snapshot(body=legs, as_of_seq=4))

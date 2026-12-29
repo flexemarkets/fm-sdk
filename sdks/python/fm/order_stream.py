@@ -48,10 +48,9 @@ RECONNECT_MAX_SECONDS = 5.0
 
 # The longest an order waits, unsent, for the order socket to come back. Long
 # enough for a reconnect after a blip (the socket retries within RECONNECT_MAX_SECONDS);
-# after that the order is refused as not sent, as REST refused it with a 503
-# during an outage. Held for the whole outage instead, a robot's quotes went
-# onto the book up to a minute and a half after it sent them -- stale, and on
-# top of the ones it sent again once it saw the stream come back.
+# after that the order is refused as not sent. Held for a whole outage, a
+# robot's quotes would reach the book stale, and on top of the ones it sends
+# again when the stream comes back.
 HOLD_SECONDS = 5.0
 
 _STOP = object()
@@ -69,9 +68,7 @@ class PendingOrder(Future):  # type: ignore[type-arg]
 
     Running from the start, so ``cancel()`` answers False: the order has been
     handed over, and nothing here can call it back. To take one off the book,
-    cancel the order it made. A cancellable future said yes, and the answer
-    arriving later raised InvalidStateError on the thread delivering answers,
-    which ended it: no later order on the marketplace was answered.
+    cancel the order it made.
     """
 
     def __init__(self, submission_id: str) -> None:

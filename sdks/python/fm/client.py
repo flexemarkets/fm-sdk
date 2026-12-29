@@ -101,10 +101,9 @@ def _read_version(version_file: Path = _VERSION_FILE, distribution: str = "fm-sd
 
     The repository's VERSION file first, which is where a checkout and a
     vendored copy keep it. An installed wheel has no such file -- it sits in
-    site-packages, and four levels up is somebody else's directory -- so this
-    used to report ``0.0.0`` for every pip install. hatch stamps the
-    distribution's metadata from VERSION at build time, so that is the answer
-    there. The parameters exist so a test can stand up the installed case.
+    site-packages, and four levels up is somebody else's directory. hatch
+    stamps the distribution's metadata from VERSION at build time, so that is
+    the answer there. The parameters exist so a test can stand up the installed case.
     """
     try:
         return version_file.read_text().strip()
@@ -697,9 +696,8 @@ def _market_cap(book: "Sequence[Order]", market_id: int, side: str, units: int) 
     when that side is empty. The caller's own orders are left out: a match
     with oneself is a cancel, not a trade.
 
-    Not the market's extreme, which a buy used to bid: the cash check then
-    priced every unit at the most the market allows, and refused buys the
-    trader could afford.
+    Not the market's extreme: the cash check prices every unit at the limit, and
+    would refuse buys the trader can afford.
 
     The side must be named. This was the complement of buy rather than a
     test for sell, so a ``None`` side priced the order as the most aggressive
@@ -1096,11 +1094,8 @@ class Flexemarkets:
         cannot hold a socket open (see :class:`~fm.enums.OrderRoute`).
 
         An identity named here -- *account*, *email*, *password* -- replaces
-        the one in ``~/.fm/credential`` rather than overlaying it. Overlaying
-        signed a program in as someone else: a token in the file outranks a
-        password, so naming an account and email beside it was silently
-        ignored, and a robot meant for one participant traded as whoever owned
-        that machine's credential file. A part not named here is missing, not
+        the one in ``~/.fm/credential`` rather than overlaying it, so a program
+        never signs in as whoever owns the machine's credential file. A part not named here is missing, not
         borrowed from the file. ``~/.fm/endpoint`` and ``FM_API_URL`` still
         supply the endpoint when *endpoint* is not given.
         """
@@ -1289,9 +1284,7 @@ class Flexemarkets:
     def _renew_token(self, presented: str) -> bool:
         """Sign in again with the credentials this client was made with.
 
-        Tokens live 24 hours, so a robot that runs longer used to end the
-        first time it asked for anything after that, or loop on the refusal.
-        One sign-in renews it.
+        A token expires, and a robot may run for longer.
         False when this client holds no credentials (it was given a token) or
         the sign-in fails; the caller then answers with the refusal it had.
         ``presented`` is the header the refused request or stream connect
@@ -1519,11 +1512,8 @@ class Flexemarkets:
             # A caller who already holds a token has no account/email/password
             # to present, so signing in is not available: POSTing /tokens with
             # blanks is rejected -- the server answers 400 MESSAGE_NOT_READABLE
-            # for an empty password, which is what this used to send. Refreshing
-            # the token both validates it and returns the account and person
-            # behind it.
-            #
-            # Covered by a test.
+            # for an empty password. Refreshing the token both validates it and
+            # returns the account and person behind it.
             resp = self._exchange(
             "POST",
                 _v1(self._endpoint, "/tokens/refresh"),
@@ -1943,15 +1933,7 @@ class Flexemarkets:
     def sessions(self, marketplace_id: int) -> list[Session]:
         """The marketplace's sessions -- all of them.
 
-        There is no server-side filter. The route takes no session argument,
-        so the ``session_ids`` this used to accept was silently ignored: it
-        returned the whole history and looked like it had filtered. Filter the
-        result.
-
-        On ``GET /api/v1/marketplaces/{id}/sessions``, which answers with the
-        same fields as the V0 route it replaces -- verified against a running
-        server, not assumed -- and needs no ``format=application/json`` to
-        avoid HAL.
+        The server has no filter by session: filter the result.
         """
         url = _marketplace(self._endpoint, marketplace_id) + "/sessions"
         return [_parse_session(s) for s in _rows(_json(self._get(url)))]

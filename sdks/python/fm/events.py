@@ -534,14 +534,9 @@ class EventListener:
 
         # Sends the heartbeats this client promises.
         #
-        # It once promised them and never sent one. The CONNECT frame has always
-        # carried heart-beat:30000,30000 -- "I will send every 30s, send me
-        # one every 30s" -- and nothing here wrote to the socket again except
-        # SUBSCRIBE. The websockets library's own 20s ping kept the connection
-        # off the router's idle timer, so nothing broke visibly; but the
-        # advertisement was still a claim this client could not back, and a
-        # ping is not a STOMP heartbeat. Java fixed this first; Python and
-        # TypeScript advertised the same thing and were left behind.
+        # The CONNECT frame carries heart-beat:30000,30000: "I will send every
+        # 30s, send me one every 30s". The websockets library pings every 20s,
+        # but a ping is not a STOMP heartbeat.
         #
         # A daemon thread, so it can never hold the interpreter open.
         self._heartbeat_stop = threading.Event()
@@ -860,10 +855,8 @@ class EventListener:
 
                 if frame.command == "MESSAGE":
                     # A frame that cannot be read is reported and the next one
-                    # read. It used to raise out of this loop, which treats
-                    # anything that escapes as a dead stream: StreamDropped, a
-                    # full reconnect and a desk reseed, over one bad frame that
-                    # reconnecting cannot fix. Java reports it and carries on.
+                    # read. Anything that escapes this loop is taken for a dead
+                    # stream, and reconnecting cannot fix a bad frame.
                     try:
                         event = _parse_event(frame, self._log)
                         if isinstance(event, OrdersUpdate):

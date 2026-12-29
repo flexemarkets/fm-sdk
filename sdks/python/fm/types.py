@@ -157,10 +157,8 @@ class Holding:
     def __post_init__(self) -> None:
         """Positions are never None and always in market order.
 
-        They used to arrive in whatever order the server listed them, while
-        ``units()`` sorted on the way out -- so two reads of the same holding
-        disagreed about order, and two holdings of the same positions compared
-        unequal. Normalising once here means the question cannot be got wrong.
+        So two holdings of the same positions are equal, whatever order the
+        server listed them in.
         """
         self.securities = sorted(self.securities or [], key=lambda s: s.market_id)
 
@@ -186,16 +184,15 @@ def tick_round(value: int, minimum: int, maximum: int, tick: int) -> int:
     The server applies this rule twice, to price and to units, spelling it the
     same way both times: a value must lie within its bounds and satisfy
     ``(value - minimum) % tick``. So the grid is anchored at the *minimum*, not
-    at zero -- this used to subtract ``value % tick``, right whenever the floor
-    happens to be a multiple of the tick and wrong for the rest in a way that
-    yields a plausible number rather than an error.
+    at zero: with a floor of 110 and a tick of 25 the legal values are 110, 135,
+    160.
 
     The ceiling is the highest legal tick rather than ``maximum`` itself:
     clamping to the maximum lands off the grid when the range is not a whole
     number of ticks, which is the case this exists for.
 
     A tick of zero marks a fixed dimension -- the bounds are equal and there is
-    one legal value. It used to raise ZeroDivisionError.
+    one legal value.
     """
     if tick <= 0:
         return min(max(value, minimum), maximum)
@@ -311,9 +308,9 @@ class Market:
     # Time when the server does not say, as every market matched before
     # allocation rules.
     allocation_rule: str = "TIME"
-    # For a continuous market, whether it takes hidden and iceberg orders
-    #: a limit order there may name display_units, the units
-    # the book shows of it at a time. False when the server does not say, as no
+    # For a continuous market, whether it takes hidden and iceberg orders:
+    # a limit order there may name display_units, the units the book shows of
+    # it at a time. False when the server does not say, as no
     # market took them before.
     hidden_orders: bool = False
 
