@@ -2,17 +2,9 @@
 
 The language a manager writes in a `score` panel: one expression, or a table of
 named fields, evaluated per participant on the server. This page is the
-language as shipped in `fm-expr` (`sdks/java/fm-expr`). The class Javadoc on
-`fm.expr.Expression` and `fm.expr.Panel` is the authority; this page gathers it
-with the names fm-server puts in scope, which live in fm-server's
-`PanelEvaluator`, not here.
-
-Restored 2026-11-10 from `fm-administration/docs/PANEL-EXPRESSIONS.md`, which
-was removed on 2026-09-11 (`3e7d0fc`) along with the panels design docs it
-duplicated. Its language section had not survived anywhere else. The old
-draft's `%`, `and`/`or`/`not`, `pow`, `floor`, `ceil`, `dot`, `quad`, `at`,
-`lag`, `fmt`, `money`, `session.*` and `row.*` were specified but never built,
-so they are not here.
+language as `fm-expr` (`sdks/java/fm-expr`) evaluates it, with the names the
+server puts in scope. The Javadoc on `fm.expr.Expression` and `fm.expr.Panel`
+is the full reference.
 
 ## At a glance
 
@@ -48,19 +40,19 @@ A reference the scope cannot resolve is an evaluation error, never a default.
 A participant with no state row has no side, not a side of zero, and the panel
 says so.
 
-What fm-server puts in scope (`PanelEvaluator.values`):
+What the server puts in scope:
 
 | Name | What it is |
 |---|---|
 | `me.<field>` | this participant's own state. Never leaves the server. |
 | `mkt.<field>` | the session's study values, shared by every participant. A manager sets them in Market values; a view must declare the name. |
-| `now.cash`, `now.availableCash` | cash now, in cents |
+| `now.cash`, `now.availableCash` | cash now, at the marketplace's `cashDecimals` |
 | `now.units`, `now.available` | vectors, in market order |
 | `now.units.<SYM>`, `now.available.<SYM>` | one market, by symbol |
 | `now.pnl` | change in cash plus each market's change in units at its last trade, the figure the holdings panel shows |
 | `now.pnlPartial` | true when `now.pnl` left out a market with no trade to price it |
 | `open.cash`, `open.units`, `open.units.<SYM>` | the opening position. `initial.*` reads the same values. |
-| `book.last.<SYM>`, `book.bid.<SYM>`, `book.ask.<SYM>` | prices in cents, present only where the market has one |
+| `book.last.<SYM>`, `book.bid.<SYM>`, `book.ask.<SYM>` | prices at the market's `priceDecimals`, present only where the market has one |
 | `book.last`, `book.bid`, `book.ask` | vectors, present only when every market has that price |
 | `market.symbol`, `market.units`, `market.available`, `market.initial` (or `market.open`), `market.last`, `market.bid`, `market.ask` | the one market a score under a market is evaluated for |
 | `f.<id>` | an earlier field of the same panel |
@@ -95,8 +87,8 @@ parse error.
 
 Decimal throughout, never binary floating point. Addition, subtraction,
 multiplication, `min`, `max` and `round` are exact. Division, `exp`, `ln` and
-`sqrt` are carried at scale six, rounded half up. Whole cents in, whole cents
-out, unless something divided or took a root, a log or a power of e. Division
+`sqrt` are carried at scale six, rounded half up. Whole amounts in, whole
+amounts out, unless something divided or took a root, a log or a power of e. Division
 by zero is an error.
 
 ## Fields
@@ -119,22 +111,19 @@ Evaluation never throws. Each field becomes a value or an error, and a field
 whose input failed fails with it: a participant never sees a blank where a
 number should be, and never sees a number that is wrong.
 
-The panel's other options (`label`, `format`, `as`, and `when: halted`, which
-withholds the values while the session is open) are in fm-ui's
-`docs/CUSTOMIZED-TRADING-VIEW.md`, under Score.
+The panel also takes `label`, `format`, `as`, and `when: halted`, which
+withholds the values while the session is open.
 
 ## Where it runs
 
-Only on the server. fm-server's `PanelEvaluator` builds the scope from a
+Only on the server. It builds the scope from a
 holding, a state row, the study values and the book, and sends participants
 values only: never their state, and never the expression. Nothing is evaluated
 in the browser.
 
-`fm-expr` is a library rather than a class inside fm-server so that a study
-can evaluate the same expressions offline, when a settlement is re-rendered,
-and the live panel and the settlement are the same arithmetic by
-construction. That is the intent; as of 2026-11-10 fm-server is its only
-user, and no study in fm-robots depends on it yet.
+`fm-expr` is a library so that a study can evaluate the same expressions
+offline, when it works out what people are paid. The live panel and the
+settlement are then the same arithmetic.
 
 `Expression.parse` runs once, when a configuration is saved or loaded; the
 result is immutable and thread-safe. `references()` says what a scope must
@@ -161,9 +150,6 @@ validates without saving.
 
 ## Adding to it
 
-The list is closed rather than current: a construct gets in when an existing
-study or a written-down customer requirement needs it, and the requirement is
-recorded beside it in `Expression`'s Javadoc. The last additions were `exp`,
-`ln`, `min`, `max`, `round` and `sqrt`, for instructors scoring a
-state-contingent payment without writing a robot (Utah's MVO study, Smith 62,
-Cambridge; `CUSTOMER-VALUE-ROADMAP.md` item 47 in fm-administration).
+The list is closed. A construct is added when an experiment cannot be written
+without it. To ask for one, [open an issue](https://github.com/flexemarkets/fm-sdk/issues)
+that describes the experiment.
