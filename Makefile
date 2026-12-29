@@ -9,7 +9,7 @@ VERSION := $(shell cat VERSION)
        check-fixtures check-fixtures-live \
        install-python install-typescript install-java install-mcp \
        build-python build-typescript build-java \
-       check-release-workflow check-parity check-spec sync-spec check-vulnerabilities check-sdks check-python check-typescript check-java check-mcp \
+       check-hygiene check-release-workflow check-parity check-spec sync-spec check-vulnerabilities check-sdks check-python check-typescript check-java check-mcp \
        build-release build-release-java build-release-python build-release-typescript \
        test-python test-typescript test-java \
        ticker-python ticker-typescript ticker-java first-robot-python first-robot-typescript \
@@ -33,15 +33,19 @@ check: check-sdks check-mcp
 
 # Known vulnerabilities, from OSV, in what each SDK ships with at the versions
 # built and tested here. Needs the network, so it is not in check-sdks (and CI):
-# fm-release --sdk publish runs it against the release tree.
+# a release runs it against the release tree.
 check-vulnerabilities:
 	$(PYTHON) scripts/check-vulnerabilities.py
 
 # Everything that gates a publish, which is everything but the MCP server --
 # that is a local tool, in no publish target, and a missing venv for it must
 # not stand between a fix and a registry.
-check-sdks: check-release-workflow check-parity check-spec check-fixtures check-python check-typescript check-java \
+check-sdks: check-hygiene check-release-workflow check-parity check-spec check-fixtures check-python check-typescript check-java \
        test-python test-typescript test-java check-quickstarts
+
+# What a public repository should not say. No toolchain needed.
+check-hygiene:
+	$(PYTHON) scripts/check-hygiene.py
 
 # The release workflow's npm step skips a version npm already has (a re-run
 # after a partial publish), and "view" stays where the View -> Desk rename once

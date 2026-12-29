@@ -7,6 +7,15 @@ on:
     branches: [main]
 
 jobs:
+  hygiene:
+    name: What a public repository should not say
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check
+        run: python3 scripts/check-hygiene.py
+
   python:
     name: Python SDK
     runs-on: ubuntu-latest
