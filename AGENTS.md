@@ -2,9 +2,7 @@
 
 Three SDKs — Java, Python, TypeScript — for one API. They are **hand-written,
 not generated**, so every type, method and behaviour is declared three times and
-nothing in the language keeps the copies honest. Most of the bugs this repo has
-had were one SDK drifting from the other two, or all three agreeing on something
-the server never promised.
+nothing in the language keeps the copies the same.
 
 ## The one rule
 
@@ -48,8 +46,8 @@ dirty build and `mvn -q` both report a false zero.
 | static surface | the same functions and constants on `Decimals`, the one place an amount becomes decimal text and back |
 
 It cannot tell you the three are *right* — only that they say the same thing.
-Being wrong together is this repo's most expensive failure mode and no
-cross-SDK comparison can see it. That is what the fixtures are for.
+No cross-SDK comparison can see all three being wrong together. That is what the
+fixtures are for.
 
 ## Fixtures: add once, all three run it
 
@@ -70,13 +68,11 @@ breaks nothing is one nobody will maintain.
 ## Fixtures are held to fm-server's spec
 
 `sdks/contract/openapi.json` is fm-server's OpenAPI spec of the V1 API,
-generated from the routes and mapper it serves with (fm-server's
-`OpenApiContractTest`); `sdks/contract/SOURCE` names the commit it came from.
+generated from the routes it serves; `sdks/contract/SOURCE` names the commit it came from.
 `scripts/check-spec.py`, run by `make check`, holds every case in
 `routes/routes.json` (path, query, JSON body, answer) and every wire fixture
 (by the route it was captured from, else its `type`) to it. A fixture the spec
-refuses stands for an answer the server does not give, and all three SDKs were
-being tested against it.
+refuses stands for an answer the server does not give.
 
 - `make sync-spec FM_SERVER=../fm-server` takes the spec committed in that
   checkout. Sync from the fm-server a release targets, before the release.
@@ -86,9 +82,7 @@ being tested against it.
 
 ## Understand the order model before touching order code
 
-Read **[docs/ORDER-MODEL.md](docs/ORDER-MODEL.md)** first, and the canonical
-[Order Data Format](https://github.com/adhocmarkets/fm-ui/blob/main/src/assets/docs/ORDERS-CSV.md)
-it points at. The API does not send trades, it sends orders that refer to other
+Read **[docs/ORDER-MODEL.md](docs/ORDER-MODEL.md)** first. The API does not send trades, it sends orders that refer to other
 orders by id, and the reconstruction rules are not guessable. In particular:
 
 - `consumer` holds three states in one field — `null`, `0`, and a real id. A
@@ -98,6 +92,13 @@ orders by id, and the reconstruction rules are not guessable. In particular:
 - Which side of a match was resting is `OrderUtils.isResting`, not "the lower
   id". They agree until an order is split, which is where it matters.
 
+## What does not belong here
+
+This repository is public. Leave out names of customers and people, incidents,
+links to private repositories, and issue numbers of any repository but this one.
+State the constraint, not the story of how it was found. `make check-hygiene`,
+part of `make check`, looks for the ones a pattern can find.
+
 ## Publishing
 
 A tag matching `v*.*.*` pushed to the repository publishes to **PyPI, npm and
@@ -105,18 +106,17 @@ Maven Central** — `.github/workflows/release.yml`. There is no staging step an
 no undo. Do not create or push a tag as part of ordinary work.
 
 Each minor release adds a section at the top of `docs/UPGRADING.md`, headed
-`## x.y: from x.(y-1).x`. `fm-release --sdk publish` refuses a minor without one.
+`## x.y: from x.(y-1).x`. A minor without one is not published.
 
 `make check-vulnerabilities` asks OSV about every package the three SDKs ship
-with, at the versions built and tested here, and `fm-release --sdk publish`
-refuses a release tree it fails for. 0.22.0 shipped Jackson 3.1.5 six weeks
-after seven CVEs against it were published: nothing here was looking.
+with, at the versions built and tested here. A release it fails for is not
+published.
 
 ## Two habits this codebase expects
 
 - **No compatibility shims.** 0.1.0 removed accreted API on purpose;
   re-adding it under another name puts it back. See `docs/UPGRADING.md`, 0.1.
 - **No test that cannot fail.** If you fix something, the test you add should
-  fail against the code you just changed. Several bugs here survived for years
-  under tests that passed either way — a cancel that removed twice, under a test
-  using a single one-unit order where removing twice and once look identical.
+  fail against the code you just changed. A test of a
+  cancel that uses one one-unit order cannot tell removing once from removing
+  twice.
