@@ -57,10 +57,8 @@ if grep -q "^publish" "$TMP/log"; then ok "a new version is published"; else bad
 # check-publish.sh reads the release record: v<version>, and fm-spi-v<n> or
 # fm-expr-v<n> whenever those ship in the bundle. actions/checkout fetches one
 # commit and no other tags unless told to, so a job with a bare checkout
-# reports "no such tag" for a tag that is there. 0.6.0 was the first release to
-# ship fm-spi since the gate learned to check its tag: the gate job passed, the
-# Java job's own check failed on fm-spi-v0.0.14, and npm and PyPI had already
-# published.
+# reports "no such tag" for a tag that is there. It would fail after
+# npm and PyPI had published.
 missing=$(python3 - .github/workflows/release.yml <<'PY'
 import re, sys
 text = open(sys.argv[1]).read()

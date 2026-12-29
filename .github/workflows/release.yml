@@ -169,16 +169,14 @@ jobs:
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
           gpg-passphrase: GPG_PASSPHRASE
 
-      # The runner's own Maven is not the one this bundle was ever good under.
-      # ubuntu-24.04 moved to Maven 3.10.0, whose staging install leaves the
+      # The runner's own Maven does not produce a bundle Central accepts.
+      # ubuntu-24.04 has Maven 3.10.0, whose staging install leaves the
       # local-repository bookkeeping -- com/flexemarkets/fm-sdk/
       # maven-metadata-local.xml and 0.x.y/_remote.repositories -- in
       # central-staging, and central-publishing zips that directory whole.
       # Central then refuses every bundle with "Bundle has content that does
-      # NOT have a .pom file: com/flexemarkets/fm-sdk". 0.3.4, 0.4.0 and 0.5.0
-      # all failed that way here, and all three went up from a desktop on
-      # 3.9.16, whose bundle carries only the artifacts. Built at v0.5.0 under
-      # both, the difference is exactly those two files.
+      # NOT have a .pom file: com/flexemarkets/fm-sdk". 3.9.16's
+      # bundle carries only the artifacts.
       - name: Use Maven 3.9.16
         env:
           MAVEN_VERSION: "3.9.16"
@@ -232,15 +230,11 @@ jobs:
           # The question this job exists to answer is "did the release land",
           # and mvn's exit code does not answer it. The publish plugin blocks
           # until the portal reports PUBLISHED, so a slow queue fails a build
-          # whose artifacts have already shipped -- 0.1.3 went out that way,
-          # and took the GitHub Release job down with it as a skipped
-          # dependency. So: run it, and if it goes red, ask Central.
+          # whose artifacts have already shipped, and the GitHub Release job is
+          # skipped with it. So: run it, and if it goes red, ask Central.
           #
           # -pl keeps the ticker example out of the reactor, as `make
-          # publish-java` does. It was added believing the ticker ending the
-          # reactor put the staging bookkeeping in the bundle; 0.5.0 went out
-          # without the ticker and was refused the same way. The cause was the
-          # runner's Maven 3.10.0 -- see "Use Maven 3.9.16" above.
+          # publish-java` does.
           set +e
           mvn -B deploy -P release --file sdks/java/pom.xml -pl '!examples/ticker'
           STATUS=$?
@@ -271,11 +265,9 @@ jobs:
           echo "append-only, and a partially landed version cannot be replaced, only renumbered."
           exit $STATUS
 
-      # 0.3.4's bundle was refused twice with "Bundle has content that does NOT
-      # have a .pom file: com/flexemarkets/fm-sdk", while the same tag built
-      # locally passed the portal's validation. The log names only the files
-      # staged, not what went into the zip, so a refusal could not be read.
-      # Keep the zip and print its listing whatever the outcome.
+      # The log names only the files staged, not what went into the zip, so a
+      # refusal by Central could not be read from it. Keep the zip and
+      # print its listing whatever the outcome.
       - name: List the bundle uploaded to Central
         if: always()
         run: |

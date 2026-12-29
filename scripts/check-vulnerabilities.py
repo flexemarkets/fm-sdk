@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
 """check-vulnerabilities.py -- refuse a release that ships a known-vulnerable dependency.
 
-fm-sdk 0.22.0 went to Maven Central on 2026-11-14 depending on Jackson 3.1.5,
-six weeks after seven advisories against it were published (2026-09-28 to
-10-01), and mvnrepository.com flagged the release. Nothing here could have
-seen it: the repo had no Dependabot configuration, and GitHub's dependency
-graph lists jackson-databind with no version at all, because the version
-comes from a BOM import -- so no alert could match it. CI checked nothing.
+GitHub's dependency graph lists jackson-databind with no version, because the
+version comes from a BOM import, so no Dependabot alert can match it. This check
+does not depend on the graph.
 
 This lists what each SDK ships with, at the versions it was built and tested
 against, and asks OSV (https://osv.dev) about each:
@@ -20,9 +17,7 @@ npm and PyPI consumers resolve the declared ranges themselves, so for those
 two this checks the versions the release was tested with, not every version a
 consumer may get.
 
-It fails closed: an OSV it cannot reach is a refusal, not a pass, because a
-gate that waves a release through when it knows nothing is how this was
-missed. `fm-release --sdk publish --skip-vulnerability-check` is the way past.
+It fails closed: an OSV it cannot reach is a refusal, not a pass.
 
 Usage: scripts/check-vulnerabilities.py [--root DIR] [--osv URL]
 Exit:  0 no known vulnerabilities; 1 some, or OSV could not be asked

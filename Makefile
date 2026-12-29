@@ -63,9 +63,9 @@ check-parity:
 check-spec:
 	$(PYTHON) scripts/check-spec.py
 
-# Copy fm-server's spec (generated and held to the server by its
-# OpenApiContractTest) and record the commit it came from. Takes the committed
-# file, so FM_SERVER should be a checkout of the fm-server a release targets.
+# Copy fm-server's spec, which it generates from its own routes, and record the
+# commit it came from. Takes the committed file, so FM_SERVER should be a
+# checkout of the fm-server a release targets.
 FM_SERVER ?= ../fm-server
 sync-spec:
 	mkdir -p sdks/contract
@@ -203,9 +203,7 @@ ticker-java:
 # and the build exits 1, which invites a re-run that cannot work against an
 # append-only registry.
 #
-# Twice now: fm-sdk 0.1.0 (deployment 1bf80d6b) and 0.1.1 (e0ce3bfb). The
-# ticker pom carries <skipPublishing>true</skipPublishing> from the first
-# occurrence, and it is present in the effective pom under -P release, so it
+# The ticker pom's <skipPublishing>true</skipPublishing> is not enough: it
 # governs the module's own artifacts and not the aggregate publish -- which
 # excludeArtifacts had already dealt with ("No files to stage for artifact").
 # Keeping the module out of the reactor is the lever that acts on the upload
@@ -232,13 +230,8 @@ publish-expr: check-sdks check-publish-expr
 # MCP server
 # ---------------------------------------------------------------------------
 
-# mcp is pinned below 2. The dependency was unpinned, so a fresh venv picked
-# up 2.0.0, which renamed FastMCP to MCPServer under mcp.server.mcpserver and
-# broke server.py's import -- the failure looked like a missing venv rather
-# than an API change, which is what an unpinned major buys you.
-#
-# Porting server.py to the 2.x API is real work and unrelated to the SDK
-# itself: mcp-server is a local tool and is in no publish target.
+# mcp is pinned below 2: 2.0.0 renamed FastMCP to MCPServer, which server.py
+# does not use yet. mcp-server is a local tool and is in no publish target.
 install-mcp:
 	cd mcp-server && $(PYTHON) -m venv .venv && .venv/bin/pip install --upgrade pip && .venv/bin/pip install -q -e ../sdks/python "mcp[cli]<2"
 
@@ -257,28 +250,20 @@ mcp-server:
 # and leaves it unusable on the other. check-publish verifies every credential
 # and every registry's view of this version before the first byte is sent.
 #
-# npm goes FIRST, and the order is load-bearing. It is the only registry that
-# can stop and ask a human something -- a 2FA one-time password -- and when it
-# ran second, 0.0.9 was already live on PyPI by the time it refused. PyPI is
-# append-only, so that version was burned there and unusable everywhere else.
-# Put the registry that can demand interaction where a refusal costs nothing.
-# build-release comes between the gate and the first upload, and that order is
-# the whole point. check-publish asks whether the credentials and the registries
-# will accept a release; it does not ask whether one can be built. Those are
-# different questions, and 0.1.0 answered them in the wrong order: npm and PyPI
-# published, then the Java build failed, and both uploads were already
-# permanent. Every failure that only appears under `-P release` -- javadoc,
-# gpg signing, the publishing plugin itself -- was undiscoverable until after
-# two registries were committed.
+# npm goes first. It is the only registry that can stop and ask for something,
+# a one-time password, and a refusal before the other two uploads costs nothing.
+#
+# build-release comes between the gate and the first upload. check-publish asks
+# whether the credentials and the registries will accept a release; it does not
+# ask whether one can be built, and some failures appear only under
+# `-P release`: javadoc, gpg signing, the publishing plugin itself.
 #
 # So: build all three exactly as they will be published, then upload. A build
 # failure now costs nothing.
 publish: check-sdks check-publish build-release publish-typescript publish-python publish-java
 
 # Every publish target carries its own gate as well, because each is also run
-# on its own -- and when only the aggregate was gated, `make publish-python`
-# and `make publish-typescript` put 0.0.7 on PyPI and npm with nothing checked.
-# A gate that one target can walk around is not a gate.
+# on its own.
 #
 # Running `make publish` therefore checks a registry twice: once up front via
 # check-publish, once at its own target. That is a handful of HTTP requests,
@@ -295,10 +280,8 @@ publish: check-sdks check-publish build-release publish-typescript publish-pytho
 # every publish target gates on check-sdks: for most of this repo, build-release
 # proves the artifact assembles and nothing about whether it works.
 #
-# Nor did anything here compare the three SDKs to each other, which is how
-# 0.1.1 reached Maven Central, PyPI and npm with server() fixed in Java and
-# unchanged in the other two. check-parity and the fixtures both live in
-# check-sdks, and a registry cannot be un-published.
+# Nor does it compare the three SDKs to each other: check-parity and the
+# fixtures both live in check-sdks.
 build-release: build-release-java build-release-python build-release-typescript
 	@echo "build-release: all three artifacts built; nothing uploaded"
 
@@ -373,9 +356,7 @@ endif
 	@# MCP server
 	sed -i 's|^version = ".*"|version = "$(V)"|' mcp-server/pyproject.toml
 	@# The Java README's dependency snippet. Marked rather than matched
-	@# loosely, because a bare version number appears in prose too. It said
-	@# 0.0.4 while Central was on 0.0.12 -- eight releases of drift, because
-	@# nothing moved it and nothing failed when it was wrong.
+	@# loosely, because a bare version number appears in prose too.
 	sed -i 's|<version>[^<]*</version><!-- fm-readme-version -->|<version>$(V)</version><!-- fm-readme-version -->|' \
 		sdks/java/README.md
 	sed -i 's|fm-sdk:[^"]*") // fm-readme-version|fm-sdk:$(V)") // fm-readme-version|' \
@@ -405,7 +386,7 @@ spi-version:
 		| sed 's|<version>\(.*\)</version>.*|\1|'
 
 # The evaluator is on its own line for the same reason: it is the arithmetic
-# that pays people, consumed by fm-server and fm-robots, and a change to it is
+# that pays people, used for the live panel and the settlement, and a change to it is
 # a release someone reviews rather than a passenger on a client release.
 set-expr-version:
 ifndef V

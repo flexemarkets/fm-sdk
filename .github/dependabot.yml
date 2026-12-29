@@ -1,19 +1,12 @@
 # Dependabot version updates for fm-sdk.
 #
-# fm-sdk had none until 2026-11-16: 0.22.0 went to Maven Central with Jackson
-# 3.1.5, six weeks after seven advisories against it, and nothing here was
-# looking. fm-server, fm-ui, fm-robots and fm-robots-server all had a config;
-# this repo was split out without one.
-#
 # Minor and patch bumps are grouped into one weekly PR per ecosystem, and majors
-# come separately, because every PR runs CI on the org's Actions allowance.
+# come separately, because every PR runs CI.
 #
 # Jackson is ignored on purpose. Its version is Spring Boot's, not ours (see
-# the jackson-bom comment in sdks/java/pom.xml): fm-server runs whatever Boot
-# manages, and an SDK built against a newer Jackson is tested against one its
-# largest consumer never runs. It moves when fm-server's Boot does. What keeps
-# it from sitting on a vulnerable version is `make check-vulnerabilities`,
-# which fm-release --sdk publish runs, not this file.
+# the jackson-bom comment in sdks/java/pom.xml), so it moves when Boot's managed
+# version does. What keeps it from sitting on a vulnerable version is
+# `make check-vulnerabilities`, which every release runs, not this file.
 version: 2
 updates:
   - package-ecosystem: maven

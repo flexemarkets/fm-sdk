@@ -52,18 +52,9 @@ TYPESCRIPT = [TYPESCRIPT_SRC / "types.ts",
               TYPESCRIPT_SRC / "trades.ts"]
 
 # What a full run compares. A list of modules cannot notice a type that moves
-# out of one of them: ApiRoot went to the private _hal module and the run
-# dropped from eighteen shared types to seventeen and still printed ok. Java
-# had already taught this once -- three types moved to fm.internal and vanished
-# from the comparison -- and rglob fixed it there, which a wire/not-wire split
-# rules out here. So the count is the guard, and lowering it is an edit someone
-# has to make on purpose. It went 18 -> 19 when Trade was added to all three,
-# and 20 -> 23 with Widget, WidgetPush and WidgetTarget (the floor had stayed at
-# 19 when ParticipantState made it 20). 23 -> 22 in 0.4.0, on purpose: ApiRoot
-# went from all three when the SDKs stopped reading the HAL root, and the
-# _hal and hal modules that held it went with it. 22 -> 28 with MarketplaceRobot,
-# RobotManifest, RobotParameters, RobotParameter, RobotParameterConfig and
-# RobotParameterControl.
+# out of one of them: it leaves the comparison, and the run still prints ok.
+# So the count is the guard, and lowering it is an edit someone
+# has to make on purpose.
 EXPECTED_SHARED = 28
 
 # Divergences that are intended. Each needs a reason, so that adding one is a
@@ -226,11 +217,8 @@ def camel(name: str) -> str:
 # --- method surface ---------------------------------------------------------
 #
 # The type check above compares what crosses the wire. It says nothing about
-# what a caller can call, which is where the three SDKs actually drifted: by
-# 0.1.0 Java had submitMarket and subscribe that neither other SDK had, Python
-# had is_manager and has_role that Java did not, and TypeScript had neither
-# isManager nor a typed conflict. Five gaps, none of which the field check
-# could see.
+# what a caller can call, which is where three SDKs drift: a method one has and
+# another lacks is a gap the field check cannot see.
 
 # Flexemarkets itself as well as the roles: since the A1 split it declares only
 # connect() and close(), but those are surface too -- and reading the roles
@@ -864,12 +852,8 @@ def check_methods(verbose: bool) -> list[str]:
 # __all__, TypeScript's index.ts. Everything above this compares things that
 # exist; this compares whether a caller can reach them.
 #
-# It exists because 0.2.0's simplifications landed in Java alone and nothing
-# noticed. Java deleted isBuy/isSell/isCancel/isLimit as redundant with the
-# enums and moved contra onto OrderSide; TypeScript still exports all five.
-# Every other check in this file passed throughout, because a name that is
-# exported by one SDK and not another is not a wire field, a client method, a
-# read-side member or a failure -- it falls through all four.
+# A name exported by one SDK and not another is not a wire field, a client
+# method, a read-side member or a failure, so no other check here sees it.
 
 # Java spells an exception what the other two spell an error.
 def _export_concept(name: str) -> str:

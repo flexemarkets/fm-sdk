@@ -12,22 +12,20 @@
 # evidence must not wave the deploy through.
 #
 # The checks are per-registry because the publish targets are. `make
-# publish-java` must not be blocked by a missing npm login — and, the failure
-# that prompted this, must not be *unblocked* merely because the only gate hung
-# off the aggregate `publish` target. 0.0.7 went live on npm and PyPI through
-# their individual targets with nothing checked at all, for exactly that reason.
+# publish-java` must not be blocked by a missing npm login, and
+# must not be *unblocked* because the only gate is on the aggregate `publish`
+# target.
 #
 # `all` additionally serves the aggregate `publish` target, which has to know
 # every registry will accept before the first byte is sent to any of them.
 #
 # The checks ask whether publishing can proceed UNATTENDED, not merely whether
-# a credential exists. 0.0.9 taught that distinction: `npm whoami` succeeded,
-# the gate passed, and `npm publish` then stopped for a two-factor one-time
-# password that make could not answer -- by which point PyPI had already
-# uploaded, and PyPI is append-only. A credential that will pause for a human
+# a credential exists. `npm whoami` succeeds under two-factor auth, and
+# `npm publish` then stops for a one-time password that make cannot answer. A
+# credential that will pause for a human
 # is not a credential this can publish with.
 #
-# `make publish` now runs npm first for the same reason: it is the only
+# `make publish` runs npm first for the same reason: it is the only
 # registry that can demand interaction, so a refusal there costs nothing.
 #
 # fm-sdk and fm-spi are on separate version lines but ship through one reactor
@@ -37,19 +35,11 @@
 #
 # A release must also be recorded in git before it is uploaded. The registries
 # are append-only but git is not append-only in the same way: a tag can be
-# added later, so the omission is quiet and stays quiet. That is not
-# hypothetical: 0.0.7 through 0.0.12 shipped untagged and the commit each was
-# built from had to be recovered afterwards by reading `chore:` messages and
-# diffing poms. Those tags have since been back-filled -- every published
-# version has one, so the history is whole and this paragraph is a record of
-# why the check exists rather than a description of the present. Those six went
-# out through the local `make publish` path, which is what this was written for.
+# added later, so the omission is quiet and stays quiet. So the
+# check requires the tag.
 #
-# It is no longer only that path. The Release workflow publishes all three
-# registries on a tag push, and for a long time ran none of this — so the
-# careful ordering below was reachable only by the person who chose to type
-# `make publish`, and bypassed entirely by the tool that pushes tags. It runs
-# here now, in two parts, because CI holds its credentials differently:
+# The Release workflow publishes all three registries on a tag push and runs
+# this in two parts, because CI holds its credentials differently:
 #
 #   --no-credentials   the release record and the registry availability, which
 #                      are facts about git and the registries and true in any
@@ -159,11 +149,9 @@ check_npm_credentials() {
         return
     fi
 
-    # Being logged in is not the same as being able to publish, and the gap
-    # between them is what half-published 0.0.9. `npm whoami` succeeds under
-    # two-factor auth; `npm publish` then stops and demands a one-time
-    # password, which a script cannot answer. PyPI had already uploaded by
-    # then, and PyPI is append-only.
+    # Being logged in is not the same as being able to publish, so
+    # `npm whoami` is not enough: under two-factor auth `npm publish` stops and
+    # demands a one-time password, which a script cannot answer.
     #
     # An automation token is exempt -- it publishes without an OTP by design --
     # but nothing in the CLI distinguishes one from a login token, so that case
@@ -301,7 +289,7 @@ check_release_tag() {
 
     if ! git -C "$ROOT" rev-parse -q --verify "refs/tags/$tag" >/dev/null 2>&1; then
         fail "$tag" "no such tag"
-        hints+=("git: tag the release commit first — git tag -a $tag -m \"$what $version\" && git push origin $tag. fm-sdk 0.0.7 through 0.0.12 once shipped without one and had to be reconstructed afterwards from release messages and pom diffs; they are tagged now, and this check is what keeps that true.")
+        hints+=("git: tag the release commit first — git tag -a $tag -m \"$what $version\" && git push origin $tag. A version published without its tag cannot be traced to its source.")
         return
     fi
 
@@ -384,11 +372,10 @@ excluded_artifacts() {
 # line and the two are not required to agree.
 #
 # The exclusion is consulted here for the same reason check_java_version
-# consults it. Under TARGET=all both run, and this one used to fail the release
-# for fm-spi 0.0.11 being on Central -- which is true, expected, and precisely
-# why the pom holds it back. The run then printed both "excluded from this
-# release by the pom" and "already published" about the same artifact, and
-# refused. A gate that contradicts itself teaches people to pass --force.
+# consults it. Under TARGET=all both run, and this one would fail the release
+# for an fm-spi already on Central -- which is true, expected, and precisely
+# why the pom holds it back.
+#
 # fm-expr is checked exactly as fm-spi is, and for the same reasons: its own
 # version line, its own tag, and the pom's exclusion list consulted so a run
 # never both holds an artifact back and refuses the release for it.
@@ -505,10 +492,8 @@ echo ""
 
 # A part-way release is a state to finish, not a mistake to puzzle over.
 #
-# 0.1.0 published to npm and PyPI and then failed on the Java build. Re-running
-# `make publish` reported npm as already taken, which reads like the whole
-# release having failed -- and the append-only registries mean the only way
-# forward was the one target still outstanding. Nothing said which.
+# When a release reaches some registries and not others, the only way forward is
+# the targets still outstanding, so say which they are.
 if (( ${#done_registries[@]} )) && [[ "$TARGET" == "all" ]]; then
     remaining=()
     for t in typescript:npm python:pypi java:java; do

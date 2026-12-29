@@ -2,8 +2,7 @@
 """Hold the route fixtures and the wire fixtures to fm-server's OpenAPI spec.
 
 check-parity.py proves the three SDKs agree with each other; nothing in it can
-notice all three being wrong together, which is the failure this repo has had
-(``_embedded.orderDtoes``). The route fixtures say where each client call goes
+notice all three being wrong together. The route fixtures say where each client call goes
 and what answers it, and every SDK runs every case -- so a fixture that fits
 the server's own description of its API holds all three SDKs to the server at
 once.
@@ -11,7 +10,7 @@ once.
 ``sdks/contract/openapi.json`` is fm-server's, copied by ``make sync-spec``
 with the commit it came from in ``sdks/contract/SOURCE``. fm-server generates
 it from its routes and Jackson's view of its shapes and fails its build when it
-drifts (OpenApiContractTest), so the spec is what the server serves, not what
+drifts, so the spec is what the server serves, not what
 someone remembers it serving.
 
 What is checked, for each request in ``sdks/fixtures/routes/routes.json``:
