@@ -176,8 +176,7 @@ function trade(m: Market, restingId: number, aggressorId: number, price: number)
 
 test("each tape is seeded from its own market's read", async () => {
   // Read for every market at once, a busy market's legs filled the shared
-  // limit and a quiet market's tape came up empty though it had traded
-  // (fm-server#1029).
+  // limit and a quiet market's tape came up empty though it had traded.
   const busy = market(1, "BUSY");
   const quiet = market(2, "QUIET");
   const legs = [...trade(busy, 101, 102, 500), ...trade(quiet, 11, 12, 700)];
@@ -977,7 +976,7 @@ test("a pause keeps the book", async () => {
 });
 
 test("a close keeps the tape", async () => {
-  // A closed session's trades happened; what a close empties is the book (as fm-ui#858).
+  // A closed session's trades happened; what a close empties is the book.
   const alpha = market(1, "ALPHA");
   const fake = new FakeClient([alpha], snapshot([], 4), snapshot(trade(alpha, 101, 102, 577), 4));
   const desk = await DefaultDesk.open(asClient(fake), MP);
@@ -991,7 +990,7 @@ test("a close keeps the tape", async () => {
 });
 
 test("a new session starts with an empty tape", async () => {
-  // The last session's trades are not this one's (as fm-ui#762).
+  // The last session's trades are not this one's.
   const alpha = market(1, "ALPHA");
   const fake = new FakeClient([alpha], snapshot([], 4), snapshot(trade(alpha, 101, 102, 577), 4));
   const desk = await DefaultDesk.open(asClient(fake), MP);

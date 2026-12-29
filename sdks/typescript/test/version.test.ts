@@ -1,5 +1,5 @@
 /**
- * The User-Agent names the version installed, not 0.0.0 (fm-server#1012).
+ * The User-Agent names the version installed, not 0.0.0.
  *
  * The version used to come from the repository's VERSION file, three levels
  * above the module. That file exists only in a checkout: installed from npm,

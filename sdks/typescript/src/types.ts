@@ -70,7 +70,7 @@ export interface Security {
   /**
    * Whether the holder's orders may rest in this market: false in a dealer
    * market for one who only takes, whose every LIMIT order the server makes
-   * immediate or cancel (fm-server#1108). True when the response did not say,
+   * immediate or cancel. True when the response did not say,
    * as from a server older than the right. Optional so positions built by
    * hand need not name it; absent is true.
    */
@@ -83,7 +83,7 @@ export interface Assets {
   name: string | null;
   cash: number;
   securities: Security[];
-  /** The credit line (fm-server#1129): how far below zero cash may go; null or absent is none. */
+  /** The credit line: how far below zero cash may go; null or absent is none. */
   creditLimit?: number | null;
 }
 
@@ -185,7 +185,7 @@ export interface Holding {
   cash: number;
   availableCash: number;
   securities: Security[];
-  /** The cash the session opened with; null when the response did not say (fm-robots#472). */
+  /** The cash the session opened with; null when the response did not say. */
   initialCash: number | null;
   /**
    * Cash a manager's adjustments gave (+) or took (-), net, since the open:
@@ -193,7 +193,7 @@ export interface Holding {
    * `cash - initialCash - adjustedCash`. As `Security.adjustedUnits`.
    */
   adjustedCash?: number | null;
-  /** The credit line the allotment gave (fm-server#1129); null when the response did not say. */
+  /** The credit line the allotment gave; null when the response did not say. */
   initialCreditLimit?: number | null;
   /** The change adjustments made to the line, net; the line is the sum, as `creditLine()`. */
   adjustedCreditLimit?: number | null;
@@ -221,7 +221,7 @@ export function orderedSecurities(securities: Security[] | null | undefined): Se
   return [...(securities ?? [])].sort((a, b) => a.marketId - b.marketId);
 }
 
-/** The credit line as it stands (fm-server#1129): the allotment's and the changes to it; 0 is none. */
+/** The credit line as it stands: the allotment's and the changes to it; 0 is none. */
 export function creditLine(holding: Holding): number {
   return (holding.initialCreditLimit ?? 0) + (holding.adjustedCreditLimit ?? 0);
 }
@@ -318,12 +318,12 @@ export interface Market {
    * the earlier first; {@link MARKET_ALLOCATION_PRO_RATA}, each in proportion
    * to its units; or {@link MARKET_ALLOCATION_SIZE}, the largest first. Better
    * prices always fill first. Time when the server does not say, as every
-   * market matched before fm-server#1110.
+   * market matched before allocation rules.
    */
   allocationRule: string;
   /**
    * For a continuous market, whether it takes hidden and iceberg orders
-   * (fm-server#1111): a limit order there may name `displayUnits`, the units
+   *: a limit order there may name `displayUnits`, the units
    * the book shows of it at a time. False when the server does not say, as no
    * market took them before.
    */
@@ -334,7 +334,7 @@ export const MARKET_MECHANISM_CONTINUOUS = "CONTINUOUS";
 export const MARKET_MECHANISM_CALL = "CALL";
 /**
  * The market trades against a house that prices it on the logarithmic
- * market scoring rule (fm-server#1109): every order fills at once, a unit at
+ * market scoring rule: every order fills at once, a unit at
  * a time at each unit's price on the curve, as far as its limit allows, and
  * the rest is cancelled. Nothing rests; {@link MarketCurve} shows the prices
  * where a book would be.
@@ -358,7 +358,7 @@ export const MARKET_RATIONING_PRO_RATA = "PRO_RATA";
 export const MARKET_RATIONING_RANDOM = "RANDOM";
 /**
  * At one price in a continuous market, the earlier order fills first, the
- * last in part: how every market matched before fm-server#1110.
+ * last in part: how every market matched before allocation rules.
  */
 export const MARKET_ALLOCATION_TIME = "TIME";
 /**
@@ -763,12 +763,12 @@ export const OrderSide = {
 export type OrderType = "LIMIT" | "CANCEL";
 
 /**
- * How long what a limit order does not trade at once may rest (fm-server 4.30,
- * fm-server#1035). `GTC`, good till cancelled: the rest rests, as every order
- * did before. `IOC`, immediate or cancel: whatever crosses trades and the
- * exchange cancels the rest. `FOK`, fill or kill: every unit trades at once, or
- * the order is refused and nothing is written. A marketplace takes only the
- * values its manager lists; without a list, `GTC` alone.
+ * How long what a limit order does not trade at once may rest (fm-server 4.30).
+ * `GTC`, good till cancelled: the rest rests, as every order did before. `IOC`,
+ * immediate or cancel: whatever crosses trades and the exchange cancels the
+ * rest. `FOK`, fill or kill: every unit trades at once, or the order is refused
+ * and nothing is written. A marketplace takes only the values its manager
+ * lists; without a list, `GTC` alone.
  */
 export type TimeInForce = "GTC" | "IOC" | "FOK";
 
@@ -791,7 +791,7 @@ export function toTimeInForce(value: string | null | undefined): TimeInForce | n
  * go as `POST .../orders/batch`, one request in flight; those sent while it is
  * out wait, and go together as the next. For a caller that cannot hold a
  * socket open. One route for the client's life, so its orders never take two
- * routes and overtake each other on the way (docs/SUBMIT-RATE.md, section 5).
+ * routes and overtake each other on the way (docs/SUBMIT-RATE.md, "Over REST").
  */
 export type OrderRoute = "SOCKET" | "REST";
 
@@ -874,7 +874,7 @@ export interface Order {
   averagePrice: number | null;
   cancelledUnits: number | null;
   /**
-   * For a hidden or iceberg limit order (fm-server#1111), the units the book
+   * For a hidden or iceberg limit order, the units the book
    * shows of it at a time: 0 for a hidden order, which shows nothing. Null for
    * an order that shows every unit, and wherever the server does not say -- it
    * says only on the caller's own orders, or to a manager.

@@ -259,7 +259,7 @@ test("allocate sends positions as grants", async () => {
   assert.ok(body.includes('"cash":10000'));
 });
 
-test("allocate carries a holding's credit line, and none sends nothing (fm-server#1129)", async () => {
+test("allocate carries a holding's credit line, and none sends nothing", async () => {
   const lent: Holding = {
     marketplaceId: 1, sessionId: 0, allocationId: 0, ownerId: 8, name: "alice",
     cash: -300, availableCash: 700, initialCash: 0, initialCreditLimit: 1000, adjustedCreditLimit: -200, securities: [],

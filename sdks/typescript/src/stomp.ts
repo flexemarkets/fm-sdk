@@ -19,12 +19,11 @@ export const ADVERTISED_HEARTBEAT_MS = HEARTBEAT_MS;
 /**
  * How often this client actually sends one. Under the 30s it advertises, so a
  * late timer still lands inside the window it promised, and well under the 55s
- * at which Heroku's router closes an idle connection and records an H15
- * against the app. Named so the interval can be tested against the thing it
- * exists to stay under.
+ * at which the server's router closes an idle connection. Named so the interval
+ * can be tested against the thing it exists to stay under.
  */
 export const HEARTBEAT_INTERVAL_MS = 25_000;
-export const HEROKU_IDLE_TIMEOUT_MS = 55_000;
+export const PROXY_IDLE_TIMEOUT_MS = 55_000;
 const NULL = "\x00";
 
 // Reconnecting after a drop. The first attempt is at once; each that fails
@@ -237,7 +236,7 @@ export type Refusal = (status: number, body: string) => Error;
 export type EventCallback = (event: FmEvent) => void;
 
 // ---------------------------------------------------------------------------
-// Event parsing — mirrors Python _parse_event / Java EventParser
+// Event parsing
 // ---------------------------------------------------------------------------
 
 const MESSAGE_TYPE = "message-type";
@@ -538,7 +537,7 @@ export class EventListener {
   /**
    * Sends the heartbeats this client promises.
    *
-   * IT PROMISED THEM AND NEVER SENT ONE. The CONNECT frame has always carried
+   * It once promised them and never sent one. The CONNECT frame has always carried
    * `heart-beat:30000,30000` -- "I will send every 30s, send me one every 30s"
    * -- and nothing here wrote to the socket again except SUBSCRIBE. Worse than
    * the other two SDKs: `ws` sends no WebSocket ping of its own unless asked,
@@ -860,8 +859,7 @@ export class EventListener {
     // both V0 and V1 clients — only the @SubscribeMapping gating the
     // initial snapshot lives at the /v1 prefix. So pub/sub subscriptions
     // stay on V0 paths regardless of the chosen api-version; only the
-    // /app destination flips. Mirrors fm-ui's web-socket.service.ts
-    // and the Java SDK Events.java pattern.
+    // /app destination flips.
     const resource = `/marketplaces/${this._marketplaceId}`;
     for (const dest of [
       `/user/queue${resource}`,

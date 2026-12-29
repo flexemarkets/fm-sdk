@@ -8,11 +8,10 @@
  * this SDK and the Python one, from the day each was written.
  *
  * A caller holding a token has no account, email or password to present. The
- * route that exists for them is `/tokens/refresh`, which validates the
- * token and returns the account and person behind it. The Java SDK has always
- * used it, and records that fm-lib-net carried the same branch and an earlier
- * rewrite dropped it — this is the third occurrence. fm-server 4.6 mints
- * tokens on POST, so the refresh is a POST too, with no body.
+ * route that exists for them is `/tokens/refresh`, which validates the token
+ * and returns the account and person behind it. The Java SDK has always used
+ * it. fm-server 4.6 mints tokens on POST, so the refresh is a POST too, with no
+ * body.
  *
  * Asserted against a loopback server rather than a stubbed fetch, because a
  * stub is precisely what hid it: a mock answers whatever the test tells it to,

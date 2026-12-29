@@ -22,8 +22,7 @@ import type { Market, Order } from "./types.js";
  * - `at` comes from `aggressor`, because the trade happened when the incoming
  *   order arrived, not when the quote it took was posted.
  *
- * The pairing rule is the one `TradesSummary` in fm-manager has always used: an
- * order that is a consumed limit whose consumer is also a limit is one side of
+ * The pairing rule: an order that is a consumed limit whose consumer is also a limit is one side of
  * a match, and {@link isResting} says which side. Before this type existed the
  * tape kept only the resting order, so "who took this trade" answered with the
  * maker — a real participant, at a real price, in a complete-looking line that

@@ -279,7 +279,7 @@ export class DefaultDesk implements Desk {
     const orders = await this._flexemarkets.activeOrders(this.marketplaceId);
     // Market by market, enough legs to fill each tape: read together, a busy
     // market's legs filled the shared 1000 and a quiet market's tape came up
-    // empty though it had traded (fm-server#1029).
+    // empty though it had traded.
     const legs: Order[] = [];
     for (const market of this.markets) {
       const read = await this._flexemarkets.recentTrades(this.marketplaceId, 2 * TAPE_CAPACITY, market.id);
@@ -714,7 +714,7 @@ export class DefaultDesk implements Desk {
    *
    * The closed session's orders stay its record on the server, so nothing
    * removes them here but the desk. Its trades stay on the tape until the
-   * next session, as fm-ui shows them.
+   * next session, as the web app shows them.
    */
   private _sessionChanged(session: Session): void {
     let cleared = false;

@@ -1291,14 +1291,13 @@ export class Flexemarkets {
   /**
    * Every call the client makes, timed: it carries what the previous call cost
    * -- `rtt=<ns>`, and `;net=<ns>` when the server's `Server-Timing: st=` said
-   * its own share -- the format the Java SDK and fm-ui send and fm-server's
-   * ApiMetricsFilter reads, so a robot's latency shows in the Connections
-   * view. Each figure arrives one call late, since a round trip is not known
-   * until its own request has gone; taken rather than read, so it is reported
-   * once; net= left out rather than zero when the server's share is unknown.
-   * Measured to the response headers; a call that throws records nothing.
-   * _fetch sends through this, so a resend after renewing the token is
-   * timed as its own call.
+   * its own share -- the format the Java SDK and the web app send, so a robot's
+   * latency shows in the Connections view. Each figure arrives one call late,
+   * since a round trip is not known until its own request has gone; taken
+   * rather than read, so it is reported once; net= left out rather than zero
+   * when the server's share is unknown. Measured to the response headers; a
+   * call that throws records nothing. _fetch sends through this, so a resend
+   * after renewing the token is timed as its own call.
    */
   private async _timedFetch(url: string, init: RequestInit): Promise<Response> {
     const headers = new Headers(init.headers);
@@ -1341,7 +1340,7 @@ export class Flexemarkets {
   }
 
   /**
-   * Say once per route that the server has superseded it (fm-server#1012).
+   * Say once per route that the server has superseded it.
    *
    * fm-server marks a route it means to remove with `Deprecation` (RFC 9745)
    * and, where it can name one, a `Link` to its successor. The route answers
@@ -1504,8 +1503,8 @@ export class Flexemarkets {
 
   /*
    * Creating accounts and users, approving them, deleting them, and minting
-   * one-time passcodes. fm-server's administrative surface, carried here so
-   * that the tools which run a course have a client that is not fm-lib-net.
+   * one-time passcodes. fm-server's administrative surface, for the
+   * tools that set up and run a class.
    *
    * Several are destructive and one issues credentials. They need an admin or
    * manager and the server answers 401/403 otherwise, which is the only
@@ -1738,12 +1737,12 @@ export class Flexemarkets {
   }
 
   /**
-   * Add an LMSR market (fm-server#1109): it trades against a house that
-   * prices it on the logarithmic market scoring rule, so it works with one
-   * participant. Every order fills at once, a unit at a time at each unit's
-   * price on the curve, as far as its limit allows, and the rest is
-   * cancelled. It opens at one half; `price` must include one half, and its
-   * units are whole, from 1 to `unitMaximum` in steps of 1.
+   * Add an LMSR market: it trades against a house that prices it on the
+   * logarithmic market scoring rule, so it works with one participant. Every
+   * order fills at once, a unit at a time at each unit's price on the curve, as
+   * far as its limit allows, and the rest is cancelled. It opens at one half;
+   * `price` must include one half, and its units are whole, from 1 to
+   * `unitMaximum` in steps of 1.
    *
    * `depth` is b, 1 to 200 units: how many units bought move the price from
    * one half to about 0.73; `levels` how many of the curve's prices it shows
@@ -2023,8 +2022,7 @@ export class Flexemarkets {
    *
    * There is no server-side filter. The route takes no session argument, so
    * the `sessionIds` this used to accept was silently ignored: it returned the
-   * whole history and looked like it had filtered. Filter the result; fm-ui
-   * already does.
+   * whole history and looked like it had filtered. Filter the result.
    */
   async sessions(marketplaceId: number): Promise<Session[]> {
     const url = `${this._marketplace(marketplaceId)}/sessions`;
@@ -2058,7 +2056,7 @@ export class Flexemarkets {
    * `clientDescription` is this order's own reference, as the server keeps it
    * on the order; it defaults to the description this client connected with.
    *
-   * `displayUnits` makes it a hidden or iceberg order (fm-server#1111): the
+   * `displayUnits` makes it a hidden or iceberg order: the
    * units the book shows of it at a time, at the same decimals as `units` -- 0
    * shows nothing, fewer than `units` a slice that refills as it trades. Left
    * out, every unit shows. The server refuses it where the market does not take
@@ -2135,7 +2133,7 @@ export class Flexemarkets {
    * names its submission, and fm-server answers one it already placed with the
    * order it made. A failure of the whole request -- the token, the connection
    * -- is thrown, as {@link submitLimit} throws it. Needs fm-server 4.19. See
-   * docs/SUBMIT-RATE.md, section 5.
+   * docs/SUBMIT-RATE.md.
    */
   async submitLimits(marketplaceId: number, limits: readonly Limit[]): Promise<PendingOrder[]> {
     const orders = limits.map((limit) => this._limitOrder(marketplaceId, limit.marketId, limit.side, limit.units,
@@ -2210,7 +2208,7 @@ export class Flexemarkets {
     // it always did.
     if (timeInForce !== undefined) order.timeInForce = timeInForce.trim().toUpperCase();
     // Left out when not given: an order that shows every unit is sent as it
-    // always was, and a server before fm-server#1111 reads it unchanged.
+    // always was, and an older server reads it unchanged.
     if (displayUnits !== undefined) order.displayUnits = displayUnits;
     // Named, so an order whose answer was lost can be sent again without
     // trading twice: fm-server answers a submission it already holds with the
@@ -2774,7 +2772,7 @@ export class Flexemarkets {
    * orders on the stream, as every trade does.
    */
   async clearAll(marketplaceId: number): Promise<MarketCall[]> {
-    // A route of its own beside .../calls (fm-server#1054), so each answers one type.
+    // A route of its own beside .../calls, so each answers one type.
     return rows(await this._create((key) =>
       this._post(`${this._marketplace(marketplaceId)}/calls/all`, {}, key))).map(parseMarketCall);
   }
@@ -3111,11 +3109,7 @@ async function signIn(
     // password, which is what this used to send. Refreshing the token both
     // validates it and returns the account and person behind it.
     //
-    // This is the third time. fm-lib-net carried the branch, an earlier rewrite
-    // dropped it, and the Java SDK restored it with a test. This SDK and the
-    // Python one never had it, so token auth returned 400 in both from the day
-    // it was written.
-    // POST, as minting a token is (fm-server 4.6).
+    // Covered by a test. POST, as minting a token is (fm-server 4.6).
     const resp = await fetchWithin(`${baseUrl}/v1/tokens/refresh`, {
       method: "POST",
       headers: {

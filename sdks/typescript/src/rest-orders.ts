@@ -1,5 +1,5 @@
 /**
- * Orders over REST, several to a request (fm-sdk#7, docs/SUBMIT-RATE.md, section 5).
+ * Orders over REST, several to a request (docs/SUBMIT-RATE.md, "Over REST").
  *
  * What `OrderStream` is for the socket, for a client connected with
  * `orderRoute: "REST"`. One request is in flight at a time; orders sent while

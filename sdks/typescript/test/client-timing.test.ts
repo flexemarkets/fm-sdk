@@ -1,8 +1,8 @@
 /**
  * The TypeScript client reports its own round trips on Client-Timing, as the
- * Java SDK and fm-ui do: each request carries what the previous one cost --
+ * Java SDK and the web app do: each request carries what the previous one cost --
  * `rtt=<ns>`, and `;net=<ns>` when the server's Server-Timing said its own
- * share -- so a robot class's latency shows in fm-server's Connections view.
+ * share -- so a robot's latency shows in fm-server's Connections view.
  * Against a loopback server, so the header asserted is the one sent.
  */
 import { test, before, after, beforeEach } from "node:test";

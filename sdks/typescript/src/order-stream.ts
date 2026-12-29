@@ -1,14 +1,14 @@
 /**
- * Orders over the socket, several in flight (fm-sdk#7, docs/SUBMIT-RATE.md).
+ * Orders over the socket, several in flight (docs/SUBMIT-RATE.md).
  *
  * A REST order waits for its answer before the next can go, so a robot's order
  * rate is one over the round trip. fm-server keeps the orders one socket sends
- * in the order it sent them (its SocketOrderSequence), so a client may send the
- * next before the last is answered and still have them matched in sequence.
- * That is what this does: each order goes out as a STOMP SEND at once, and its
- * answer comes back on the stream -- the ORDERS-UPDATE fan-out for an order
- * placed, ORDER-REJECTED for one refused, ORDER-ACCEPTED for a resend of one
- * already placed -- matched to it by the submission id it was sent with.
+ * in the order it sent them, so a client may send the next before the last is
+ * answered and still have them matched in sequence. That is what this does:
+ * each order goes out as a STOMP SEND at once, and its answer comes back on the
+ * stream -- the ORDERS-UPDATE fan-out for an order placed, ORDER-REJECTED for
+ * one refused, ORDER-ACCEPTED for a resend of one already placed -- matched to
+ * it by the submission id it was sent with.
  *
  * As Python's order_stream and Java's OrderStream.
  */
