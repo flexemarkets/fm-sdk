@@ -1327,8 +1327,7 @@ export class Flexemarkets {
   /**
    * fetch with this client's token; if it has expired, renew it once and send
    * again. Tokens live 24 hours, so a robot that ran longer ended the first
-   * time it asked for anything after that, or looped on the refusal -- a Utah
-   * poller, about 250 times a day at 00Z.
+   * time it asked for anything after that, or looped on the refusal.
    */
   private async _fetch(url: string, init: RequestInit): Promise<Response> {
     const presented = this._bearerToken;
@@ -2585,8 +2584,8 @@ export class Flexemarkets {
    * already in changes nothing, and so does asking for one it cannot reach
    * from where it is -- closing or pausing a session never opened, pausing a
    * closed one: the server answers the session as it stands, so read the
-   * answered state when it matters. fm-server refused those with 400 from
-   * 4.5.37 until 2026-10-19.
+   * answered state when it matters. fm-server 4.5.37 to 4.10.1 refused those
+   * with 400.
    */
   private async _sessionState(marketplaceId: number, state: string): Promise<Session> {
     return parseSession(

@@ -846,8 +846,8 @@ test("a cancelled stream-dropped handler hears nothing and cancelling twice is h
 // A close leaves the closed session's resting orders where they are: they are
 // its final record, and the server still lists them. Nothing on the stream
 // removes them. A desk that kept them quoted against orders nobody could take,
-// into the next session (Tyler-Morton/student-bots, 2026-11-16). A book holds
-// the held session's orders, and only while that session is OPEN or PAUSED.
+// into the next session. A book holds the held session's orders, and only while
+// that session is OPEN or PAUSED.
 
 function resting(m: Market, id: number, side: string, units: number, price: number, session: number): Order {
   return { ...limit(m, id, side, units, price), sessionId: session };

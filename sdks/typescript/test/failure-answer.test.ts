@@ -3,8 +3,8 @@
  *
  * The message is for people. A caller deciding what to do -- an order refused
  * because the session closed, against one refused for its price -- branches on
- * the body's `error`, and a transport handing the refusal on (FMClientLibrary's
- * order_rejected receives the body and the status) needs both as sent.
+ * the body's `error`, and a wrapper that hands the refusal on to its own
+ * callers needs the body and the status, both as sent.
  */
 
 import { test } from "node:test";

@@ -700,16 +700,14 @@ export class EventListener {
         this._connectedAt = Date.now();
         return;
       } catch (exception) {
-        // A REJECTED TOKEN IS NOT A BLIP, and retrying it is not patience --
-        // it is a client hammering a server that has already given its final
-        // answer. Measured 2026-09-03: one NAT gateway produced 11,918
-        // handshake 401s in two hours, about 100 a minute, against 360
-        // successful connections from every other client combined. Nothing
-        // told the operator their token had expired; the loop simply ran.
+        // A rejected token is the server's final answer. Retrying it cannot
+        // succeed: it sends the server refused handshakes, about 100 a minute
+        // from one client, and never tells the operator that the token has
+        // expired.
         //
         // So an auth refusal ends the stream and says why, and every other
         // failure keeps the existing retry: a server restart or a network drop
-        // IS a blip, and recovering from it is what this loop is for.
+        // passes, and recovering from it is what this loop is for.
         // Except once: a client that holds credentials signs in again -- the
         // 24-hour token ran out under a long-running robot -- and the next
         // attempt presents the new token. A second refusal is final, as before.
