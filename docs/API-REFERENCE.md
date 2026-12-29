@@ -147,9 +147,7 @@ Failures share one body shape:
 | `path` | the request URI |
 | `shortDigest` | correlation id; quote it in a bug report to find the server-side record |
 
-**Branch on `error`, not `message`.** The field is called `error` even though
-the server-side Java field is named `type` — clients that look for `type` will
-silently miss every failure kind.
+**Branch on `error`, not `message`.** The text of `message` can change.
 
 Failure kinds are grouped by domain: `ACCOUNT_*`, `PERSON_*`, `MARKETPLACE_*`,
 `MARKET_*`, `SESSION_*`, `ORDER_*`, `ALLOTMENT_*`, `GRANT_*`,
@@ -174,8 +172,7 @@ Failure kinds are grouped by domain: `ACCOUNT_*`, `PERSON_*`, `MARKETPLACE_*`,
 
 ## REST surface
 
-Everything below is under `/api/v1`, in the model-REST forms of fm-server's
-`docs/API-V1.md` §4. Paths in the tables are relative to
+Everything below is under `/api/v1`. Paths in the tables are relative to
 `/api/v1/marketplaces/{id}` unless they start with `/`. Roles are the
 *minimum* required; `ROLE_ADMIN` routes are platform operations, listed for
 completeness.
@@ -183,8 +180,7 @@ completeness.
 The fm-sdk calls only these. Older spellings — the HAL root at `GET /api`
 and its links, the V0 routes under `/api/...`, and the V1 segment routes
 these replaced (`orders/active`, `sessions/open`, `holdings/downloads`, ...)
-— still answer, for the FM-3 and FM-4 clients built on them, but a new client
-should not start there. A superseded V1 route says so in a `Deprecation`
+— still answer, for older clients, but a new client should not start there. A superseded V1 route says so in a `Deprecation`
 header, with a `Link: <...>; rel="successor-version"` naming its replacement
 where the request lets the server spell it.
 
@@ -258,7 +254,7 @@ way the last one did:
 | `DELETE markets/{marketId}` | manager | remove a market no order has used |
 | `GET participants` | user | the participants the caller may name in a private order: `{name}`, and `userId` for a manager |
 | `POST calls` | manager | Clear now: `{"marketId": ...}` calls that call-auction market, while a session is open; 201 with the call (fm-server 4.17; `POST markets/{marketId}/calls` before) |
-| `GET markets/{marketId}/curve` | user | where an `LMSR` market is on its curve: `{marketplaceId, marketId, sessionId, q, depth, price, asks, bids, seq, at}`, each rung `{price, units}`, nearest first; refused for any other market, or with no open session (fm-server#1109) |
+| `GET markets/{marketId}/curve` | user | where an `LMSR` market is on its curve: `{marketplaceId, marketId, sessionId, q, depth, price, asks, bids, seq, at}`, each rung `{price, units}`, nearest first; refused for any other market, or with no open session |
 | `GET markets/{marketId}/indicative` | user | what an `INDICATIVE` call market's book would clear at now: `{marketplaceId, marketId, sessionId, price, volume, seq, at}`, `price` null when nothing crosses; refused for a sealed or continuous market, or with no open session (fm-server 4.17) |
 | `GET calls` | manager | every call the marketplace's call markets have made, oldest first; `?sessions=` for one session's (`?sessionId=` before 4.17); `Accept: text/csv` for the same as CSV |
 
@@ -282,7 +278,7 @@ A market from a server without it reads as sealed.
 
 A call market's `callRationing` says who trades at the margin, the one price
 level of the long side a call cannot fill whole; better prices always trade
-whole, and every trade is at the call's price (fm-server 4.31, #1073):
+whole, and every trade is at the call's price (fm-server 4.31):
 `TIME`, the default, the earlier order first and the last in part;
 `PRO_RATA`, each order there by its units, in whole steps of the unit tick,
 what whole steps leave going a step at a time to the largest remainder and
@@ -322,7 +318,7 @@ keeps its own.
 `indicative(marketplaceId, marketId)` reads in all three and the stream
 delivers as a `CallIndicative`.
 
-A market whose `mechanism` is `LMSR` (fm-server#1109) trades against a house
+A market whose `mechanism` is `LMSR` trades against a house
 that prices it on Hanson's logarithmic market scoring rule, so a prediction
 market works with one participant. Every order fills at once, a unit at a time
 at each unit's price on the curve, rounded to the tick (up to buy, down to
@@ -389,7 +385,7 @@ the larger id of its two legs. A full page answers
 `Link: <...?before={key}>; rel="next"`, naming the page before it; a short
 page is the session's first trades. Seed with the newest trades, then follow
 `next` at your own pace. The answer is never cut short by the server's cache
-(fm-server 4.6.3, #1029).
+(fm-server 4.6.3).
 
 Submit a limit order:
 
@@ -437,7 +433,7 @@ run's orders.
 |---|---|---|
 | `GET participants/{userId}/holding` | user | one participant's holding; `me` for the caller's own |
 | `GET holdings[?sessions=]` | user | every holding the caller may see: all of them to a manager, their own to a participant |
-| `GET holdings[?sessions=]`, `Accept: text/csv` | manager | the holdings export, as FM-3 wrote it |
+| `GET holdings[?sessions=]`, `Accept: text/csv` | manager | the holdings export |
 | `POST allocations` | manager | stage an allocation from allotments (JSON) |
 | `POST allocations`, `Content-Type: text/csv` | manager | stage one from a holdings CSV, the file as the body |
 | `GET allocations/{allocationId}/allotments` | manager | an allocation's allotments |
@@ -625,10 +621,9 @@ none. Bounds are `BigDecimal` in Java and numbers in Python and TypeScript.
 
 ### Studies
 
-A study the platform can set up for a manager from its page — its own
-logic, vendored into the server as the robots are, plans the marketplaces
-and rotations; the server creates and stages them. What `fm-<study>
-marketplace` and `allotments` do from a terminal, from a form.
+A study is an experiment the platform can set up for a manager. The study's own
+logic plans the marketplaces and the rotations, and the server creates and
+stages them. See [the study contract](STUDY-CONTRACT.md) to write one.
 
 | Method & path | Role | Notes |
 |---|---|---|
@@ -712,11 +707,8 @@ arrive in are separate decisions: you get the newest `limit` of them, handed
 back in the order they happened, so appending the snapshot to a trade tape
 leaves the newest trade at the end.
 
-It answered newest-first up to and including fm-server 4.3.1, which made every
-client that appended it build its tape backwards — including all three SDKs,
-whose "most recent trade" was then the oldest one they had retained. `Tape`
-sorts each batch by time regardless of what the server sends, so the tape is
-right against a server on either side of that change.
+fm-server 4.3.1 and earlier answered newest-first. `Tape` sorts each batch by
+time, so it is right against either.
 
 ## WebSocket (STOMP)
 
@@ -824,7 +816,7 @@ id it was sent with, so an order can be cancelled before it is answered:
 `sendCancel(marketplaceId, marketId, pending.submissionId())`, or
 `originalSubmissionId` on the CANCEL on the wire, in place of `original`. Only
 the caller's own LIMIT orders are found. See [`SUBMIT-RATE.md`](SUBMIT-RATE.md)
-for the rates this reaches.
+for when to use which call.
 
 ### Message types
 
@@ -864,15 +856,14 @@ events rather than two raw LIMIT events that would render as fake trades.
 |---------|-------|
 | Heartbeat | server offers 30 s each way |
 | Inbound message size limit | 500 KB |
-| Per-session outbound buffer | 1 MB |
+| Per-session outbound buffer | 4 MB |
 | Send time limit | 20 s |
 
 Exceeding the outbound buffer terminates the session — which is precisely what
 the V1 subscribe path is designed to avoid.
 
 Negotiate a heartbeat **below** 30 s if anything between you and the server has
-its own idle timeout: fm-ui uses 25 s each way so a platform idle timer can't
-fire on a live connection.
+its own idle timeout. The web app uses 25 s each way.
 
 ### Reconnecting
 
@@ -885,5 +876,7 @@ re-snapshot, not a replay request.
 
 ## See also
 
-- [`FM-ROBOTS.md`](FM-ROBOTS.md) — the `fm-manager` CLI, robot agents and the plugin SPI
+- [Sending orders at rate](SUBMIT-RATE.md)
+- [The order model](ORDER-MODEL.md)
+- [Writing a robot plugin](FM-ROBOTS.md)
 - [`../sdks/python/README.md`](../sdks/python/README.md) · [`../sdks/java/README.md`](../sdks/java/README.md) · [`../sdks/typescript/README.md`](../sdks/typescript/README.md) — per-language quickstarts
