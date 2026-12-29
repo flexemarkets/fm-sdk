@@ -851,8 +851,8 @@ def test_a_stream_dropped_handler_that_raises_does_not_stop_the_desk_or_the_next
 # A close leaves the closed session's resting orders where they are: they are
 # its final record, and the server still lists them. Nothing on the stream
 # removes them. A desk that kept them quoted against orders nobody could take,
-# into the next session (Tyler-Morton/student-bots, 2026-11-16). A book holds
-# the held session's orders, and only while that session is OPEN or PAUSED.
+# into the next session. A book holds the held session's orders, and only while
+# that session is OPEN or PAUSED.
 
 def _resting(market: Market, order_id: int, side: str, units: int, price: int, session: int) -> Order:
     return replace(_limit(market, order_id, side, units, price), session_id=session)

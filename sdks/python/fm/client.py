@@ -1171,8 +1171,8 @@ class Flexemarkets:
             timeout=30.0,
             # A connection kept a minute between requests, not httpx's 5 s: a
             # robot quiet for longer paid a new TCP and TLS handshake on its
-            # next order, 20-30 ms to Cloudflare's edge and ~600 ms straight to
-            # Heroku from Melbourne. Under the 90 s Heroku's router holds one.
+            # next order, from 20 ms near the server to 600 ms across an ocean.
+            # Under the 90 s the server's router holds an idle one.
             limits=httpx.Limits(keepalive_expiry=60.0),
             event_hooks={"request": [self._carry_timing], "response": [self._record_timing]},
         )
@@ -1291,8 +1291,8 @@ class Flexemarkets:
         """Sign in again with the credentials this client was made with.
 
         Tokens live 24 hours, so a robot that runs longer used to end the
-        first time it asked for anything after that -- or loop on the refusal
-        (a Utah poller, about 250 times a day at 00Z). One sign-in renews it.
+        first time it asked for anything after that, or loop on the refusal.
+        One sign-in renews it.
         False when this client holds no credentials (it was given a token) or
         the sign-in fails; the caller then answers with the refusal it had.
         ``presented`` is the header the refused request or stream connect

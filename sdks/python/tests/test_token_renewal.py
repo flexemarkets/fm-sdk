@@ -1,8 +1,8 @@
 """A client that signed in with a password renews its token when it expires.
 
 Tokens live 24 hours. A robot that ran longer ended the first time it asked
-for anything after that, or looped on the refusal -- a Utah poller, about 250
-times a day at 00Z. A client holding credentials now signs in again once and
+for anything after that, or looped on the refusal.
+A client holding credentials now signs in again once and
 repeats the request; one given a bare token cannot, and answers the refusal.
 
 Against a loopback server, as test_token_authentication is: the server says
