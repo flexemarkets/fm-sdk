@@ -29,7 +29,7 @@
     "sdk",
     "websocket"
   ],
-  "author": "Flexemarkets <support@flexemarkets.com>",
+  "author": "Flexemarkets <support@adhocmarkets.com>",
   "license": "MIT",
   "engines": {
     "node": ">=22"
