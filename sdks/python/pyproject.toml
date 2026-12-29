@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 authors = [
-    { name = "Flexemarkets", email = "support@flexemarkets.com" }
+    { name = "Flexemarkets", email = "support@adhocmarkets.com" }
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
