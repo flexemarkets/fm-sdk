@@ -32,14 +32,13 @@ moves, it cancels its quote and places a new one. When the session closes, or
 you press Ctrl-C, it cancels what it has resting and stops.
 
 It is not a strategy worth copying. It is the **shape** a robot should have,
-and each rule below is there because robots without it caused trouble in real
-classes.
+and each rule below keeps a robot from a common mistake.
 
 ## The rules it follows, and why
 
 **1. Trade only while the session is OPEN.** An order sent before the open, or
-after the close, is refused. One course's student robots sent 15,000–41,000
-refused orders a day, most of them after the session closed. The robot reads
+after the close, is refused. A robot
+that does not check can send thousands of refused orders a day. This one reads
 `desk.session()` on every tick and does nothing unless its state is `OPEN`.
 
 **2. Trade only the sides your holding grants.** A market may let you buy and
