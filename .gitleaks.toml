@@ -1,5 +1,5 @@
 # gitleaks configuration for fm-sdk. Extends the maintained default ruleset.
-# Read by fm-release tag (whole history) and the pre-push hook (each push's
+# Read before a release (whole history) and by the pre-push hook (each push's
 # new commits); CI does not scan fm-sdk.
 #
 # Allowlist by VALUE, not by path, so a real token pasted into a test or a

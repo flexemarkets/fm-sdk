@@ -7,9 +7,8 @@
 # outcome available: the version is burned where it landed and unusable where
 # it did not, and the only way out is to renumber and republish everything.
 #
-# So publishing is gated, and the gate refuses rather than warns — for the same
-# reason fm-release's live-session gate does: a check that cannot reach its
-# evidence must not wave the deploy through.
+# So publishing is gated, and the gate refuses rather than warns — because a
+# check that cannot reach its evidence must not wave the release through.
 #
 # The checks are per-registry because the publish targets are. `make
 # publish-java` must not be blocked by a missing npm login, and

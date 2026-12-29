@@ -52,7 +52,7 @@ FIXTURES = ROOT / "sdks" / "fixtures"
 #: problem is reported at, as the report prints it.
 EXEMPTIONS: dict[str, str] = {
     "routes.json createUser request 1 (POST /api/v1/users) body.roles":
-        "fm-server's PersonCreateDto takes no roles and Jackson 3 drops the field: a user is created "
+        "the server ignores roles when it creates a user: one is created "
         "with the server's default role whatever create_user is asked for. Kept until the SDKs' "
         "create_user signature is decided.",
     "routes.json clearAll request 1 (POST /api/v1/marketplaces/1/calls/all)":

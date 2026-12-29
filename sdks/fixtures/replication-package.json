@@ -2,7 +2,7 @@
   "type": "ReplicationPackage",
   "why": "What the page a paper's QR code opens reads, and what a script checking that a paper's package still replays would read: without it nothing holds the three parsers to the wire's 'package' read as file (a Java field cannot be named package), to the verdicts read newest first, to a verdict's reproduced and rounds read as counts that say whether every round reproduced, or to a paper not yet out read as a null paperUrl and archiveDoi.",
   "source": {
-    "constructed": "fm-server's ReplicationPackage record (main 69c122035, GET /api/v1/replication-packages/{slug}), as the file fm-release tag writes into the release (fm-administration scripts/replication-verdicts.py) serialises it; field set checked against fm-server's contract/wire-manifest.json."
+    "constructed": "From the server's description of GET /api/v1/replication-packages/{slug}; the field set is checked against it."
   },
   "payload": {
     "slug": "smith62-jbef",
