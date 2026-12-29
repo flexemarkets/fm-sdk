@@ -7,7 +7,7 @@ import java.util.random.RandomGenerator;
 /**
  * A run's chance, drawn once and the same every time it is asked: Lucas's
  * high or low and its stopping period, a prediction market's outcomes, SSW's
- * dividends (fm-ui docs/EDITOR-AND-STUDY-REDESIGN.md §7.5). Contract 0.6.
+ * dividends. Contract 0.6.
  *
  * <p>A host keeps a seed for each run, made when the run is set up, and puts
  * it in every call's parameters under {@link #SEED}. A study draws from

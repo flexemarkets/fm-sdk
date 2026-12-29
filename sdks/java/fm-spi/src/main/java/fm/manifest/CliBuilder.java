@@ -81,21 +81,13 @@ public final class CliBuilder {
      * manager's, so platform parameters may be supplied by the platform and by
      * nothing else, in either direction.
      *
-     * <p>The manager/user split is not absolute, and reading it that way was a
-     * defect. PLATFORM-ROBOTS.md §5.1 is explicit: the blocks state
+     * <p>The manager/user split is not absolute. The blocks state
      * <em>eligibility</em> — may this ever face a participant — decided by the
      * robot at build time, while <em>disposition</em> is the manager's, per
-     * marketplace. The blocks are a suggested default split, "not the
-     * enforcement point": an earlier draft made ownership static in the manifest
-     * and could not express "the manager decides which controls their
-     * participants get".
-     *
-     * <p>This built that draft anyway, and the effect was worse than a strict
-     * rule. A manager who fixes a user-eligible parameter — which is what every
-     * robot looks like before anyone exposes anything — produced a launch that
-     * fm-server accepted, resolved correctly, and then could not build a command
-     * line for. Robots with any user block could be configured and never
-     * started, and the failure arrived as a 500 at the moment of launch.
+     * marketplace. The blocks are a suggested default split, not where it is
+     * enforced: the manager decides which controls their participants get. A
+     * manager who fixes a user-eligible parameter, which is what every robot
+     * looks like before anyone exposes anything, must still get a command line.
      *
      * <p>So: a participant may never supply a manager parameter, which is the
      * guarantee worth keeping and the reason this rule is in the contract at

@@ -6,7 +6,7 @@ package fm;
  * ({@link Flexemarkets#connect(String, String, String, OrderRoute)}).
  *
  * <p>One route for the client's life, so its orders never take two routes and
- * overtake each other on the way (docs/SUBMIT-RATE.md, section 5).
+ * overtake each other on the way (docs/SUBMIT-RATE.md, "Over REST").
  */
 public enum OrderRoute {
     /**

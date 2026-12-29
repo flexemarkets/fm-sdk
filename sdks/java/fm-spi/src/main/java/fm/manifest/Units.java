@@ -7,12 +7,11 @@ import java.util.Set;
  * checks a value against. Any other unit -- {@code ms}, {@code %},
  * {@code orders/s} -- is a suffix for the form and nothing more.
  *
- * <p>A robot reads a price as decimal text at the market's decimals
- * ({@code 4.25}) and submits it in the market's price steps, so a value typed
- * on the wrong scale -- {@code 400} for four dollars -- is refused on every
- * order it makes, and nothing tells the manager who typed it (fm-server
- * PLATFORM-ROBOTS.md §13). Declared, a host refuses it when it is saved and
- * when the robot is launched, whoever hosts the robot.
+ * <p>A robot reads a price as decimal text at the market's decimals ({@code
+ * 4.25}) and submits it in the market's price steps, so a value typed on the
+ * wrong scale -- {@code 400} for four dollars -- is refused on every order it
+ * makes, and nothing tells the manager who typed it. Declared, a host refuses
+ * it when it is saved and when the robot is launched, whoever hosts the robot.
  */
 public final class Units {
 
@@ -38,8 +37,8 @@ public final class Units {
     public static final String SYMBOLS = "symbols";
 
     /**
-     * {@link #PRICE} as robots released before fm-robots 0.30 spelt it,
-     * which a host may still be running.
+     * {@link #PRICE} as older robots spelt it, which a host may still be
+     * running.
      */
     public static final String LEGACY_PRICE = "dollars";
 

@@ -12,8 +12,7 @@ import java.util.random.RandomGenerator;
 import org.junit.jupiter.api.Test;
 
 /**
- * A run's draws are made once (contract 0.6, fm-ui
- * docs/EDITOR-AND-STUDY-REDESIGN.md §7.5): from the seed a host keeps for the
+ * A run's draws are made once (contract 0.6): from the seed a host keeps for the
  * run, the same numbers each time, so a previewed settle pays what it showed.
  */
 class DrawsTest {

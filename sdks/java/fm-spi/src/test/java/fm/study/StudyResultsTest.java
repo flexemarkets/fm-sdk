@@ -9,8 +9,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * What contract 0.6 says to the people in a run (fm-ui
- * docs/EDITOR-AND-STUDY-REDESIGN.md §7.4): lines that explain a payoff, a
+ * What contract 0.6 says to the people in a run: lines that explain a payoff, a
  * reveal for the room, and a carry's event. Each defaults to nothing, which
  * leaves a study built before 0.6, and a run stored before it, as they were.
  */

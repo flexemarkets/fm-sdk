@@ -55,7 +55,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param canQuote       whether the holder's orders may rest in this market:
  *                       false in a dealer market for one who only takes,
  *                       whose every LIMIT order the server makes immediate or
- *                       cancel (fm-server#1108). True when the response did
+ *                       cancel. True when the response did
  *                       not say, as from a server older than the right
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -89,7 +89,7 @@ public record Security(
 
     /**
      * A position with everything but whether its orders may rest, which it
-     * may: the canonical constructor until may-quote (fm-server#1108).
+     * may: the canonical constructor until may-quote.
      *
      * @param marketId       the market this position is in
      * @param units          settled units held
@@ -113,7 +113,7 @@ public record Security(
      *
      * <p>Unlike the other numbers, {@code initialUnits} is not defaulted to
      * zero: "opened with none" and "nobody said" are different answers, and a
-     * holdings export has to tell them apart (fm-robots#472). It is also left
+     * holdings export has to tell them apart. It is also left
      * out of the JSON when null, because this record is what
      * {@link Assets} posts to {@code /allocations} as {@code grants}, and a
      * request has no business carrying it.

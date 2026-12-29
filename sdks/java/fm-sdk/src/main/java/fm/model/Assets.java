@@ -29,7 +29,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param cash       opening cash, an integer at the marketplace's
  *                   {@link Marketplace#cashDecimals}
  * @param securities the opening position in each market
- * @param creditLimit the credit line (fm-server#1129): how far below zero
+ * @param creditLimit the credit line: how far below zero
  *                   cash may go, at the cash decimals. Null, and left off
  *                   the wire, when there is none, so a server without
  *                   credit lines never meets the field

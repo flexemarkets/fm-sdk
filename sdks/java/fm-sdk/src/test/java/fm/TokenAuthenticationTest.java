@@ -30,10 +30,8 @@ import org.junit.jupiter.api.Test;
  * server rightly answered 401. No robot could connect. It was invisible to
  * every other test because it needs a server to refuse you.
  *
- * <p>It is also the second time: fm-lib-net carries the same branch with a
- * comment recording that an earlier rewrite dropped it. Hence this test, which
- * stands up a real HTTP server on a loopback port and asserts the request the
- * SDK makes — so the branch cannot be dropped a third time in silence.
+ * <p>Hence this test, which stands up a real HTTP server on a loopback port
+ * and asserts the request the SDK makes.
  */
 class TokenAuthenticationTest {
 

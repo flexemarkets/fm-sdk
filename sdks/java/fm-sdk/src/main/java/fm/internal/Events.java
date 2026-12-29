@@ -93,7 +93,7 @@ public class Events implements Subscription, OrderStream.Listener {
     private static final String MESSAGE_TYPE_SESSION_UPDATE = "SESSION-UPDATE";
     private static final String MESSAGE_TYPE_HOLDING_UPDATE = "HOLDING-UPDATE";
     private static final String MESSAGE_TYPE_ORDERS_UPDATE  = "ORDERS-UPDATE";
-    // A call of a call-auction market (fm-server#1036), on the marketplace's
+    // A call of a call-auction market, on the marketplace's
     // topic. Its trades come as an ORDERS-UPDATE of their own.
     private static final String MESSAGE_TYPE_CALL_UPDATE    = "CALL-UPDATE";
     // What an indicative call market would clear at now, on the marketplace's
@@ -149,7 +149,7 @@ public class Events implements Subscription, OrderStream.Listener {
     /**
      * How often a heartbeat goes out, under the 30s this client ADVERTISES in
      * CONNECT so it is never late, and well under the 55 seconds after which
-     * Heroku's router closes an idle connection and records an H15.
+     * the server's router closes an idle connection.
      */
     static final long HEARTBEAT_INTERVAL_SECONDS = 25;
 
@@ -157,11 +157,11 @@ public class Events implements Subscription, OrderStream.Listener {
     static final long ADVERTISED_HEARTBEAT_MS = 30_000;
 
     /**
-     * After this much silence in either direction, Heroku's router closes the
-     * connection and records an H15 against the app. Here so the interval
-     * above can be tested against the thing it exists to stay under.
+     * After this much silence in either direction, the server's router closes
+     * the connection. Here so the interval above can be tested against the
+     * thing it exists to stay under.
      */
-    static final long HEROKU_IDLE_TIMEOUT_MS = 55_000;
+    static final long PROXY_IDLE_TIMEOUT_MS = 55_000;
 
     /** How long connect() waits for the upgrade, and again for the server's CONNECTED frame. */
     static final long CONNECTED_TIMEOUT_MS = 10_000;
@@ -185,7 +185,7 @@ public class Events implements Subscription, OrderStream.Listener {
     /**
      * Sends the heartbeats this client promises.
      *
-     * <p>IT PROMISED THEM AND NEVER SENT ONE. The CONNECT frame has always
+     * <p>It once promised them and never sent one. The CONNECT frame has always
      * carried `heart-beat:30000,30000` -- "I will send every 30s, send me one
      * every 30s" -- and nothing in this class ever wrote to the socket again
      * except SUBSCRIBE. The server's own heartbeats covered for it, so nothing
@@ -250,14 +250,14 @@ public class Events implements Subscription, OrderStream.Listener {
      * The one HTTP client every socket of this stream is opened with, shut
      * down by {@link #close}.
      *
-     * <p>EACH CONNECT USED TO BUILD ITS OWN, AND NONE WAS EVER CLOSED. A JDK
+     * <p>One client for every connect, closed with the listener. A JDK
      * client keeps a selector thread, and its connection with its buffers,
      * for as long as a socket of it is open, and a close the server never
      * answers leaves the socket open for good: a half-dead connection, a
      * proxy that has stopped forwarding, a server that has gone. Twenty
      * connect/close cycles against such a peer left twenty selector threads
-     * that no GC could free. A host that starts and stops robots -- the
-     * robots server does it for every user -- leaked one per stop.
+     * that no GC could free. A host that starts and stops robots
+     * would leak one per stop.
      *
      * <p>NORMAL rather than the JDK's default of NEVER, for the same reason
      * the REST client uses it: an edge that upgrades plain HTTP to HTTPS
@@ -346,8 +346,6 @@ public class Events implements Subscription, OrderStream.Listener {
             // gating the initial snapshot lives at the /v1 prefix. So
             // pub/sub subscriptions stay on V0 paths regardless of the
             // chosen api-version; only the /app destination flips.
-            // Mirrors fm-ui's web-socket.service.ts and fm-robots'
-            // EventParser pattern.
             _subscribe("/user/queue/marketplaces/" + _marketplaceId);
             _subscribe("/topic/marketplaces/" + _marketplaceId);
             _subscribe("/app" + _appPrefix + "/marketplaces/" + _marketplaceId);

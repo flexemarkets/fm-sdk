@@ -16,39 +16,11 @@
         Its own version line, deliberately not the SDK's.
 
         This artifact is a contract: the service interfaces, the study
-        interface, and a version constant. It should change rarely, and when it does the change matters to every host
-        and every provider. The SDK beside it is a client that changes often,
-        and while the two moved together every SDK release minted an fm-spi
-        release containing no change — which consumers then saw as a dependency
-        update to review, and Dependabot filed a pull request for.
+        interface, and a version constant. It should change rarely, and when it
+        does the change matters to every host
+        and every provider, so it does not move with the client beside it. What
+        each version added is in docs/STUDY-CONTRACT.md and docs/UPGRADING.md.
 
-        0.0.9 carries a real fix: ParameterSpec.required was a primitive, and
-        the shipped manifests write `"required": null`, so every one of them
-        failed to parse and both hosts ran with an empty catalogue. 0.0.8 is
-        published and immutable, hence the bump rather than a correction.
-
-        0.0.12 adds fm.study: a study declares what it asks a manager and
-        plans its marketplaces and rotations, so a host can set it up from a
-        form and its command line from flags, through one implementation.
-        0.0.13 adds settle(): what each participant is paid when a rotation's
-        session closes, from their holding and the state it was staged with.
-        0.0.14: CliBuilder refuses a launch value outside the robot's own hard
-        bounds, on every host, and a float is decimal syntax: NaN, Infinity,
-        1.5d and hex floats are refused rather than parsed as doubles.
-        0.0.15 adds carry() and study contract 0.1: a multi-period study
-        stages each period from the last one's close, and settles from what
-        the periods carried (docs/STUDY-SPI-PERIODS.md).
-        0.0.16 is study contract 0.2: carry and settle are handed the
-        session's orders beside its holdings, a carry can end the run
-        before the plan's last period, and setup is told who is setting the
-        run up (docs/STUDY-SPI-0.2.md).
-        0.0.17 is study contract 0.3: a study names the robots it needs:
-        its own traders, which the host gives people and launches, or robots
-        it offers participants with fixed parameters. It is told at close
-        which holdings and orders are its robots' (docs/STUDY-SPI-0.2.md §3).
-        0.0.18 is study contract 0.4: a market may be a call auction
-        (MarketSpec.asCall), cleared on a schedule or by a manager, as a
-        frequent batch auction is (fm-server#1036).
         Bump the patch for an additive change, and the major only alongside
         ServiceProvider.SPI_VERSION, since hosts reject a provider whose major
         differs from their own.
@@ -93,15 +65,6 @@
 
     <name>Flexemarkets SPI</name>
     <description>
-        *** ALPHA SOFTWARE -- THE API IS NOT STABLE ***
-
-        Pre-1.0 and under active development. Anything public may be added,
-        renamed or removed in any release, breaking code that compiles today,
-        with no deprecation period first. A 0.x version carries no
-        compatibility promise and these are used that way: treat every bump
-        as potentially breaking. Pin an exact version. Not recommended for
-        production use.
-
         The plugin contract between Flex-E-Markets service implementations
         (e.g. trading robots) and their hosts. A host discovers a ServiceProvider
         via ServiceLoader and runs the Service it creates, without compiling
@@ -119,6 +82,8 @@
         publicly so providers and hosts share one contract without copying
         source; the implementations stay private and are delivered to hosts as
         runtime plugin jars.
+
+        Before 1.0, a minor version may change the API: pin an exact version.
     </description>
     <url>https://github.com/flexemarkets/fm-sdk</url>
 
@@ -143,18 +108,15 @@
         <!--
             Javadoc warnings fail this module, and only this module.
 
-            This artifact is a contract between fm-server, fm-robots-server and
-            every robot: its Javadoc is the specification an implementor reads,
-            so an undocumented parameter here is a gap in the contract rather
-            than a tidiness matter. Small enough to hold to that, too - eight
-            files.
+            This artifact is a contract between a robot host and every robot:
+            its Javadoc is the specification an implementor reads, so an
+            undocumented parameter here is a gap in the contract rather than a
+            tidiness matter.
 
             Inside the release profile because that is where the parent gives
             the plugin its version and binds it. Declaring it in <build> instead
             leaves an unversioned plugin in every ordinary `mvn install`, which
             fails to resolve.
-
-            Not set on the parent: fm-sdk has ~100 of these and does not pass.
         -->
         <profile>
             <id>release</id>

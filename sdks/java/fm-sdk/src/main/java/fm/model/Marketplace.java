@@ -35,9 +35,8 @@ public record Marketplace(
     }
 
     /**
-     * A marketplace at the default cash scale, cents: the shape before the
-     * cash scale, kept so code built against it (fm-robots' fakes construct
-     * marketplaces this way) still compiles.
+     * A marketplace at the default cash scale, cents: the shape before the cash
+     * scale, kept so code built against it still compiles.
      *
      * @param id          the marketplace's id
      * @param name        its name
@@ -50,8 +49,7 @@ public record Marketplace(
 
     /**
      * A marketplace whose call markets keep their own schedules: the shape
-     * before the shared call interval, kept so code built against it
-     * (fm-robots' fakes) still compiles.
+     * before the shared call interval, kept so code built against it still compiles.
      *
      * @param id           the marketplace's id
      * @param name         its name

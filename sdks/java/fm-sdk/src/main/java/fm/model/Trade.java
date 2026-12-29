@@ -23,8 +23,7 @@ import java.time.Instant;
  *       posted.</li>
  * </ul>
  *
- * <p>The pairing rule is the one {@code TradesSummary} in fm-manager has always
- * used: an order that is a consumed limit whose consumer is also a limit is one
+ * <p>The pairing rule: an order that is a consumed limit whose consumer is also a limit is one
  * side of a match, and {@link Orders#isResting} says which side. Before
  * this type existed the tape kept only the resting order, so "who took this
  * trade" answered with the maker -- a real participant, at a real price, in a

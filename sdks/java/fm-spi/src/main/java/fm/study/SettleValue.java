@@ -2,9 +2,8 @@ package fm.study;
 
 /**
  * A value the manager confirms, or enters, when a rotation is settled: Simple
- * Dividend's dividend for each market, which the manager may only know once
- * the session has run (fm-ui docs/EDITOR-AND-STUDY-REDESIGN.md §7.6).
- * Contract 0.6.
+ * Dividend's dividend for each market, which the manager may only know once the
+ * session has run. Contract 0.6.
  *
  * <p>A study names these with {@link StudyProvider#atSettle}. The settle page
  * shows each with its default; the host then calls

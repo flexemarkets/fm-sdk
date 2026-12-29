@@ -14,8 +14,6 @@ import fm.study.RobotSpec.Mode;
 /**
  * Contract 0.7: what a host's Create page shows before a run exists -- what a
  * run makes, which section each answer fills, and the line to read first.
- * fm-ui guessed all three: a fixed caveat per study id, every answer in one
- * place, and no session count in "What it makes".
  */
 class StudyProviderCreateTest {
 

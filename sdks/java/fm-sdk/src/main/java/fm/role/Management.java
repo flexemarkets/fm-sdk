@@ -18,14 +18,12 @@ import java.util.List;
  * Running an experiment, as opposed to trading in one: stage the opening
  * positions, open the session, close it.
  *
- * <p>Every study in fm-robots drives this sequence. It arrived late enough that
- * all of it was defaulted, which is how a study could be handed a connection
- * that compiled and then refused at the moment it mattered — mid-run, after
- * participants were already sitting there.
+ * <p>Every method is abstract, so an implementation that cannot do one of these
+ * does not compile, rather than refusing in the middle of a session.
  *
- * <p>All abstract now. Reading it back is {@link Reading}'s job:
- * {@code allotments}, {@code downloadHoldings} and the rest are reads and sit
- * there, so this role is only the things that change something.
+ * <p>Reading it back is {@link Reading}'s job: {@code allotments}, {@code
+ * downloadHoldings} and the rest are reads and sit there, so this role is only
+ * the things that change something.
  *
  * <p>Authorization stays the server's business. These need a manager or an
  * admin and it answers 401/403 otherwise — holding the type is not holding the
@@ -104,9 +102,7 @@ public interface Management {
      * <p>Stages the next allocation on the same terms as {@link #allocate}: it
      * lands when a closed session is opened.
      *
-     * <p>A {@link Path}: the file is the thing being uploaded. fm-lib-net's
-     * equivalent takes a Spring {@code Resource}, which is exactly the sort of
-     * dependency in a signature that this SDK exists to avoid.
+     * <p>A {@link Path}: the file is the thing being uploaded.
      *
      * @param marketplaceId the marketplace to allocate in
      * @param csv           the holdings file to upload

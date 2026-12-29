@@ -29,9 +29,7 @@ class PanelTest {
         field("role", "if(me.side == \"S\", \"You are a SELLER\", \"You are a BUYER\")", true)));
 
     /**
-     * Smith62.Analysis.profitOf, as it stands in fm-robots: the settlement the
-     * panel must agree with. Ported here rather than linked so the test does
-     * not depend on the study, and so a change to either side shows up.
+     * How the study settles the same session, which the panel must agree with.
      */
     static long profitOf(String side, long cashInitial, long cashFinal,
                          long unitsInitial, long unitsFinal, long[] valuations) {
@@ -77,7 +75,7 @@ class PanelTest {
         // buyer bought nothing
         "B, 3000, 3000, 0, 0, '1500,500,300'",
     })
-    @DisplayName("the profit panel agrees with Smith62.Analysis.profitOf")
+    @DisplayName("the profit panel agrees with the study's settlement")
     void profitAgreesWithSettlement(String side, long cashInitial, long cashFinal,
                                     long unitsInitial, long unitsFinal, String schedule) {
         var valuations = java.util.Arrays.stream(schedule.split(",")).mapToLong(Long::parseLong).toArray();

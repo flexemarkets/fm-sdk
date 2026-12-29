@@ -6,8 +6,8 @@ package fm.manifest;
  * <p>This is the whole point of the manifest. Before it, every argument a robot
  * took was equal: whoever launched the robot supplied all of them, so a value
  * the experiment depends on — the risk penalty in an MVO study, say — was set
- * by the participant it was meant to constrain, or matched by hand against a
- * separate {@code fm-capm --penalty} and hoped to stay matched.
+ * by the participant it was meant to constrain, or matched by hand with
+ * the one the settlement used.
  *
  * <p>Ownership makes that structural. A {@link #MANAGER} parameter is fixed for
  * the marketplace before anyone launches anything; a {@link #USER} parameter is

@@ -22,8 +22,7 @@ import org.junit.jupiter.api.Test;
 import fm.Flexemarkets;
 
 /**
- * A route fm-server has superseded is said once, in the client's log
- * (fm-server#1012).
+ * A route fm-server has superseded is said once, in the client's log.
  *
  * <p>The server marks such a route with {@code Deprecation: @<epoch seconds>}
  * and, where it can name one, {@code Link: <successor>; rel="successor-version"}.

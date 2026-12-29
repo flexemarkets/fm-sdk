@@ -21,9 +21,8 @@ public enum ParameterType {
     /**
      * A repeating triple, e.g. {@code (SIDE SYMBOL PRICE)...}.
      *
-     * <p>PLATFORM-ROBOTS.md §4.2 declared only pairs, because it was written from
-     * the MVO robots. fm-maker and fm-taker take triples, so the schema was
-     * short of the fleet it describes.
+     * <p>A robot that quotes several markets, each at a price of its own, takes
+     * one.
      */
     POSITIONAL_TRIPLES("positional-triples", 3);
 

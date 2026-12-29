@@ -237,9 +237,8 @@ public interface Reading {
      * accepting session ids existed here and was silently ignored — it
      * returned the whole history and looked like it had filtered.
      *
-     * <p>Filter the result. fm-ui, fm-manager and capm all already do, and a
-     * marketplace's session list is small enough that reading it whole costs
-     * less than the confusion did.
+     * <p>Filter the result. A marketplace's session list is small enough that
+     * reading it whole costs less than the confusion did.
      *
      * @param marketplaceId the marketplace to read
      * @return every session it has ever had, oldest first

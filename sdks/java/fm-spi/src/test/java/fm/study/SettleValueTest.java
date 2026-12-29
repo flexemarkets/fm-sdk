@@ -11,8 +11,7 @@ import org.junit.jupiter.api.Test;
 import fm.manifest.ParameterSpec;
 
 /**
- * Values the manager confirms at settle (contract 0.6, fm-ui
- * docs/EDITOR-AND-STUDY-REDESIGN.md §7.6): none unless a study names them.
+ * Values the manager confirms at settle (contract 0.6): none unless a study names them.
  */
 class SettleValueTest {
 

@@ -3,8 +3,7 @@ package fm.model;
 import com.fasterxml.jackson.annotation.JsonCreator;
 
 /**
- * How long what a limit order does not trade at once may rest (fm-server 4.30,
- * fm-server#1035).
+ * How long what a limit order does not trade at once may rest (fm-server 4.30).
  *
  * <p>A marketplace takes only the values its manager lists; without a list,
  * {@link #GTC} alone.

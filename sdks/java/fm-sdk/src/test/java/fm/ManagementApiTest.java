@@ -49,9 +49,7 @@ import org.junit.jupiter.api.io.TempDir;
  * positions, and reading them back.
  *
  * <p>This is what running an experiment consists of, as opposed to trading in
- * one, and it is the half of {@code fm-lib-net} the SDK did not have. Every
- * study in fm-robots drives this sequence, which is why they were all still on
- * fm-lib-net -- and, through it, on Spring WebFlux.
+ * one.
  *
  * <p>Asserted against a real loopback server rather than a mocked client,
  * following {@code TokenAuthenticationTest}: what matters here is the request
@@ -343,7 +341,7 @@ class ManagementApiTest {
         assertThat(body).contains("\"cash\":10000").contains("\"ownerId\":8");
     }
 
-    /** fm-server#1129: a holding's line as it stands goes as the allotment's creditLimit; none sends nothing. */
+    /** A holding's line as it stands goes as the allotment's creditLimit; none sends nothing. */
     @Test
     void allocateCarriesTheCreditLine_andNoneSendsNothing() throws Exception {
         var lent = new Holding(1, 0, 0, 8, "alice", -300, 700, List.of(), 0L, 0L, 1000L, -200L);

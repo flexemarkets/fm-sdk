@@ -1,7 +1,7 @@
 /**
  * The Flexemarkets SDK.
  *
- * <p>Five packages are exported (four as of 0.2.0; {@code fm.views} joined in 0.3.0), split by what you do with what is in them
+ * <p>Five packages are exported, split by what you do with what is in them
  * rather than by subject. {@code fm} was flat until 0.2.0 -- fifty-two types in
  * one package, where the things you receive sat beside the things you call and
  * the things you catch.
@@ -26,9 +26,7 @@
  * {@link fm.Flexemarkets} composes are still what shapes it -- every method it
  * has belongs to one of them, which is what makes "every role method is
  * abstract" a property rather than a habit -- but they are not names a caller
- * writes. They were exported through 0.1.x so a signature could narrow to one,
- * and nothing ever did: fm-robots, fm-server and fm-robots-server import zero
- * of them. Withdrawing them while that is still true costs nobody a call site.
+ * writes. They were exported through 0.1.x so a signature could narrow to one.
  * Re-exporting later is additive if a caller ever wants to narrow.
  *
  * <p>Everything under {@code fm.internal} is implementation -- it was public

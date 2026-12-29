@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Markets and calls built by the constructors kept for code older than
- * rationing (fm-server#1073) ration by time, as every call did then. The wire
+ * rationing ration by time, as every call did then. The wire
  * fixtures cover the JSON path; these are the paths no payload reaches.
  */
 class CallRationingTest {

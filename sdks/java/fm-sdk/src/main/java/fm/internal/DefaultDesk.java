@@ -237,7 +237,7 @@ public class DefaultDesk implements Desk {
         Snapshot<List<Order>> orders = _flexemarkets.activeOrders(_marketplaceId);
         // Market by market, enough legs to fill each tape: read together, a
         // busy market's legs filled the shared 1000 and a quiet market's tape
-        // came up empty though it had traded (fm-server#1029).
+        // came up empty though it had traded.
         var legs = new ArrayList<Order>();
         for (var market : _markets) {
             legs.addAll(_flexemarkets.recentTrades(_marketplaceId, market.id(), 2 * TAPE_CAPACITY).body());
@@ -697,7 +697,7 @@ public class DefaultDesk implements Desk {
      *
      * <p>The closed session's orders stay its record on the server, so nothing
      * removes them here but the desk. Its trades stay on the tape until the
-     * next session, as fm-ui shows them.
+     * next session, as the web app shows them.
      */
     private void _sessionChanged(Session session) {
         boolean cleared = false;

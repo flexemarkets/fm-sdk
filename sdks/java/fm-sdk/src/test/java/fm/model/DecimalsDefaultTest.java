@@ -7,8 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * The constructors kept for code built before per-market decimals (fm-robots
- * builds markets and marketplaces with them) give the scales of today's
+ * The constructors kept for code built before per-market decimals give the scales of today's
  * server, and an explicit scale, zero included, is kept as given. The wire
  * fixtures cover the JSON path; these are the paths no payload reaches.
  */

@@ -86,8 +86,7 @@ public record Person(
 
     /**
      * A person with no sign-in recorded: the shape before {@code lastSignedIn}
-     * and {@code lastSignInMethod} were carried, kept so code built against it
-     * (fm-robots' tests construct people this way) still compiles.
+     * and {@code lastSignInMethod} were carried, kept so code built against it still compiles.
      *
      * @param createdDate      when the person was created
      * @param lastModifiedDate when they last changed

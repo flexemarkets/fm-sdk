@@ -79,9 +79,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  *                       units; or {@link #ALLOCATION_SIZE}, the largest first.
  *                       Better prices always fill first. Time when the server
  *                       does not say, as every market matched before
- *                       fm-server#1110
+ *                       allocation rules
  * @param hiddenOrders   for a continuous market, whether it takes hidden and
- *                       iceberg orders (fm-server#1111): a limit order there
+ *                       iceberg orders: a limit order there
  *                       may name {@code displayUnits}, the units the book shows
  *                       of it at a time. False when the server does not say,
  *                       as no market took them before
@@ -122,10 +122,10 @@ public record Market(
 
     /**
      * The market trades against a house that prices it on the logarithmic
-     * market scoring rule (fm-server#1109): every order fills at once,
-     * a unit at a time at each unit's price on the curve, as far as its limit
-     * allows, and the rest is cancelled. Nothing rests; {@link MarketCurve}
-     * shows the prices where a book would be.
+     * market scoring rule: every order fills at once, a unit at a time at each
+     * unit's price on the curve, as far as its limit allows, and the rest is
+     * cancelled. Nothing rests; {@link MarketCurve} shows the prices where a
+     * book would be.
      */
     public static final String MECHANISM_LMSR = "LMSR";
 
@@ -157,7 +157,7 @@ public record Market(
 
     /**
      * At one price in a continuous market, the earlier order fills first, the
-     * last in part: how every market matched before fm-server#1110.
+     * last in part: how every market matched before allocation rules.
      */
     public static final String ALLOCATION_TIME = "TIME";
 
@@ -201,7 +201,7 @@ public record Market(
 
     /**
      * A continuous market: the shape before call auctions, kept so code
-     * built against it (fm-robots constructs markets this way) still compiles.
+     * built against it still compiles.
      *
      * @param id            the market's id
      * @param marketplaceId the marketplace it belongs to
@@ -225,8 +225,7 @@ public record Market(
 
     /**
      * A market at the default scales, cents and whole units: the shape before
-     * per-market decimals, kept so code built against it (fm-robots copies a
-     * call market this way) still compiles.
+     * per-market decimals, kept so code built against it still compiles.
      *
      * @param id                  the market's id
      * @param marketplaceId       the marketplace it belongs to
@@ -393,7 +392,7 @@ public record Market(
     }
 
     /**
-     * A market before allocation rules (fm-server#1110): it matches by time.
+     * A market before allocation rules: it matches by time.
      * Kept so code built against it still compiles.
      *
      * @param id                  the market's id
@@ -431,7 +430,7 @@ public record Market(
     }
 
     /**
-     * A market before hidden and iceberg orders (fm-server#1111): it takes
+     * A market before hidden and iceberg orders: it takes
      * none. Kept so code built against it still compiles.
      *
      * @param id                  the market's id

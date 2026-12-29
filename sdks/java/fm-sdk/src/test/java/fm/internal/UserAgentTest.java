@@ -20,10 +20,10 @@ import com.sun.net.httpserver.HttpServer;
 import fm.Flexemarkets;
 
 /**
- * The User-Agent names the version built (fm-server#1012). It was the
- * constant "fm-sdk-java/0.1.0" from 0.1.0 to 0.3.3, so the server could not
- * tell one release from another -- and fm-server now keys its endpoint
- * metrics by client and version to know who still calls a route.
+ * The User-Agent names the version built. It was the constant
+ * "fm-sdk-java/0.1.0" from 0.1.0 to 0.3.3, so the server could not tell one
+ * release from another -- and fm-server now keys its endpoint metrics by client
+ * and version to know who still calls a route.
  */
 class UserAgentTest {
 

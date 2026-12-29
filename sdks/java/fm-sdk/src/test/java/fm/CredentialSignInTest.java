@@ -25,10 +25,10 @@ import org.junit.jupiter.api.io.TempDir;
  * <p>The SDK also sent them as an HTTP Basic header on the same POST. The
  * server's Basic filter checks any such header before {@code /api/v1/tokens} is
  * reached, so every SDK sign-in hashed the password twice -- and since
- * fm-server 4.5.32 bounds how many hashes run at once (fm-server#983), a
- * robot fleet signing in during a class's burst took two of those places
- * each. A wrong password in the header failed the sign-in even with the right
- * one in the body, which is how the double check was confirmed.
+ * fm-server 4.5.32 bounds how many hashes run at once, a robot fleet signing in
+ * during a class's burst took two of those places each. A wrong password in the
+ * header failed the sign-in even with the right one in the body, which is how
+ * the double check was confirmed.
  */
 class CredentialSignInTest {
 

@@ -245,7 +245,7 @@ public class HttpFlexemarkets implements Flexemarkets {
     }
     /**
      * The User-Agent, naming this SDK and the version built. fm-server keys
-     * its endpoint metrics by it (fm-server#1012), cut to major.minor, to know
+     * its endpoint metrics by it, cut to major.minor, to know
      * which clients still call a route before retiring it. It was a constant,
      * "fm-sdk-java/0.1.0", for every release from 0.1.0 to 0.3.3.
      */
@@ -280,10 +280,7 @@ public class HttpFlexemarkets implements Flexemarkets {
         // Stated rather than inherited, because the default moved underneath
         // us: Jackson 3.1.5 rejects a null primitive and 3.2.1 coerces it, so
         // the SDK parsed the same payload differently depending on which patch
-        // release a consumer happened to resolve. It was pinned to 3.2.1 here
-        // while fm-server inherits 3.1.5 from spring-boot-starter-parent, and
-        // the difference stayed invisible only because fm-robots' shaded jars
-        // were putting 3.2.1 on fm-server's classpath anyway.
+        // release a consumer happened to resolve.
         .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
         .build();
 
@@ -358,7 +355,7 @@ public class HttpFlexemarkets implements Flexemarkets {
     /**
      * What the previous call cost, reported to the server on the next one.
      *
-     * <p>The same header fm-ui has always sent, and the same one fm-server
+     * <p>The same header the web app sends, and the same one fm-server
      * already parses into its connectivity histograms — a robot is another
      * client on the same path, so it reports the same way rather than on a
      * header of its own.
@@ -383,7 +380,7 @@ public class HttpFlexemarkets implements Flexemarkets {
     /**
      * How long to wait for a connection, and for the exchange that follows.
      *
-     * <p>BOTH ARE SET BECAUSE NEITHER HAS A DEFAULT. {@code HttpClient}
+     * <p>Both are set because neither has a default. {@code HttpClient}
      * waits forever to connect and {@code HttpRequest} waits forever for a
      * reply, so a connection that drops without the peer sending anything
      * -- a machine changing networks, a VPN going down, a NAT forgetting the
@@ -777,8 +774,7 @@ public class HttpFlexemarkets implements Flexemarkets {
      * ({@link #MAX_TRADED_LEGS}). The answer carries the trade id in
      * {@code original} and no symbol on the orders, because the query already
      * fixed the symbol. Both are filled in here so a caller gets trades rather
-     * than half-populated orders -- fm-lib-net does the same, and a study that
-     * groups by symbol or keys by id depends on it.
+     * than half-populated orders, and can group by symbol or key by id.
      */
     @Override
     public List<Order> trades(long marketplaceId, String symbol) {
@@ -1058,7 +1054,7 @@ public class HttpFlexemarkets implements Flexemarkets {
             order.put("timeInForce", timeInForce);
         }
         // Left out when not given: an order that shows every unit is sent as
-        // it always was, and a server before fm-server#1111 reads it unchanged.
+        // it always was, and an older server reads it unchanged.
         if (null != displayUnits) {
             order.put("displayUnits", displayUnits);
         }
@@ -1511,7 +1507,7 @@ public class HttpFlexemarkets implements Flexemarkets {
 
     @Override
     public List<MarketCall> clearAll(long marketplaceId) {
-        // A route of its own beside .../calls (fm-server#1054), so each answers one type.
+        // A route of its own beside .../calls, so each answers one type.
         return List.copyOf(_create(key -> _post(_marketplace(marketplaceId) + "/calls/all", Map.of(),
                 MARKET_CALLS_TYPE, key)));
     }
@@ -1817,8 +1813,7 @@ public class HttpFlexemarkets implements Flexemarkets {
      *
      * <p>The {@code Authorization} value is redacted, and the sign-in routes'
      * bodies are withheld entirely — that document *is* a token. Capture
-     * writes to stdout and stdout is what gets pasted into a bug report;
-     * fm-lib-net printed both in full, which this deliberately does not.
+     * writes to stdout and stdout is what gets pasted into a bug report.
      */
     private HttpResponse<String> _exchange(HttpRequest request) throws IOException, InterruptedException {
         var response = _exchangeOnce(request);
@@ -1837,7 +1832,7 @@ public class HttpFlexemarkets implements Flexemarkets {
     }
 
     /**
-     * Say once per route that the server has superseded it (fm-server#1012).
+     * Say once per route that the server has superseded it.
      *
      * <p>fm-server marks a route it means to remove with {@code Deprecation}
      * (RFC 9745) and, where it can name one, a {@code Link} to its successor.
@@ -2217,9 +2212,9 @@ public class HttpFlexemarkets implements Flexemarkets {
 
     /**
      * Send one CSV file as the body, {@code Content-Type: text/csv} -- format
-     * by header (fm-server API-V1 rule 7), where 0.3 posted it as a
-     * multipart upload to a {@code /uploads} segment. Bytes, not a string, so
-     * the file's own encoding survives.
+     * by header, where 0.3 posted it as a multipart upload to a {@code
+     * /uploads} segment. Bytes, not a string, so the file's own encoding
+     * survives.
      */
     private <T> T _sendCsv(String method, String url, Path file, TypeReference<T> type) {
         return _sendCsv(method, url, file, type, null);
@@ -2335,9 +2330,7 @@ public class HttpFlexemarkets implements Flexemarkets {
             // this constructor needs never arrives. Refreshing the token both
             // validates it and returns the account and person behind it.
             //
-            // This is the second time: fm-lib-net carries the same branch, with
-            // a comment recording that an earlier rewrite dropped it. Restored
-            // here, and covered by a test so it cannot be dropped a third time.
+            // Covered by a test.
             request = HttpRequest.newBuilder()
                 .timeout(DEFAULT_REQUEST_TIMEOUT)
                 .uri(URI.create(endpoint + "/refresh"))

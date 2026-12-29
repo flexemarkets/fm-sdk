@@ -27,9 +27,9 @@ import fm.model.OrderType;
  * one are {@code @EnabledIf("liveServerReady")} and skip on every run, so
  * seeding, sequence filtering, gap detection and reseeding shipped untested.
  *
- * <p>These are deliberately about the book's <em>contents</em>. fm-robots'
- * VentureSequenceGapTest covers the same resync and asserts on stderr -- that
- * the gap was named -- which stays green even if the book it rebuilt is wrong.
+ * <p>These are deliberately about the book's <em>contents</em>: a test
+ * that a gap was reported stays green even if the book rebuilt from it is
+ * wrong.
  *
  * <p>A desk dispatches on its own virtual thread, so every assertion here is
  * made from a different thread than the one applying the update. {@link #_await}
@@ -137,7 +137,7 @@ class DeskTest {
     /**
      * Each tape is seeded from its own market's read. Read for every market at
      * once, a busy market's legs filled the shared limit and a quiet market's
-     * tape came up empty though it had traded (fm-server#1029).
+     * tape came up empty though it had traded.
      */
     @Test
     @Timeout(20)
@@ -1101,7 +1101,7 @@ class DeskTest {
         }
     }
 
-    /** A closed session's trades happened; what a close empties is the book (as fm-ui#858). */
+    /** A closed session's trades happened; what a close empties is the book. */
     @Test
     @Timeout(20)
     void aCloseKeepsTheTape() throws Exception {
@@ -1120,7 +1120,7 @@ class DeskTest {
         }
     }
 
-    /** The last session's trades are not this one's (as fm-ui#762). */
+    /** The last session's trades are not this one's. */
     @Test
     @Timeout(20)
     void aNewSessionStartsWithAnEmptyTape() throws Exception {

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
  * {@link Events} wrote to the socket again except SUBSCRIBE. fm-server's own
  * heartbeats covered for it, so nothing visibly broke; the advertisement was
  * simply a claim this client could not back, and a robot idling on a server
- * that stopped heartbeating would have been reaped by Heroku at 55 seconds.
+ * that stopped heartbeating would have been closed by the server's router at 55 seconds.
  *
  * <p>WHAT THESE DO NOT COVER, so nobody reads more into them than is there:
  * that a heartbeat actually reaches the socket. {@link Events} builds its own
@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  * proving the write would mean injecting a socket factory into production code
  * for the test's benefit. These pin the arithmetic instead -- which is where
  * the regression worth catching lives, because an interval edited past
- * Heroku's timeout silently restores the original fault.
+ * the router's timeout silently restores the original fault.
  */
 class StompHeartbeatTest {
 
@@ -39,10 +39,10 @@ class StompHeartbeatTest {
     @Test
     void beats_well_before_the_router_reaps_an_idle_connection() {
         // The reason any of this exists. A beat at or past 55s leaves an idle
-        // robot's socket to be closed by the platform and recorded as an H15.
+        // robot's socket to be closed by the server's router.
         assertThat(TimeUnit.SECONDS.toMillis(Events.HEARTBEAT_INTERVAL_SECONDS))
-            .as("Heroku closes a connection idle for %dms and calls it an H15",
-                Events.HEROKU_IDLE_TIMEOUT_MS)
-            .isLessThan(Events.HEROKU_IDLE_TIMEOUT_MS / 2);
+            .as("the router closes a connection idle for %dms",
+                Events.PROXY_IDLE_TIMEOUT_MS)
+            .isLessThan(Events.PROXY_IDLE_TIMEOUT_MS / 2);
     }
 }

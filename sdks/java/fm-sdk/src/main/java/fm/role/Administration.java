@@ -17,9 +17,8 @@ import java.util.Map;
  * Creating accounts and users, approving them, deleting them, and minting
  * one-time passcodes.
  *
- * <p>fm-server's administrative surface. It is in the SDK because fm-robots'
- * manager — the tool that runs a course — is built on it and had no way off
- * fm-lib-net otherwise.
+ * <p>fm-server's administrative surface, for the tools that set up and run a
+ * class.
  *
  * <p>Several of these are destructive and one issues credentials. Authorization
  * is the server's: they need an admin or a manager and it answers 401/403
@@ -327,12 +326,12 @@ public interface Administration {
     }
 
     /**
-     * Add an LMSR market (fm-server#1109): it trades against a house that
-     * prices it on the logarithmic market scoring rule, so it works with one
-     * participant. Every order fills at once, a unit at a time at each
-     * unit's price on the curve, as far as its limit allows, and the rest is
-     * cancelled. It opens at one half; its range must include one half, and
-     * its units are whole, from 1 to {@code unitMaximum} in steps of 1.
+     * Add an LMSR market: it trades against a house that prices it on the
+     * logarithmic market scoring rule, so it works with one participant. Every
+     * order fills at once, a unit at a time at each unit's price on the curve,
+     * as far as its limit allows, and the rest is cancelled. It opens at one
+     * half; its range must include one half, and its units are whole, from 1 to
+     * {@code unitMaximum} in steps of 1.
      *
      * <p>A default so that an implementation written before LMSR markets
      * still compiles; the SDK's own client overrides it.

@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
 /**
  * A market order: one limit order, immediate or cancel, capped at the book.
  *
- * <p>fm-server 4.30 takes a time-in-force on a limit order (fm-server#1035), so a
+ * <p>fm-server 4.30 takes a time-in-force on a limit order, so a
  * market order is a LIMIT marked IOC at a cap from the book: the worst price
  * among others' orders it needs to fill the units. Nothing of it rests, and the
  * answer says what traded.

@@ -14,14 +14,9 @@ import org.junit.jupiter.api.Test;
 /**
  * The client-side book, reconstructed from the ORDERS-UPDATE stream.
  *
- * <p>Ported from fm-robots' fm-lib-orderbook when its last consumer moved to
- * this SDK and the library was deleted. The code had already been carried
- * across; the tests had not, so the SDK's copy of this class was running
- * uncovered while a study depended on it.
- *
- * <p>Two of these reproduce named production failures rather than exercising
- * the API, which is why they were worth carrying rather than rewriting: what
- * makes a book wrong is a missed frame, not a missed method.
+ * <p>Two of these reproduce failures seen on a live marketplace rather than
+ * exercising the API: what makes a book wrong is a missed frame, not a missed
+ * method.
  */
 class BookTest {
 
@@ -296,9 +291,7 @@ class BookTest {
     /**
      * Two markets do not share a book.
      *
-     * <p>Carried over from fm-robots' BooksTest when fm.robot.BookIndex was
-     * deleted for these methods. Every other case there is covered above; this
-     * one was not, and it is the case a keying mistake shows up in -- one
+     * <p>This is the case a keying mistake shows up in: one
      * market's bid answering for another reads as a plausible price rather
      * than as a failure.
      */

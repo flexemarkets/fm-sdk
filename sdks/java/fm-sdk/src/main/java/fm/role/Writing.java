@@ -138,7 +138,7 @@ public interface Writing {
      * Place a limit order that shows less than its units in the book: a hidden
      * order ({@code displayUnits} 0), which shows nothing, or an iceberg
      * ({@code displayUnits} fewer than {@code units}), which shows that many at
-     * a time and refills as they trade (fm-server#1111). The server refuses it
+     * a time and refills as they trade. The server refuses it
      * with {@code ORDER_INVALID} where the market does not take them
      * ({@link fm.model.Market#hiddenOrders}), on IOC or FOK, and when
      * {@code displayUnits} is not fewer than {@code units}.
@@ -242,7 +242,7 @@ public interface Writing {
      * names its submission, and fm-server answers one it already placed with
      * the order it made. A failure of the whole request -- the token, the
      * connection -- is thrown, as {@link #submitLimit} throws it. Needs
-     * fm-server 4.19. See docs/SUBMIT-RATE.md, section 5.
+     * fm-server 4.19. See docs/SUBMIT-RATE.md.
      *
      * @param marketplaceId the marketplace to trade in
      * @param limits        the orders, in the order they are to be matched

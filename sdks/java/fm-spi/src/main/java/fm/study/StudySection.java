@@ -6,9 +6,9 @@ package fm.study;
  * parameter it does not name is the study's own answer, shown with the
  * study. Contract 0.7.
  *
- * <p>fm-ui's Create steps (EDITOR-AND-STUDY-REDESIGN.md §4.1): the
- * marketplace's General, Markets, Screen, Order Entry, Session and Robots,
- * then Participants and Assets.
+ * <p>The steps of the web app's Create page: the marketplace's General,
+ * Markets, Screen, Order Entry, Session and Robots, then Participants and
+ * Assets.
  */
 public enum StudySection {
     /** The marketplace's name and symbols. */

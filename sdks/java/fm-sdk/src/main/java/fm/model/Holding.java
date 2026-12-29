@@ -46,7 +46,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  *                      {@code cash - initialCash - adjustedCash}. Null when
  *                      the response did not say; see
  *                      {@link Security#adjustedUnits()}
- * @param initialCreditLimit the credit line the allotment gave (fm-server#1129):
+ * @param initialCreditLimit the credit line the allotment gave:
  *                      how far below zero {@code cash} may go, at the cash
  *                      decimals; null when the response did not say, which
  *                      a server without credit lines never does
@@ -99,7 +99,7 @@ public record Holding(
      * holding by hand -- tests, fixtures, fakes -- predates it. It stays null
      * rather than zero or {@code cash}: a holdings export that cannot tell the
      * starting cash should leave the column empty, not write a number that
-     * looks right. fm-robots#472 is what happened when it wrote {@code cash}.
+     * looks right.
      *
      * @param marketplaceId the marketplace this holding is in
      * @param sessionId     the session it belongs to
@@ -139,7 +139,7 @@ public record Holding(
     /**
      * A holding with its starting and adjusted cash, and no credit line said.
      *
-     * <p>The canonical constructor until credit lines (fm-server#1129), kept
+     * <p>The canonical constructor until credit lines, kept
      * so callers that name {@code adjustedCash} still compile.
      *
      * @param marketplaceId the marketplace this holding is in

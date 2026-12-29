@@ -64,7 +64,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  *                          when none traded and wherever the server did not say
  * @param cancelledUnits    for an IOC order, the units the exchange cancelled; null
  *                          otherwise
- * @param displayUnits      for a hidden or iceberg limit order (fm-server#1111),
+ * @param displayUnits      for a hidden or iceberg limit order,
  *                          the units the book shows of it at a time: 0 for a
  *                          hidden order, which shows nothing. Null for an order
  *                          that shows every unit, and wherever the server does
@@ -156,7 +156,7 @@ public record Order(
 
     /**
      * An order that shows every unit, as every caller that builds one by hand
-     * did before hidden and iceberg orders (fm-server#1111).
+     * did before hidden and iceberg orders.
      *
      * @param createdDate       when it was submitted
      * @param lastModifiedDate  when it last changed

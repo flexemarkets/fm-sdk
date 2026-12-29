@@ -18,10 +18,7 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Fixtures are constructed rather than parsed, because reading JSON needs a
  * databind implementation and this artifact deliberately depends on annotations
- * alone. The JSON path is covered where the parser lives — fm-robots'
- * {@code CliBuilderTest} drives these same rules through {@code ManifestLoader}
- * against real manifest text, and fm-server parses the shipped manifests in
- * {@code RobotBundleTest}. Between them the wire shape is not taken on trust.
+ * alone. The JSON path is tested where the parser lives, in the robot host.
  */
 class CliBuilderContractTest {
 
@@ -178,10 +175,8 @@ class CliBuilderContractTest {
 
     /**
      * Bounds a robot declares about itself, which a manager's range must sit
-     * inside. They live here rather than in a host because they are part of what
-     * a robot says about itself -- the schema has carried them since
-     * PLATFORM-ROBOTS.md §5.3, and fm-server was reading them through a second
-     * manifest type of its own for want of them in the contract.
+     * inside. They live here rather than in a host because they are part of
+     * what a robot says about itself -- so every host reads them the same way.
      */
     @Test
     void aValueOutsideTheRobotsOwnBoundsIsNotWithinThem() {

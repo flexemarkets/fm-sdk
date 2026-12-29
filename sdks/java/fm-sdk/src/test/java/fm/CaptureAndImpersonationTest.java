@@ -278,7 +278,7 @@ class CaptureAndImpersonationTest {
 
     /**
      * Capture writes to stdout and stdout is what lands in a bug report, so the
-     * bearer token must not be in it. fm-lib-net printed it in full.
+     * bearer token must not be in it.
      */
     @Test
     void captureRedactsTheBearerToken() throws Exception {

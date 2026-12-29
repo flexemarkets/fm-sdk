@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Orders over REST, several to a request (fm-sdk#7, docs/SUBMIT-RATE.md, section 5).
+ * Orders over REST, several to a request (docs/SUBMIT-RATE.md, "Over REST").
  *
  * <p>What {@link OrderStream} is for the socket, for a client connected with
  * {@link fm.OrderRoute#REST}. One request is in flight at a time; orders sent

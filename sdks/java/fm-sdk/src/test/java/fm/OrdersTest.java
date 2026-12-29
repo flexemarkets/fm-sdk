@@ -47,11 +47,9 @@ class OrdersTest {
         assertThat(Orders.isSubmit(_order(9, 5, 5, OrderType.CANCEL))).isTrue();
     }
 
-    // ---- absorbed from fm-robots' own fm.robot.Orders -----------------------
+    // ---- predicates and the order factory -----------------------------------
     //
-    // These predicates and the factory lived in fm-robots because the SDK did
-    // not expose them; the tests came with them. `limit` carries most of the
-    // risk and is why they are worth keeping verbatim: Order is a record of
+    // `limit` carries most of the risk: Order is a record of
     // nineteen positional components, ten of them long, so transposing two
     // would compile, pass a smoke test, and put orders on the wrong market at
     // the wrong price. Every field is asserted, including the ones left empty.

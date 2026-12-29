@@ -65,12 +65,11 @@ class StudyViewsTest {
     }
 
     /**
-     * fm-ui#721: each participant is shown their own induced values -- a
+     * Each participant is shown their own induced values -- a
      * buyer's values, a seller's costs -- read from their private state, so a
      * Smith62 class needs no panel set up by hand to tell people what a unit
-     * is worth to them. Added after Profit: placements are addressed by
-     * slot and index (fm-server's PanelEvaluator, fm-robots'
-     * ViewConfigurationTest), so an existing panel's index must not move.
+     * is worth to them. It comes after Profit: placements are addressed by
+     * slot and index, so an existing panel's index must not move.
      */
     @Test
     void smith62ShowsEachParticipantTheirOwnValues_withoutMovingProfit() {

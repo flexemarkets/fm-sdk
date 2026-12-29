@@ -23,11 +23,10 @@ import java.util.stream.Stream;
  * to each other -- so this reads an orders update, pairs each consumed limit
  * with the limit that consumed it, and keeps {@link Trade both} sides.
  *
- * <p>Which side is which is decided by {@link Orders#isResting}, the same
- * rule {@code TradesSummary} in fm-manager applies. That matters more than it
- * looks: the cheaper test of "whichever has the older original id" agrees on an
- * ordinary match and disagrees exactly where an order was split, which is the
- * case a caller is least able to check by eye.
+ * <p>Which side is which is decided by {@link Orders#isResting}, which matters
+ * more than it looks: the cheaper test of "whichever has the older original id"
+ * agrees on an ordinary match and disagrees exactly where an order was split,
+ * which is the case a caller is least able to check by eye.
  *
  * <p>Cancels and split markers never pair, so neither reaches the tape: a
  * cancel is not a limit, and a split marker's consumer is zero rather than an

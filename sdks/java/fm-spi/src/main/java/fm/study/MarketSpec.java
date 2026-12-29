@@ -208,12 +208,11 @@ public record MarketSpec(
     }
 
     /**
-     * The same market traded with a house, as one outcome of a group
-     * (contract 0.9): the study's LMSR markets with the same {@code group}
-     * are n mutually exclusive outcomes of one event, priced together on one
-     * curve (fm-server 4.64, docs/LMSR-NATIVE.md "n outcomes"). They open at
-     * 1/n rather than one half, and their prices sum to one, so a study can
-     * ask which of three or more things happens.
+     * The same market traded with a house, as one outcome of a group (contract
+     * 0.9): the study's LMSR markets with the same {@code group} are n mutually
+     * exclusive outcomes of one event, priced together on one curve (fm-server
+     * 4.64). They open at 1/n rather than one half, and their prices sum to
+     * one, so a study can ask which of three or more things happens.
      *
      * <p>The outcomes of a group share one depth, and each one's range must
      * include 1/n; the host refuses anything else when it sets the study up.

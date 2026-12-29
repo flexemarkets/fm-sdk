@@ -147,7 +147,7 @@ class AssetsWireFormatTest {
         assertThat(viaAssets.assets().cash()).isEqualTo(10_000L);
     }
 
-    /** fm-server#1129: a credit line goes as creditLimit; none is left off, so an older server meets nothing new. */
+    /** A credit line goes as creditLimit; none is left off, so an older server meets nothing new. */
     @Test
     void aCreditLineIsWrittenOnlyWhenThereIsOne() {
         assertThat(_mapper.writeValueAsString(_assets())).doesNotContain("creditLimit");

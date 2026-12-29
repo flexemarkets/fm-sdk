@@ -7,11 +7,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * What a host's pages need to know about a study beyond its plan: who owns
- * each setting the study writes, and how a run of it is shown and joined
- * (fm-ui docs/EDITOR-AND-STUDY-REDESIGN.md §7.1–7.3). Answered by
- * {@link StudyProvider#facts}, for the answers a run was set up with. Contract
- * 0.6.
+ * What a host's pages need to know about a study beyond its plan: who owns each
+ * setting the study writes, and how a run of it is shown and joined. Answered
+ * by {@link StudyProvider#facts}, for the answers a run was set up with.
+ * Contract 0.6.
  *
  * <p>{@code owned} names each setting the study writes that the manager should
  * not treat as theirs, by a key from {@link #config}, {@link #market} or
