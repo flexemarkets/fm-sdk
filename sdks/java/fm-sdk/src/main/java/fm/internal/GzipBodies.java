@@ -13,8 +13,8 @@ import java.util.zip.GZIPInputStream;
  * A response body as text, gunzipped when the server gzipped it.
  *
  * <p>The SDK asks for gzip (fm-server compresses JSON for a client that
- * asks: a marketplace read is 39 KB, 5.5 KB gzipped -- MELBOURNE-LATENCY
- * F14), and java.net.http does not decode it: asked for and not decoded,
+ * asks: a marketplace read is 39 KB, 5.5 KB gzipped),
+ * and java.net.http does not decode it: asked for and not decoded,
  * every answer would read as binary. So decoding sits here, beside the
  * asking, and a server that answers plain is read as before.
  */

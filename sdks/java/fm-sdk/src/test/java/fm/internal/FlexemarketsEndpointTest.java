@@ -60,8 +60,7 @@ public class FlexemarketsEndpointTest {
 
     /**
      * {@code $FM_URL} moves a bare id's host, as in Python and TypeScript.
-     * Java ignored it: {@code FM_URL=http://localhost:8080 fm-ssw -E 3305},
-     * which reads as a local rehearsal, ran against production on 2026-09-24.
+     * A client that ignored it would run a local rehearsal against production.
      */
     @Test
     public void aBareIdHonoursFmUrl(@TempDir Path home) throws Exception {

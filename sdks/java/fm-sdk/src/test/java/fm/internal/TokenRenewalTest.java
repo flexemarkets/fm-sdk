@@ -27,8 +27,8 @@ import fm.error.AuthenticationException;
  * A client that signed in with a password renews its token when it expires.
  *
  * <p>Tokens live 24 hours. A robot that ran longer ended the first time it
- * asked for anything after that, or looped on the refusal -- a Utah poller,
- * about 250 times a day at 00Z. Against a loopback server that accepts only
+ * asked for anything after that, or looped on the refusal.
+ * Against a loopback server that accepts only
  * the second token it hands out, and refuses the first the way fm-server
  * refuses an expired one: 401 with {@code ACCOUNT_TOKEN_EXPIRED}.
  */

@@ -17,11 +17,9 @@ import java.util.function.Consumer;
  *
  * <h2>The language</h2>
  *
- * <p>Every construct is here because a study in fm-robots cannot be written
- * without it, and nothing else is. That is the rule that keeps the list
- * closed rather than current: a construct gets in when an existing study or
- * a written-down customer requirement needs it, and the requirement is
- * recorded beside it.
+ * <p>The list is closed: a construct is here because an experiment cannot be
+ * written without it. A new one is added when an existing study or a stated
+ * requirement needs it.
  *
  * <pre>
  * references   me.side  mkt.period  now.cash  now.units.WDG  open.cash  f.gross
@@ -47,10 +45,9 @@ import java.util.function.Consumer;
  *       precision with {@link StrictMath}, so every process gets the same
  *       answer, and kept to six places; a result that is not a finite number
  *       -- {@code ln} of zero or less, {@code sqrt} of a negative, an
- *       {@code exp} too large -- is an error, not a value. The six were
- *       added for instructors who score a state-contingent payment, such as
- *       {@code round(exp(me.x) / 100)}, without writing a robot: Utah's MVO
- *       study, Smith 62 and Cambridge (CUSTOMER-VALUE-TOP-100 item 47).</li>
+ *       {@code exp} too large -- is an error, not a value. The six let
+ *       an instructor score a state-contingent payment, such as
+ *       {@code round(exp(me.x) / 100)}, without writing a program.</li>
  * </ul>
  *
  * <p>Deliberately absent: loops, user functions, assignment, text

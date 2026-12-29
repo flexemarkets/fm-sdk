@@ -136,7 +136,7 @@ class BookTest {
     }
 
     /**
-     * The chain observed in production (Paris session 177451, ~10:01): a 6-unit
+     * A chain observed on a live marketplace: a 6-unit
      * BUY consumed by five sequential 1-unit partial fills, then a cancel of
      * the last remainder. The book must be empty afterwards — anything else is
      * the stale bid a bot would keep firing into.
@@ -194,8 +194,7 @@ class BookTest {
      * <p>The assertion records the damage rather than a fix — after the final
      * cancel the book still shows a bid that the server does not have, and goes
      * on showing it. That is why a consumer must detect the gap and re-seed
-     * from REST rather than trust the book: venture-capital's resync exists for
-     * exactly this, and this test is the reason it cannot be dropped.
+     * from REST rather than trust the book.
      */
     @Test
     void aDroppedSplitMarkerLeavesGhostUnitsThatSurviveTheCancel() {

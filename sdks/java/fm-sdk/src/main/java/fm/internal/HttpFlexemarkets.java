@@ -386,15 +386,13 @@ public class HttpFlexemarkets implements Flexemarkets {
      * <p>BOTH ARE SET BECAUSE NEITHER HAS A DEFAULT. {@code HttpClient}
      * waits forever to connect and {@code HttpRequest} waits forever for a
      * reply, so a connection that drops without the peer sending anything
-     * -- a laptop changing networks, a VPN going down, a NAT forgetting the
+     * -- a machine changing networks, a VPN going down, a NAT forgetting the
      * flow -- leaves the call blocked with no exception to catch and
      * nothing to retry. The process stays alive doing nothing.
      *
-     * <p>That is not hypothetical. On 2026-09-22 three study runs on two
-     * laptops stopped that way within minutes of each other: no output, no
-     * exception, the session left OPEN on the server, the JVM still
-     * running. A Python client against the same server kept working, its
-     * library having timeouts by default.
+     * <p>A long-running program stopped that way gives no output and no
+     * exception, and leaves its session open on the server while the JVM keeps
+     * running. Python's HTTP libraries have timeouts by default.
      *
      * <p>Whether it hangs or surfaces as "Connection reset" is the
      * operating system's choice, not ours -- Windows will sit on a dead
@@ -423,9 +421,7 @@ public class HttpFlexemarkets implements Flexemarkets {
      * <p>Spring Boot sets no response timeout for WebClient and none for
      * RestClient either -- {@code spring.http.client.read-timeout} exists
      * and defaults to unset. Matching that would mean matching the defect:
-     * a jar on Spring WebClient is exactly what sat forever on a dead
-     * socket on 2026-09-22, while a Python client against the same server
-     * carried on, its library having a timeout.
+     * without a response timeout a call waits forever on a dead socket.
      *
      * <p>Sixty is chosen against what this SDK actually asks for. The
      * period loop's calls are small and answer in milliseconds; the
@@ -1384,9 +1380,8 @@ public class HttpFlexemarkets implements Flexemarkets {
      * already in changes nothing, and so does asking for one it cannot reach
      * from where it is -- closing or pausing a session never opened, pausing a
      * closed one: the server answers the session as it stands, as V0 always
-     * did, so read the answered state when it matters. fm-server refused those
-     * with 400 from 4.5.37 until 2026-10-19, which stopped fm-robots' studies,
-     * which close before they stage, on a marketplace never opened.
+     * did, so read the answered state when it matters. fm-server 4.5.37 to
+     * 4.10.1 refused those with 400.
      */
     private Session _sessionState(long marketplaceId, String state) {
         return _patch(_marketplace(marketplaceId) + "/sessions/current", Map.of("state", state), SESSION_TYPE);
@@ -1911,8 +1906,8 @@ public class HttpFlexemarkets implements Flexemarkets {
      * Sign in again with the credentials this client was made with.
      *
      * <p>Tokens live 24 hours, so a robot that ran longer ended the first time
-     * it asked for anything after that, or looped on the refusal -- a Utah
-     * poller, about 250 times a day at 00Z. One sign-in renews it. False when
+     * it asked for anything after that, or looped on the refusal. One sign-in
+     * renews it. False when
      * this client was given a token rather than credentials, or the sign-in
      * fails; the caller then answers with the refusal it had.
      *
@@ -2499,7 +2494,7 @@ public class HttpFlexemarkets implements Flexemarkets {
     private ImpersonationGrant _grantImpersonation() {
         // For writing: fm-server takes a change made as the account only with a
         // grant issued for one, and impersonating is how an administrator acts
-        // in a customer's account, not only looks (fm-server DPIA A7).
+        // in another account, not only looks.
         var json = MAPPER.writeValueAsString(Map.of(
                 "account", _impersonateAccount, "currentPassword", _impersonationPassword,
                 "write", true));
@@ -2598,8 +2593,7 @@ public class HttpFlexemarkets implements Flexemarkets {
      * <p>A robot run with no marketplace configured -- no -E, ~/.fm/endpoint
      * commented out -- has the default host as its endpoint, and this used to
      * fail as {@code NumberFormatException: For input string:
-     * "api.flexemarkets.com"}, naming neither the problem nor the fix
-     * (fm-venture-capital, 2026-11-10).
+     * "api.flexemarkets.com"}, naming neither the problem nor the fix.
      */
     static long marketplaceId(String endpoint, String source) {
         var path = endpoint.replaceAll("/+$", "");
@@ -2969,9 +2963,8 @@ public class HttpFlexemarkets implements Flexemarkets {
      * A bare marketplace id resolves to that marketplace on {@code $FM_URL}'s
      * host, or on the default production host when it is unset or blank --
      * as {@code Endpoints.marketplaceUrl} and the Python and TypeScript SDKs
-     * do. This one ignored {@code $FM_URL}, so {@code FM_URL=http://localhost:8080
-     * fm-ssw -E 3305}, which reads as a local rehearsal, ran against
-     * production (2026-09-24).
+     * do. A client that ignored {@code $FM_URL} would run a local rehearsal
+     * against production.
      */
     private static String _marketplaceEndpoint(String marketplaceId, Function<String, String> env) {
         var host = env.apply("FM_URL");

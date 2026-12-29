@@ -24,14 +24,13 @@ import org.junit.jupiter.api.Timeout;
  * <p>Neither half of Java's HTTP client has a timeout by default:
  * {@code HttpClient} waits forever to connect and {@code HttpRequest}
  * waits forever for a reply. So a connection that drops without the peer
- * saying anything -- a laptop changing networks, a VPN going down, a NAT
+ * saying anything -- a machine changing networks, a VPN going down, a NAT
  * forgetting the flow -- leaves the call blocked with no exception to
  * catch and nothing to retry, and the process sits alive doing nothing.
  *
- * <p>On 2026-09-22 three study runs on two laptops stopped exactly that
- * way within minutes of each other: no output, no exception, the session
- * left OPEN on the server, the JVM still running. A Python client against
- * the same server kept working, its library having timeouts by default.
+ * <p>A long-running program stopped that way gives no output and no
+ * exception, and leaves its session open on the server while the JVM keeps
+ * running. Python's HTTP libraries have timeouts by default.
  * Whether a dead socket hangs or surfaces as "Connection reset" is the
  * operating system's choice -- Windows sits on one far longer than macOS
  * -- which is why it cannot be left to the operating system.

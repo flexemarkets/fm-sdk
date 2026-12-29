@@ -23,7 +23,7 @@ import fm.error.ApiException;
 import fm.model.Holding;
 
 /**
- * The SDK asks for gzip and reads it (MELBOURNE-LATENCY F14): a server that
+ * The SDK asks for gzip and reads it: a server that
  * gzips the holdings is answered with the holdings, not with bytes that do
  * not parse; one that answers plain is read as before.
  */
