@@ -5,6 +5,7 @@ import java.util.List;
 import fm.PendingOrder;
 import fm.model.Limit;
 import fm.model.Market;
+import fm.model.MarketPhase;
 import fm.model.Order;
 import fm.model.OrderSide;
 import fm.model.TimeInForce;
@@ -350,4 +351,20 @@ public interface Writing {
      * @throws fm.error.InvalidArgumentException when the opposite side is empty
      */
     Order submitMarket(long marketplaceId, long marketId, OrderSide side, long units);
+
+    /**
+     * End your turn in a posted market before its time is up, so the next
+     * shopper can begin. The server refuses it when the turn is not yours.
+     *
+     * <p>A default so that an implementation written before posted markets
+     * still compiles; the SDK's own client overrides it.
+     *
+     * @param marketplaceId the marketplace
+     * @param marketId      the posted market
+     * @return where the market is now
+     * @throws UnsupportedOperationException from an implementation that does not override it
+     */
+    default MarketPhase passTurn(long marketplaceId, long marketId) {
+        throw new UnsupportedOperationException(getClass().getSimpleName() + " cannot pass a turn");
+    }
 }

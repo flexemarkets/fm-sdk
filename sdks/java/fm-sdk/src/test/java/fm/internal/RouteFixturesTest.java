@@ -271,6 +271,9 @@ class RouteFixturesTest {
             case "replicationPackages" -> fm.replicationPackages();
             case "replicationPackage" -> fm.replicationPackage(a.get("slug").asString());
             case "curve" -> fm.curve(mp, a.get("marketId").asLong());
+            case "marketPhase" -> fm.marketPhase(mp, a.get("marketId").asLong());
+            case "movePhase" -> fm.movePhase(mp, a.get("marketId").asLong(), a.get("phase").asString());
+            case "passTurn" -> fm.passTurn(mp, a.get("marketId").asLong());
             case "createLmsrMarket" -> a.has("group")
                     ? fm.createLmsrMarket(mp, a.get("symbol").asString(), a.get("name").asString(),
                             _grid(a.get("price")), a.get("unitMaximum").asLong(),
