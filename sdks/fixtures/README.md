@@ -9,8 +9,8 @@ whether it may be null, so that a pending account reads as suspended in two of
 them. These fixtures compare *values*, which a name check cannot.
 
 They also hold the parsers together. `Session`, `Holding` and `Order` are each
-parsed twice per SDK, once on the REST path and once on the WebSocket path. Every fixture runs through every parser that claims
-to produce its type.
+parsed twice per SDK, once on the REST path and once on the WebSocket path.
+Every fixture runs through every parser that claims to produce its type.
 
 ## Format
 
