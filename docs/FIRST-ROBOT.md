@@ -37,8 +37,8 @@ and each rule below keeps a robot from a common mistake.
 ## The rules it follows, and why
 
 **1. Trade only while the session is OPEN.** An order sent before the open, or
-after the close, is refused. A robot
-that does not check can send thousands of refused orders a day. This one reads
+after the close, is refused. A robot that does not check can send thousands of
+refused orders a day. This one reads
 `desk.session()` on every tick and does nothing unless its state is `OPEN`.
 
 **2. Trade only the sides your holding grants.** A market may let you buy and
@@ -58,8 +58,8 @@ waits.
 **5. A refusal is news, not a crash.** The server can still say no: a price
 off the market's grid, a session that closed a moment ago. The robot catches
 the refusal (`InvalidArgumentError`), prints it, and carries on at the next
-tick. A robot that dies on its first refusal trades for nobody, and one that
-swallows refusals silently trades for nobody without telling you.
+tick. A robot that stops at its first refusal no longer trades, and one that
+hides refusals never says why it does not.
 
 **6. Don't hammer.** Two seconds between looks is plenty for a classroom
 market. A robot that acts every fraction of a second is most of a class's

@@ -60,13 +60,13 @@ experiment is the same however it is run.
 | | `robots` | the robots it needs |
 | Participants are in | `setup` | the plan: every rotation, with its holdings |
 | A session closes, another follows | `carry` | the next period's holdings |
-| The last session closes | `atSettle` | the values the manager must confirm |
+| A rotation is settled | `atSettle` | the values the manager must confirm |
 | | `settle` | what each participant is paid |
 
 `marketplaces` must return the same marketplaces that `setup` puts in the plan,
 by key, whoever takes part. The host creates them before anyone has joined.
 
-`setup` has four forms. The host calls the longest, which also receives the
+`setup` has three forms. The host calls the longest, which also receives the
 manager and the people it made for your robots. Each form falls back to the
 shorter one, so override the shortest that gives you what you need.
 
@@ -97,6 +97,9 @@ The roster is shown to people. Never put a private value in it.
 | `asLmsr(depth, levels)` | trades with a house, at prices from a logarithmic market scoring rule |
 | `asLmsr(depth, levels, group)` | the same, for one outcome of an event: the prices of a group sum to one |
 
+Only a continuous market can be private. `asPrivate()` makes the market
+continuous again if you called `asCall` or `asLmsr` before it.
+
 ## Periods: carry
 
 Some experiments cannot plan every session at the start. In an asset market with
@@ -125,7 +128,7 @@ early.
 
 ## Paying people: settle
 
-`settle` receives the same `Close`, and the last `carried`. It returns a
+`settle` receives the rotation that ran, the same `Close`, and the last `carried`. It returns a
 `Settlement`: a `Payoff` for each participant, and a table for the manager's
 report.
 
@@ -167,6 +170,9 @@ RandomGenerator random = Draws.of(parameters, "dividend", rotation.index());
 The host gives each run a seed. The same seed, purpose and rotation give the same
 numbers. A settlement that the manager previews and then confirms therefore pays
 what the preview showed.
+
+From your own command line, put a seed in the parameters under `Draws.SEED`.
+Without one, each call draws afresh.
 
 ## What the host's pages show
 

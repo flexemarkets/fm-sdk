@@ -1727,8 +1727,8 @@ participants': they launch it as any robot, with the study's `parameters`.
 `Map<String, Participant>`: a person for each `OWN` robot, by its key. It is
 what a 0.3 host calls. Its default calls 0.2's
 `setup(parameters, participants, manager)`, so a study that does not override
-it plans as before. A study whose robots trade from an allotment -- Venture's
-entrepreneurs hold the notes they sell -- overrides it and writes the robots'
+it plans as before. A study whose robots trade from an allotment, because they hold
+what they sell, overrides it and writes the robots'
 rows into the rotations' holdings as it writes anyone's.
 
 **Close says which owners are the study's robots.** `Close.robots()` maps each
@@ -3394,9 +3394,7 @@ MARKETPLACE_INVALID: At least one market is required to create a marketplace
 ```
 
 So every call was a 400, in all three SDKs, for as long as the method existed.
-Use `createMarketplaceFromJson`, which is the path every study already takes —
-the javadoc there reads like a preference for keeping definitions as files, and
-was in fact describing the only thing that worked.
+Use `createMarketplaceFromJson`, which is the path every study already takes.
 
 ```java
 // before — always 400

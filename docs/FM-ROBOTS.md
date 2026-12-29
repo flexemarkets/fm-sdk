@@ -65,8 +65,8 @@ for (ServiceProvider provider : ServiceLoader.load(ServiceProvider.class, loader
 
 ## Describe the parameters
 
-A robot ships a manifest beside its provider: its id, its name, and its
-parameters. The manifest's `id` is the provider's `name()`. If the two differ,
+A robot ships a manifest in its jar, at `META-INF/fm-manifest.json`: its id, its
+name, and its parameters. The manifest's `id` is the provider's `name()`. If the two differ,
 the robot can be started but not configured, or the reverse.
 
 Each parameter sits in one of three blocks, which say who may ever set it:

@@ -43,12 +43,13 @@ for p in pending:
 - **Python with asyncio**: `await asyncio.wrap_future(pending)`.
 
 The socket opens with the first order sent this way and stays open until you
-close the client.
+close the client. In Java the refusal is `InvalidArgumentException`.
 
 **At most 64 orders wait for an answer at once.** The next `send_limit` then
 waits until one is answered.
 
-**`send_cancel` uses the same socket**, so a cancel and the limit sent after it
+**`send_cancel` uses the same socket.** Give it the order's `original`, or the
+pending order's `submission_id` before the order is answered. So a cancel and the limit sent after it
 reach the book in that order. Mixing `send_limit` with `submit_limit` does not
 keep that order: the two travel separately.
 

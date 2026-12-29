@@ -116,9 +116,8 @@ withholds the values while the session is open.
 
 ## Where it runs
 
-Only on the server. It builds the scope from a
-holding, a state row, the study values and the book, and sends participants
-values only: never their state, and never the expression. Nothing is evaluated
+Only on the server. It builds the scope from a holding, a state row, the study
+values and the book, and sends participants values only: never their state, and never the expression. Nothing is evaluated
 in the browser.
 
 `fm-expr` is a library so that a study can evaluate the same expressions

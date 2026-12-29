@@ -62,6 +62,9 @@ All SDKs share the same configuration mechanism. Highest priority first:
 2. **Default config files** — `~/.fm/credential` and `~/.fm/endpoint` (Java `.properties` format)
 3. **Environment variable** — `FM_API_URL`, otherwise `https://api.flexemarkets.com`
 
+`FM_URL` names the server for an endpoint that is only a marketplace id, such as
+`-E 1234`. Without it that is `https://api.flexemarkets.com`.
+
 An `endpoint` in either config file therefore beats `FM_API_URL`; only the
 connect argument (`-E/--endpoint` on the command line tools) beats the files.
 

@@ -20,13 +20,12 @@ same, so a new method is three pieces of work and a decision about its name.
 
 ## Make a change
 
-You need Python 3.11, Node.js 22, a JDK 21 or later, and Maven.
+You need Python 3.11 or later, Node.js 22 or later, JDK 21 or later, and Maven.
 
 ```bash
 make install    # each SDK's dependencies
 make build
-make check      # the three SDKs agree, and match the server's API description
-make test       # all three test suites
+make check      # every check, and all three test suites
 ```
 
 - **Change all three SDKs.** `make check` fails when they differ.

@@ -180,8 +180,8 @@ completeness.
 The fm-sdk calls only these. Older spellings — the HAL root at `GET /api`
 and its links, the V0 routes under `/api/...`, and the V1 segment routes
 these replaced (`orders/active`, `sessions/open`, `holdings/downloads`, ...)
-— still answer, for older clients, but a new client should not start there. A superseded V1 route says so in a `Deprecation`
-header, with a `Link: <...>; rel="successor-version"` naming its replacement
+— still answer, for older clients, but a new client should not start there. A
+superseded V1 route says so in a `Deprecation` header, with a `Link: <...>; rel="successor-version"` naming its replacement
 where the request lets the server spell it.
 
 Each SDK reads that header on every answer, from 0.29, and warns once per route

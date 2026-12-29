@@ -82,8 +82,8 @@ refuses stands for an answer the server does not give.
 
 ## Understand the order model before touching order code
 
-Read **[docs/ORDER-MODEL.md](docs/ORDER-MODEL.md)** first. The API does not send trades, it sends orders that refer to other
-orders by id, and the reconstruction rules are not guessable. In particular:
+Read **[docs/ORDER-MODEL.md](docs/ORDER-MODEL.md)** first. The API does not
+send trades, it sends orders that refer to other orders by id, and the reconstruction rules are not guessable. In particular:
 
 - `consumer` holds three states in one field — `null`, `0`, and a real id. A
   null check answers the wrong question.
@@ -117,6 +117,5 @@ published.
 - **No compatibility shims.** 0.1.0 removed accreted API on purpose;
   re-adding it under another name puts it back. See `docs/UPGRADING.md`, 0.1.
 - **No test that cannot fail.** If you fix something, the test you add should
-  fail against the code you just changed. A test of a
-  cancel that uses one one-unit order cannot tell removing once from removing
-  twice.
+  fail against the code you just changed. A test of a cancel
+  that uses one one-unit order cannot tell removing once from removing twice.
