@@ -29,8 +29,9 @@ ROOT = Path(__file__).resolve().parent.parent
 PATTERNS = [
     (re.compile(r"\bfm-(?!sdk\b)[a-z][\w-]*#\d+"), "an issue of another repository"),
     (re.compile(r"(?<![\w&/#-])#[1-9]\d{2,}\b"), "an issue number this repository does not have"),
-    (re.compile(r"github\.com/adhocmarkets/"), "a link into a private repository"),
-    (re.compile(r"/home/\w+/|~/src/"), "a path on someone's own machine"),
+    (re.compile(r"\badhocmarkets/fm-|github\.com[:/]adhocmarkets\b", re.I), "a private repository"),
+    (re.compile(r"\bfm-(?!sdk\b)[a-z][\w-]*@[0-9a-f]{7,}"), "a commit of another repository"),
+    (re.compile(r"/home/\w+/|/Users/\w+/|~/src/"), "a path on someone's own machine"),
 ]
 
 # Generated from the server, or about this check itself.
@@ -114,7 +115,8 @@ def main() -> int:
         print(f"\nhygiene: {len(found)} to reword. State the constraint, not where it was met; "
               "see AGENTS.md.", file=sys.stderr)
         return 1
-    print("hygiene ok" + (f", {len(names)} private names checked" if names else ""))
+    print(f"hygiene ok, {len(names)} private names checked" if names
+          else "hygiene ok (patterns only: no names list is set)")
     return 0
 
 
