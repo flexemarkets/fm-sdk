@@ -22,7 +22,7 @@ from fm.events import (
     _resolve_api_version_prefix,
 )
 from fm.exceptions import AuthorizationError, InvalidArgumentError
-from fm.types import CallIndicative, MarketCall, MarketCurve, Rung, Session, Version
+from fm.types import CallIndicative, MarketCall, MarketCurve, MarketPhase, Rung, Session, Version
 
 
 def _frame(msg_type: str | None, body: str = "", **headers: str) -> StompFrame:
@@ -94,6 +94,15 @@ class TestParseEvent:
         assert isinstance(parsed, MarketCall)
         assert (parsed.id, parsed.market_id, parsed.trigger, parsed.price) == (91, 12, "INTERVAL", None)
         assert parsed.called_date is not None
+
+    def test_a_posted_markets_phase_is_the_value_with_its_turns_and_seq(self):
+        parsed = _parse_event(_frame("MARKET-PHASE", '{"marketplaceId":7,"marketId":12,"sessionId":30,"round":2,"phase":"SHOPPING","running":true,"remainingMs":null'
+                                     ',"turn":1,"turns":3,"turnRemainingMs":15000,"yourTurn":null,"seq":4,"at":"2026-12-28T19:45:12.423Z"}'))
+
+        assert isinstance(parsed, MarketPhase)
+        assert (parsed.phase, parsed.turn, parsed.turns, parsed.seq) == (MarketPhase.SHOPPING, 1, 3, 4)
+        assert (parsed.turn_remaining_ms, parsed.remaining_ms, parsed.your_turn) == (15000, None, None)
+        assert parsed.running and parsed.at is not None
 
     def test_an_lmsr_curve_is_the_value_with_its_rungs_and_seq(self):
         parsed = _parse_event(_frame("MARKET-CURVE", '{"marketplaceId":7,"marketId":12,"sessionId":30,"q":10,"depth":20,'

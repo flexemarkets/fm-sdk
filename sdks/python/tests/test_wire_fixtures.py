@@ -40,6 +40,7 @@ PARSERS: dict[str, list[tuple[str, Callable[[dict[str, Any]], Any]]]] = {
     "CallIndicative": [("client", rest._parse_call_indicative), ("events", ws._parse_call_indicative)],
     "ReplicationPackage": [("client", rest._parse_replication_package)],
     "MarketCurve": [("client", rest._parse_market_curve), ("events", ws._parse_market_curve)],
+    "MarketPhase": [("client", rest._parse_market_phase), ("events", ws._parse_market_phase)],
     "CurrentSession": [("client", rest._parse_current_session)],
     "Marketplace": [("client", rest._parse_marketplace)],
     "ClientConnection": [("client", rest._parse_connection)],
