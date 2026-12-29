@@ -199,4 +199,4 @@ The display refreshes on each order book update. Press `Ctrl-C` to stop.
 - [API reference](https://github.com/flexemarkets/fm-sdk/blob/main/docs/API-REFERENCE.md)
 
 For help, [open an issue](https://github.com/flexemarkets/fm-sdk/issues) or write
-to [support@flexemarkets.com](mailto:support@flexemarkets.com).
+to [support@adhocmarkets.com](mailto:support@adhocmarkets.com).
