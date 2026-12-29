@@ -1,9 +1,9 @@
-# How to cite the Flex-E-Markets SDK. Each release sets version and
-# date-released; a DOI follows once there is one.
+# How to cite the Flexemarkets SDK. Each release sets version and
+# date-released.
 cff-version: 1.2.0
-message: "If you use Flex-E-Markets in research or teaching, please cite it as below."
+message: "If you use Flexemarkets in research or teaching, please cite it as below."
 type: software
-title: "Flex-E-Markets SDK"
+title: "Flexemarkets SDK"
 authors:
   - family-names: Nielsen
     given-names: Jan
