@@ -328,6 +328,21 @@ export interface Market {
    * market took them before.
    */
   hiddenOrders: boolean;
+  /**
+   * For a posted market ({@link isPosted}), how many seconds posting lasts.
+   * Null when the manager ends it, and for any other market.
+   */
+  postingSeconds: number | null;
+  /**
+   * For a posted market, how many seconds shopping lasts, then the next round
+   * begins. Null when the manager begins it, and for any other market.
+   */
+  shoppingSeconds: number | null;
+  /**
+   * For a posted market, how many seconds each shopper has alone, in a random
+   * order. Null when everyone shops at once, and for any other market.
+   */
+  turnSeconds: number | null;
 }
 
 export const MARKET_MECHANISM_CONTINUOUS = "CONTINUOUS";
@@ -340,6 +355,14 @@ export const MARKET_MECHANISM_CALL = "CALL";
  * where a book would be.
  */
 export const MARKET_MECHANISM_LMSR = "LMSR";
+/**
+ * The market runs in rounds: sellers post a price each,
+ * unseen; the posts are shown together and stand; buyers take them.
+ * {@link MarketPhase} says where a round is.
+ */
+export const MARKET_MECHANISM_POSTED_OFFER = "POSTED_OFFER";
+/** As {@link MARKET_MECHANISM_POSTED_OFFER}, with the sides swapped: buyers post, and sellers sell to them. */
+export const MARKET_MECHANISM_POSTED_BID = "POSTED_BID";
 export const MARKET_CALL_BOOK_SEALED = "SEALED";
 export const MARKET_CALL_BOOK_INDICATIVE = "INDICATIVE";
 /** A call's margin goes by time: the earlier order first, the last in part. */
@@ -390,6 +413,15 @@ export function isCall(market: Market): boolean {
  */
 export function isLmsr(market: Market): boolean {
   return market.mechanism === MARKET_MECHANISM_LMSR;
+}
+
+/**
+ * Whether `market` runs in rounds of posting and shopping, a posted offer or a
+ * posted bid. `marketPhase()` reads where it is, and the stream delivers each
+ * change as a {@link MarketPhase}.
+ */
+export function isPosted(market: Market): boolean {
+  return market.mechanism === MARKET_MECHANISM_POSTED_OFFER || market.mechanism === MARKET_MECHANISM_POSTED_BID;
 }
 
 /**
@@ -614,6 +646,49 @@ export interface MarketCurve {
   /** Rises with each move; 0 for a value read before any was published. */
   seq: number;
   /** When it was worked out. */
+  at: Date | null;
+}
+
+/** One side posts prices, unseen by the others. */
+export const MARKET_PHASE_POSTING = "POSTING";
+/** The posts are shown and stand; the other side takes them. */
+export const MARKET_PHASE_SHOPPING = "SHOPPING";
+
+/**
+ * Where a posted market ({@link isPosted}) is in its round.
+ * While {@link MARKET_PHASE_POSTING}, one side posts a price each, unseen;
+ * while {@link MARKET_PHASE_SHOPPING}, the posts are shown and stand, and the
+ * other side takes them.
+ *
+ * The server publishes it at each change. Two values can arrive out of order,
+ * so keep the one with the highest `seq` for the session. The stream's says how
+ * many shop in turn and whose place it is, never who: read your own place with
+ * `marketPhase()` once shopping begins, and it is your turn when `turn` reaches
+ * it.
+ */
+export interface MarketPhase {
+  marketplaceId: number;
+  marketId: number;
+  /** The session's original, which a pause and resume share. */
+  sessionId: number;
+  /** 1 for the session's first. */
+  round: number;
+  phase: string;
+  /** Whether the session is open, so the times count down. */
+  running: boolean;
+  /** What is left of the phase; null when it has no time set. */
+  remainingMs: number | null;
+  /** The place of whoever shops now; null when all shop at once, or no turn is left. */
+  turn: number | null;
+  /** How many shop in turn; 0 when all shop at once. */
+  turns: number;
+  /** What is left of the turn; null when there is none. */
+  turnRemainingMs: number | null;
+  /** The reader's own place; null on the stream, and for someone not in the order. */
+  yourTurn: number | null;
+  /** Rises with each change. */
+  seq: number;
+  /** When this was so. */
   at: Date | null;
 }
 

@@ -15,7 +15,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { EventListener } from "../src/stomp.ts";
 import type { FmEvent, OrdersUpdate } from "../src/stomp.ts";
 import { Flexemarkets, parseHolding, parseOrder } from "../src/client.ts";
-import type { CallIndicative, MarketCurve, Holding, MarketCall, Session, Version } from "../src/types.ts";
+import type { CallIndicative, MarketCurve, MarketPhase, Holding, MarketCall, Session, Version } from "../src/types.ts";
 import type { FrameUnreadable, StreamDropped } from "../src/stomp.ts";
 import { CLOSE_GRACE_MS, connectWait, HEARTBEAT_INTERVAL_MS } from "../src/stomp.ts";
 import { ApiError, ConnectionFailedError } from "../src/client.ts";
@@ -365,6 +365,18 @@ test("a call frame arrives as the call", async () => {
     assert.equal(call.marketId, 12);
     assert.equal(call.price, null, "nothing crossed");
     assert.equal(call.calledDate?.toISOString(), "2026-10-25T09:00:05.000Z");
+  } finally { await done(); }
+});
+
+test("a posted market's phase arrives with its turns and seq", async () => {
+  const { s, events, done } = await listening();
+  try {
+    s.sockets[0].send(message("MARKET-PHASE", '{"marketplaceId":7,"marketId":12,"sessionId":30,"round":2,"phase":"SHOPPING","running":true,"remainingMs":null'
+      + ',"turn":1,"turns":3,"turnRemainingMs":15000,"yourTurn":null,"seq":4,"at":"2026-12-28T19:45:12.423Z"}'));
+    await until("the phase", () => events.length >= 1);
+    const phase = events[0] as MarketPhase;
+    assert.deepEqual([phase.phase, phase.turn, phase.turns, phase.turnRemainingMs, phase.seq], ["SHOPPING", 1, 3, 15000, 4]);
+    assert.deepEqual([phase.remainingMs, phase.yourTurn], [null, null], "a frame knows no reader's place");
   } finally { await done(); }
 });
 
