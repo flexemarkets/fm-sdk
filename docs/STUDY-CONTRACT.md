@@ -123,6 +123,18 @@ session's orders. It returns a `Carry`:
 - `LAST`: run the next session, and settle after it.
 - `SETTLE`: settle now.
 
+`LAST` and `SETTLE` end the run in this marketplace. A study's other marketplaces
+go on.
+
+After `SETTLE`, `settle` receives the same `Close` that this `carry` has just read.
+After any other last session, `settle` is the first to see its close. So a study
+that pays something for each session, such as a dividend, must say in `carried`
+what it has already counted. Otherwise it pays the last session twice.
+
+The host may call `carry` again for the same close, if it could not keep the first
+answer. Give the same answer each time: work it out from what you are handed, and
+draw random numbers from [`Draws`](#chance).
+
 An experiment with a random end plans the most sessions it could have, and ends
 early.
 
