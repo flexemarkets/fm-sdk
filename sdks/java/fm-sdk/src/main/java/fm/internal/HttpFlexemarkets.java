@@ -1320,9 +1320,8 @@ public class HttpFlexemarkets implements Flexemarkets {
      * that side is empty. The caller's own orders are left out: a match with
      * oneself is a cancel, not a trade.
      *
-     * <p>Not the market's extreme, which a buy used to bid: the cash check then
-     * priced every unit at the most the market allows, and refused buys the
-     * trader could afford.
+     * <p>Not the market's extreme: the cash check prices every unit at the
+     * limit, and would refuse buys the trader can afford.
      *
      * <p>The side must be named. A null side was once priced as the most
      * aggressive sell the market accepts; {@code submitMarket} is public API and
@@ -1900,11 +1899,9 @@ public class HttpFlexemarkets implements Flexemarkets {
     /**
      * Sign in again with the credentials this client was made with.
      *
-     * <p>Tokens live 24 hours, so a robot that ran longer ended the first time
-     * it asked for anything after that, or looped on the refusal. One sign-in
-     * renews it. False when
-     * this client was given a token rather than credentials, or the sign-in
-     * fails; the caller then answers with the refusal it had.
+     * <p>A token expires, and a robot may run for longer. False when this
+     * client was given a token rather than credentials, or the sign-in fails;
+     * the caller then answers with the refusal it had.
      *
      * <p>{@code presented} is the Authorization header the refused request or
      * stream connect carried. If another thread has renewed since, the token
@@ -2100,11 +2097,8 @@ public class HttpFlexemarkets implements Flexemarkets {
     private <T> T _post(String url, Object body, TypeReference<T> type, String idempotencyKey) {
         String json;
 
-        // Only the write is guarded. The catch used to cover send() as well, so
-        // a failure parsing the *response* was reported as "Failed to serialize
-        // request body" -- a message that names the wrong direction, the wrong
-        // payload, and sends the reader to the wrong side of the wire. It cost
-        // an afternoon on a null the response carried.
+        // Only the write is guarded, so a failure to read the *response* is not
+        // reported as a failure to write the request.
         try {
             json = MAPPER.writeValueAsString(body);
         } catch (JacksonException e) {
@@ -2329,8 +2323,6 @@ public class HttpFlexemarkets implements Flexemarkets {
             // the blanks left by loadCredential is rejected, and the identity
             // this constructor needs never arrives. Refreshing the token both
             // validates it and returns the account and person behind it.
-            //
-            // Covered by a test.
             request = HttpRequest.newBuilder()
                 .timeout(DEFAULT_REQUEST_TIMEOUT)
                 .uri(URI.create(endpoint + "/refresh"))
@@ -2580,9 +2572,8 @@ public class HttpFlexemarkets implements Flexemarkets {
      * The marketplace an endpoint names, from its last path segment.
      *
      * <p>A robot run with no marketplace configured -- no -E, ~/.fm/endpoint
-     * commented out -- has the default host as its endpoint, and this used to
-     * fail as {@code NumberFormatException: For input string:
-     * "api.flexemarkets.com"}, naming neither the problem nor the fix.
+     * commented out -- has the default host as its endpoint, so the
+     * error says that, and how to name a marketplace.
      */
     static long marketplaceId(String endpoint, String source) {
         var path = endpoint.replaceAll("/+$", "");
@@ -2803,11 +2794,9 @@ public class HttpFlexemarkets implements Flexemarkets {
         }
 
         // Last, because an endpoint arrives from three places and only one of
-        // them used to expand a bare id: the argument. A file's contents are
-        // loaded verbatim, so "endpoint=1234" in ~/.fm/endpoint -- read by
-        // setDefaultProperties on every connection -- or in a file named by -E
-        // reached the HTTP client as "1234". Normalising here covers all three,
-        // and is a no-op on the form the argument path already produced.
+        // them, the argument, has expanded a bare id by now. A file's contents
+        // are loaded verbatim. Normalising here covers all three, and does
+        // nothing to a URL.
         _expandBareMarketplaceId(properties, env);
 
         if (clientDescription != null) {

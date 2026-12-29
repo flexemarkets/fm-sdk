@@ -14,8 +14,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  *
  * <p>Shipped inside each robot's JAR at {@code META-INF/fm-manifest.json}, so a
  * robot describes its own command line and the executor needs no compile-time
- * knowledge of it. Today {@code Agent._create()} is a {@code switch} over four
- * hardcoded types; a manifest is what lets that become a directory scan.
+ * knowledge of it.
  *
  * <p>The split into manager/user/platform is the part that matters for
  * operators. See {@link Ownership}.

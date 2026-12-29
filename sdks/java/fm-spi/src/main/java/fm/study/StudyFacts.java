@@ -25,9 +25,9 @@ import java.util.Set;
  * @param robotsOpen   whether a manager may add robots of their own beside the
  *                     study's
  * @param hidesTotal   whether a participant must never see how many periods
- *                     there are ("of N"): Lucas, whose end is the point
+ *                     there are ("of N"), because the end is random
  * @param lateJoiners  who may join a run once it has started
- * @param managerHolds whether the manager is allotted (Credit Bubble's pool),
+ * @param managerHolds whether the manager is allotted a position,
  *                     and so may not also take part
  * @param showsRank    whether a participant's result card ranks them, by
  *                     default; the manager may turn it off for a run

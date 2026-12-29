@@ -17,9 +17,8 @@
 
         This artifact is a contract: the service interfaces, the study
         interface, and a version constant. It should change rarely, and when it
-        does the change matters to every host
-        and every provider, so it does not move with the client beside it. What
-        each version added is in docs/STUDY-CONTRACT.md and docs/UPGRADING.md.
+        does the change matters to every host and every provider, so it does
+        not move with the client beside it. What each version added is in docs/STUDY-CONTRACT.md and docs/UPGRADING.md.
 
         Bump the patch for an additive change, and the major only alongside
         ServiceProvider.SPI_VERSION, since hosts reject a provider whose major

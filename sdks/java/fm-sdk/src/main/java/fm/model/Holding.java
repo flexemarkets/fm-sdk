@@ -131,8 +131,8 @@ public record Holding(
     /**
      * A holding with its starting and adjusted cash, and no credit line said.
      *
-     * <p>The canonical constructor until credit lines, kept
-     * so callers that name {@code adjustedCash} still compile.
+     * <p>Kept from before credit lines were added, so callers that name
+     * {@code adjustedCash} still compile.
      *
      * @param marketplaceId the marketplace this holding is in
      * @param sessionId     the session it belongs to

@@ -6,15 +6,15 @@ import java.util.Set;
 /**
  * A robot a study needs in one of its marketplaces. Contract 0.3.
  *
- * <p>Two kinds. Venture's entrepreneurs are the study's own traders: nobody
- * else sells the notes, so a run without them has no supply. CAPM's MVO
- * robots are the participants': the study only fixes the penalty and payoffs
+ * <p>Two kinds. A study's own traders supply or take what no participant
+ * does, so a run needs them. An offered robot is the participants': the study
+ * only fixes the parameters
  * they trade with, so a robot and the study's settlement cannot disagree.
  *
  * @param key            the study's name for it, unique in the study:
  *                       {@code good}, {@code bad}, {@code mvo}
  * @param robotId        the robot's manifest id, as the catalogue names it:
- *                       {@code fm-venture-entrepreneur}
+ *                       {@code fm-maker}
  * @param marketplaceKey the plan's marketplace it runs in
  * @param mode           {@link Mode#OWN} or {@link Mode#OFFERED}
  * @param parameters     the robot's parameters by manifest name, as text --

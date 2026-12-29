@@ -73,11 +73,9 @@ final class OrderStream {
     /**
      * The longest an order waits, unsent, for the order socket to come back.
      * Long enough for a reconnect after a blip (the socket retries within
-     * {@link #RECONNECT_MAX_MS}); after that the order is refused as not sent,
-     * as REST refused it with a 503 during an outage. Held for the whole outage
-     * instead, a robot's quotes went onto the book up to a minute and a half
-     * after it sent them -- stale, and on top of the ones it sent again once it
-     * saw the stream come back.
+     * {@link #RECONNECT_MAX_MS}); after that the order is refused as not sent.
+     * Held for a whole outage, a robot's quotes would reach the book stale, and
+     * on top of the ones it sends again when the stream comes back.
      */
     static final long HOLD_MS = 5_000;
 

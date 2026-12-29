@@ -5,9 +5,8 @@ import java.util.SplittableRandom;
 import java.util.random.RandomGenerator;
 
 /**
- * A run's chance, drawn once and the same every time it is asked: Lucas's
- * high or low and its stopping period, a prediction market's outcomes, SSW's
- * dividends. Contract 0.6.
+ * A run's chance, drawn once and the same every time it is asked: a dividend, an
+ * outcome, the period a study stops at. Contract 0.6.
  *
  * <p>A host keeps a seed for each run, made when the run is set up, and puts
  * it in every call's parameters under {@link #SEED}. A study draws from
@@ -17,7 +16,7 @@ import java.util.random.RandomGenerator;
  * again for the same people draws what it drew before.
  *
  * <p>Parameters without a seed -- a study's own command line, or a host before
- * 0.6 -- draw afresh, as every study did before.
+ * 0.6 -- draw afresh.
  */
 public final class Draws {
 

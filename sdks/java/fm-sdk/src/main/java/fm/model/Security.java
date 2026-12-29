@@ -89,7 +89,7 @@ public record Security(
 
     /**
      * A position with everything but whether its orders may rest, which it
-     * may: the canonical constructor until may-quote.
+     * may. Kept from before {@code canQuote} was added.
      *
      * @param marketId       the market this position is in
      * @param units          settled units held

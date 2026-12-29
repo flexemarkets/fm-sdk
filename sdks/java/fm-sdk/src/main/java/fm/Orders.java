@@ -14,11 +14,8 @@ import fm.model.OrderType;
  * referring to each other — so it cannot be answered by the order alone and
  * belongs here rather than on {@link Order}.
  *
- * <p>isBuy, isSell, isCancel and isLimit used to live here too. They became
- * one-line comparisons the moment side and type became enums: {@code
- * OrderSide.BUY == order.side()} says the same thing as {@code isBuy(order)},
- * reads the same way, and is one fewer name to know. Two ways to ask one
- * question is one too many.
+ * <p>For an order's own side and type, compare the enum: {@code
+ * OrderSide.BUY == order.side()}.
  */
 public final class Orders {
     private Orders() {}

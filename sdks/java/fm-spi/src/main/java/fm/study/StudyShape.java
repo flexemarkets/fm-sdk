@@ -10,7 +10,7 @@ package fm.study;
  * @param sessions       how many sessions it runs: its rotations, or its
  *                       periods; the most it may run when {@code atMost}
  * @param atMost         whether the run may end before {@code sessions}: a
- *                       study whose end is drawn, as Lucas's is
+ *                       study whose end is drawn
  * @param robots         how many robots it runs or offers
  */
 public record StudyShape(int marketplaces, int sessions, boolean atMost, int robots) {

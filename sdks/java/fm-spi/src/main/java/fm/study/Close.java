@@ -8,9 +8,8 @@ import java.util.Map;
  * every order it took.
  *
  * <p>Most studies pay from the holdings alone. Some pay from what the orders
- * say, which no holding shows: Credit Bubble's claims are orders that rest
- * in a private market and never trade, and Venture pays each trade by who
- * sold it. Contract 0.2.
+ * say, which no holding shows: an order that rested and never traded, or who
+ * sold each unit. Contract 0.2.
  *
  * <p>A study with robots of its own ({@link RobotSpec.Mode#OWN}) is told
  * which of the holdings and orders are theirs: their rows are in the

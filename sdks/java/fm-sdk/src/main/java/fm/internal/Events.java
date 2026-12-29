@@ -185,13 +185,9 @@ public class Events implements Subscription, OrderStream.Listener {
     /**
      * Sends the heartbeats this client promises.
      *
-     * <p>It once promised them and never sent one. The CONNECT frame has always
-     * carried `heart-beat:30000,30000` -- "I will send every 30s, send me one
-     * every 30s" -- and nothing in this class ever wrote to the socket again
-     * except SUBSCRIBE. The server's own heartbeats covered for it, so nothing
-     * broke; but a robot that idles is relying on the far end to keep its
-     * socket alive, and the advertisement was a claim this client could not
-     * back. A daemon thread, so it can never hold a JVM open.
+     * <p>The CONNECT frame carries `heart-beat:30000,30000`: "I will send
+     * every 30s, send me one every 30s". So an idle robot keeps its own socket
+     * open rather than relying on the server's heartbeats. A daemon thread, so it can never hold a JVM open.
      */
     private final ScheduledExecutorService _heartbeats =
             Executors.newSingleThreadScheduledExecutor(r -> {
@@ -887,12 +883,9 @@ public class Events implements Subscription, OrderStream.Listener {
                     _connectedLatch.countDown();
                 }
 
-                // On this thread, in arrival order. Each frame used to go to a
-                // virtual thread of its own, so nothing kept them in sequence:
-                // 300 ORDERS-UPDATEs sent 1..300 reached the queue as
-                // 9, 21, 13, 18, ... (EventsSocketTest). A Desk read the jumps as
-                // gaps and re-fetched its snapshot; a listen() consumer saw a
-                // cancel before the order it cancelled. The listener is called
+                // On this thread, in arrival order. Out of order, a Desk would read
+                // the jumps as gaps and re-fetch its snapshot, and a listen()
+                // consumer would see a cancel before the order it cancels. The listener is called
                 // one message at a time, and dispatch only parses and offers
                 // to the queue, so there is nothing here worth a thread.
                 _dispatchStompMessage(frame, _history);

@@ -134,9 +134,7 @@ public final class CliBuilder {
                         "'" + name + "' expects " + spec.valueType().json() + ", got: " + value);
             }
             // The robot's own hard bounds, checked here so every host refuses
-            // the same values: fm-server checked them and a container launched
-            // directly did not, so the bound was only as strong as the path a
-            // caller chose. Only numbers have bounds; absent ones admit all. The
+            // the same values. Only numbers have bounds; absent ones admit all. The
             // type check above has parsed the value, so this parse cannot fail.
             if (spec.valueType() != null && spec.valueType().isNumeric() && value != null
                     && !spec.withinHardBounds(new BigDecimal(value.trim()))) {

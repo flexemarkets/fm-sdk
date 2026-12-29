@@ -156,9 +156,8 @@ boolean removed = fm.removeWidget(marketplaceId, "role", 8123L);
 See the widgets section of [API-REFERENCE.md](https://github.com/flexemarkets/fm-sdk/blob/main/docs/API-REFERENCE.md) for
 the content kinds and rate limits.
 
-These methods are `default` on `Flexemarkets` and throw
-`UnsupportedOperationException`, so an implementation that only trades — a test
-fake, a read-only provider — stays valid without stubbing them.
+An implementation of `Flexemarkets` of your own must provide these methods. To
+ask for less, take one of the roles in `fm.role`, such as `Reading`.
 
 ## Example: ticker
 

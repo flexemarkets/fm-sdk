@@ -15,8 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p>A study's view is read by two things that never share a process: the
  * study's CLI, which creates the marketplace with it, and the server, which
- * offers it to a manager as something to start from. Each used to keep its
- * own copy, and the two drifted. Both depend on this jar, so this is where
+ * offers it to a manager as something to start from. Both depend on this jar, so this is where
  * the document is, and {@code fm/views/index.json} beside it is the list.
  */
 public final class StudyViews {

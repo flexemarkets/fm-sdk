@@ -17,10 +17,7 @@ import java.time.format.DateTimeParseException;
  *
  * <p><b>A bare timestamp is UTC.</b> That is not a guess: the server writes them
  * from a clock running UTC, and reading one as local time is wrong by the
- * reader's offset — silently, and only for people not in UTC, which is the
- * worst way for a bug to be distributed. The SDK used to hand these out as
- * {@code String} and leave every caller to make that mistake individually;
- * JavaScript's {@code new Date(value)} makes it by default.
+ * reader's offset.
  *
  * <p>So both spellings resolve to one {@link Instant} and the ambiguity stops
  * here.

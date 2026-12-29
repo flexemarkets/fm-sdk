@@ -15,9 +15,8 @@
     <!--
         Its own version line, like fm-spi's, and for the same reason: this is
         arithmetic that pays people, used for the live panel and for the
-        settlement it must agree with. A change here
-        is a change to what a participant is paid, and it should be a release
-        someone reviews rather than a passenger on a client release.
+        settlement it must agree with. A change here is a change to what a
+        participant is paid, and it should be a release someone reviews rather than a passenger on a client release.
 
         Set with `make set-expr-version V=x.y.z`. `make set-version` moves the
         parent reference above but leaves this alone.

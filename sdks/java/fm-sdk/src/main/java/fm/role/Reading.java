@@ -29,10 +29,6 @@ import java.util.List;
  * than {@link Flexemarkets} says in the signature that the method cannot place
  * an order or open a session, which no comment has to be trusted for.
  *
- * <p>Some of these used to sit under management, on the strength of being what
- * a study calls rather than of what they do. {@link #trades} and
- * {@link #downloadHoldings} read; they are here.
- *
  * <p>Every read is abstract. An implementation that cannot answer a read has
  * no business claiming this role — the point of the split is that possessing
  * the type means the calls work. The defaults are computed from those reads:
@@ -233,12 +229,7 @@ public interface Reading {
      *
      * <p>All of them: there is no server-side filter. {@code GET
      * /marketplaces/{id}/sessions} takes no filter -- only paging, which
-     * {@link #sessionsPage} sends -- so an overload
-     * accepting session ids existed here and was silently ignored — it
-     * returned the whole history and looked like it had filtered.
-     *
-     * <p>Filter the result. A marketplace's session list is small enough that
-     * reading it whole costs less than the confusion did.
+     * {@link #sessionsPage} sends. Filter the result.
      *
      * @param marketplaceId the marketplace to read
      * @return every session it has ever had, oldest first
@@ -466,8 +457,7 @@ public interface Reading {
      * Who is attached to the marketplace.
      *
      * <p>All of them, for the reason {@link #sessions} gives: {@code GET
-     * /marketplaces/{id}/connections} takes only {@code format}, so the
-     * by-session overload that used to sit here filtered nothing.
+     * /marketplaces/{id}/connections} takes no filter.
      *
      * <p>A connection carries the session it belonged to, so "who was present
      * in that run" is a filter on the result.

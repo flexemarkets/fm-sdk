@@ -76,7 +76,10 @@ import fm.manifest.ParameterSpec;
  * group are priced together, their prices summing to one. Contract 0.9.
  */
 public interface StudyProvider {
-    /** The contract's major.minor; a host rejects a provider whose major differs from its own. */
+    /**
+     * The contract's major.minor. A host rejects a provider whose major differs
+     * from its own, or whose minor is newer.
+     */
     String STUDY_SPI_VERSION = "0.9";
 
     /**
@@ -126,9 +129,8 @@ public interface StudyProvider {
      * it up.
      *
      * <p>What a host calls, from contract 0.2. A study whose plan gives the
-     * manager a part -- Credit Bubble's pool, the one private counterparty
-     * every claim is addressed to, which its command line gives whoever runs
-     * it -- overrides this one; every other study leaves it, and plans as
+     * manager a part, such as the one counterparty of a private market,
+     * overrides this one; every other study leaves it, and plans as
      * {@link #setup(Map, List)} does. The manager is not a participant: a
      * study pays them nothing.
      *
@@ -166,8 +168,7 @@ public interface StudyProvider {
      * Plan a run of the study with its own robots' people.
      *
      * <p>What a host calls, from contract 0.3. A study whose robots trade
-     * from an allotment -- Venture's entrepreneurs hold the notes they sell
-     * -- overrides this one and writes their rows into the rotations'
+     * from an allotment, because they hold what they sell, overrides this one and writes their rows into the rotations'
      * holdings as it writes anyone's; every other study leaves it, and plans
      * as {@link #setup(Map, List, Participant)} does. A robot is neither a
      * participant nor paid.
@@ -369,8 +370,8 @@ public interface StudyProvider {
 
     /**
      * The values the manager confirms or enters when a rotation is settled
-     * (contract 0.6): Simple Dividend's dividends, each defaulting to the
-     * answer. The host passes each confirmed value to {@link #settle} in its
+     * (contract 0.6), such as a dividend rolled in the room, each defaulting
+     * to the answer. The host passes each confirmed value to {@link #settle} in its
      * parameters, under the value's {@link SettleValue#key}; a study reads it
      * there and falls back to its answers when it is absent.
      *
