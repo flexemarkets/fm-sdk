@@ -2,7 +2,7 @@
 
 Python SDK for the [Flexemarkets](https://flexemarkets.com) API.
 
-> **Before 1.0, a minor version may change the API.** Pin an exact version (`fm-sdk==0.31.0`),
+> **Before 1.0, a minor version may change the API.** Pin an exact version (`fm-sdk==0.x.y`),
 > and read the [upgrade notes](https://github.com/flexemarkets/fm-sdk/blob/main/docs/UPGRADING.md)
 > before moving to a new one.
 
