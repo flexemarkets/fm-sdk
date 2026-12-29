@@ -1,7 +1,7 @@
 """WebSocket STOMP event listener for Flexemarkets.
 
-Implements STOMP 1.2 framing over WebSocket, matching the Java
-EventParser / Flexemarkets.listen() behaviour.
+Implements STOMP 1.2 framing over WebSocket, as the Java SDK's
+``Flexemarkets.listen()`` does.
 """
 
 from __future__ import annotations
@@ -29,11 +29,10 @@ _HEARTBEAT_MS = 30_000
 
 # How often this client actually sends one. Under the 30s it advertises, so a
 # late timer still lands inside the window it promised, and well under the 55s
-# at which Heroku's router closes an idle connection and records an H15
-# against the app. Named so the interval can be tested against the thing it
-# exists to stay under.
+# at which the server's router closes an idle connection. Named so the interval
+# can be tested against the thing it exists to stay under.
 _HEARTBEAT_INTERVAL_SECONDS = 25.0
-_HEROKU_IDLE_TIMEOUT_MS = 55_000
+_PROXY_IDLE_TIMEOUT_MS = 55_000
 _INBOUND_MESSAGE_SIZE = 128 * 1024 * 1024  # 128 MB
 
 # How long a connect waits for the server's CONNECTED, as in the Java SDK. There
@@ -261,7 +260,7 @@ class OrderRejected:
 
 
 # ---------------------------------------------------------------------------
-# Event parsing — mirrors Java EventParser.getPayloadType()
+# Event parsing
 # ---------------------------------------------------------------------------
 
 _MESSAGE_TYPE = "message-type"
@@ -481,8 +480,7 @@ class EventListener:
     """Manages a STOMP-over-WebSocket connection and pushes typed events
     into a :class:`queue.Queue`.
 
-    This mirrors the Java ``Flexemarkets.listen()`` + ``EventParser``
-    combination.
+    The Java SDK's ``Flexemarkets.listen()`` does the same.
     """
 
     def __init__(
@@ -536,11 +534,11 @@ class EventListener:
 
         # Sends the heartbeats this client promises.
         #
-        # IT PROMISED THEM AND NEVER SENT ONE. The CONNECT frame has always
+        # It once promised them and never sent one. The CONNECT frame has always
         # carried heart-beat:30000,30000 -- "I will send every 30s, send me
         # one every 30s" -- and nothing here wrote to the socket again except
         # SUBSCRIBE. The websockets library's own 20s ping kept the connection
-        # off Heroku's idle timer, so nothing broke visibly; but the
+        # off the router's idle timer, so nothing broke visibly; but the
         # advertisement was still a claim this client could not back, and a
         # ping is not a STOMP heartbeat. Java fixed this first; Python and
         # TypeScript advertised the same thing and were left behind.
@@ -820,8 +818,7 @@ class EventListener:
         # both V0 and V1 clients — only the @SubscribeMapping gating
         # the initial snapshot lives at the /v1 prefix. So pub/sub
         # subscriptions stay on V0 paths regardless of the chosen
-        # api-version; only the /app destination flips. Mirrors
-        # fm-ui's web-socket.service.ts and the Java/TS SDKs.
+        # api-version; only the /app destination flips.
         resource = f"/marketplaces/{self._marketplace_id}"
         for dest in (
             f"/user/queue{resource}",

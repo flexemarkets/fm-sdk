@@ -1,4 +1,4 @@
-"""The User-Agent names the version installed, not 0.0.0 (fm-server#1012).
+"""The User-Agent names the version installed, not 0.0.0.
 
 fm-server keys its endpoint metrics by client and version, cut to
 major.minor, to know who still calls a route before it is retired. The

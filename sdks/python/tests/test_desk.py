@@ -187,7 +187,7 @@ def _trade(market: Market, resting_id: int, aggressor_id: int, price: int) -> li
 def test_each_tape_is_seeded_from_its_own_markets_read():
     """Read for every market at once, a busy market's legs filled the shared
     limit and a quiet market's tape came up empty though it had traded
-    (fm-server#1029)."""
+."""
     busy, quiet = _market(1, "BUSY"), _market(2, "QUIET")
     legs = _trade(busy, 101, 102, 500) + _trade(quiet, 11, 12, 700)
     fake = FakeClient([busy, quiet], Snapshot(body=[], as_of_seq=4), Snapshot(body=legs, as_of_seq=4))
@@ -1009,7 +1009,7 @@ def test_a_pause_keeps_the_book():
 
 
 def test_a_close_keeps_the_tape():
-    """A closed session's trades happened; what a close empties is the book (as fm-ui#858)."""
+    """A closed session's trades happened; what a close empties is the book."""
     alpha = _market(1, "ALPHA")
     fake = FakeClient([alpha], Snapshot(body=[], as_of_seq=4),
                       Snapshot(body=_trade(alpha, 101, 102, 577), as_of_seq=4))
@@ -1026,7 +1026,7 @@ def test_a_close_keeps_the_tape():
 
 
 def test_a_new_session_starts_with_an_empty_tape():
-    """The last session's trades are not this one's (as fm-ui#762)."""
+    """The last session's trades are not this one's."""
     alpha = _market(1, "ALPHA")
     fake = FakeClient([alpha], Snapshot(body=[], as_of_seq=4),
                       Snapshot(body=_trade(alpha, 101, 102, 577), as_of_seq=4))

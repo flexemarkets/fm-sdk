@@ -108,7 +108,7 @@ class Security:
     can_sell: bool = False
     # The units the session opened with. None when the response did not say:
     # "opened with none" and "nobody said" are different answers, and a
-    # holdings export has to tell them apart (fm-robots#472). Never sent.
+    # holdings export has to tell them apart. Never sent.
     initial_units: int | None = None
     # What a manager's adjustments have moved, net, since the open: units
     # given (+) or taken (-), and the change to the short allowance (already
@@ -120,7 +120,7 @@ class Security:
     adjusted_short_units: int | None = None
     # Whether the holder's orders may rest in this market: False in a dealer
     # market for one who only takes, whose every LIMIT order the server makes
-    # immediate or cancel (fm-server#1108). True when the response did not
+    # immediate or cancel. True when the response did not
     # say, as from a server older than the right.
     can_quote: bool = True
 
@@ -143,7 +143,7 @@ class Holding:
     # ``cash - initial_cash - adjusted_cash``. None when the response did not
     # say; see Security.adjusted_units.
     adjusted_cash: int | None = None
-    # The credit line the allotment gave (fm-server#1129): how far below zero
+    # The credit line the allotment gave: how far below zero
     # ``cash`` may go. None when the response did not say.
     initial_credit_limit: int | None = None
     # The change adjustments made to the line, net; the line is the sum, as
@@ -309,10 +309,10 @@ class Market:
     # first; ALLOCATION_PRO_RATA, each in proportion to its units; or
     # ALLOCATION_SIZE, the largest first. Better prices always fill first.
     # Time when the server does not say, as every market matched before
-    # fm-server#1110.
+    # allocation rules.
     allocation_rule: str = "TIME"
     # For a continuous market, whether it takes hidden and iceberg orders
-    # (fm-server#1111): a limit order there may name display_units, the units
+    #: a limit order there may name display_units, the units
     # the book shows of it at a time. False when the server does not say, as no
     # market took them before.
     hidden_orders: bool = False
@@ -320,7 +320,7 @@ class Market:
     MECHANISM_CONTINUOUS = "CONTINUOUS"
     MECHANISM_CALL = "CALL"
     # The market trades against a house that prices it on the logarithmic
-    # market scoring rule (fm-server#1109): every order fills at once, a unit
+    # market scoring rule: every order fills at once, a unit
     # at a time at each unit's price on the curve, as far as its limit
     # allows, and the rest is cancelled. Nothing rests; MarketCurve shows the
     # prices where a book would be.
@@ -337,7 +337,7 @@ class Market:
     # by time: the same book and seed clear to the same trades.
     RATIONING_RANDOM = "RANDOM"
     # At one price in a continuous market, the earlier order first, the last
-    # in part: how every market matched before fm-server#1110.
+    # in part: how every market matched before allocation rules.
     ALLOCATION_TIME = "TIME"
     # Each resting order at the price by its units, in whole steps of the unit
     # tick; what whole steps leave goes a step at a time to the largest
@@ -673,7 +673,7 @@ class Order:
     filled_units: int | None = None
     average_price: float | None = None
     cancelled_units: int | None = None
-    # For a hidden or iceberg limit order (fm-server#1111), the units the book
+    # For a hidden or iceberg limit order, the units the book
     # shows of it at a time: 0 for a hidden order, which shows nothing. None for
     # an order that shows every unit, and wherever the server does not say --
     # it says only on the caller's own orders, or to a manager.
@@ -718,7 +718,7 @@ class Assets:
     name: str | None = None
     cash: int = 0
     securities: list[Security] = field(default_factory=list)
-    # The credit line (fm-server#1129); None is none.
+    # The credit line; None is none.
     credit_limit: int | None = None
 
 

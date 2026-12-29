@@ -67,7 +67,7 @@ def test_holding_takes_the_marketplace_alone():
 
 
 def test_an_explicit_null_can_quote_may_quote():
-    """fm-server#1108: null is the default, may quote, as fm-server reads it.
+    """Null is the default, may quote, as fm-server reads it.
 
     The server always writes a value, so no wire fixture carries a null; a
     client or a stored holding may, and ``data.get("canQuote", True)`` gave

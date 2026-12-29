@@ -1,10 +1,8 @@
 """The Python client reports its own round trips on Client-Timing.
 
-Robot classes' latency was invisible: only fm-ui and the Java SDK sent
-``Client-Timing``, so fm-server's Connections view had nothing for a Python
-robot. Each request now carries what the previous one cost -- ``rtt=<ns>``, and
+Each request carries what the previous one cost -- ``rtt=<ns>``, and
 ``;net=<ns>`` when the server said what its own share was -- in the format the
-Java SDK and fm-ui use, and fm-server's ApiMetricsFilter reads.
+Java SDK and the web app use. The server's Connections view reads it.
 
 Against a loopback server, so the header asserted is the one actually sent.
 """

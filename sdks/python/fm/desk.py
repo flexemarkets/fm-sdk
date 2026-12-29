@@ -170,7 +170,7 @@ class Desk:
         orders = self._flexemarkets.active_orders(self.marketplace_id)
         # Market by market, enough legs to fill each tape: read together, a
         # busy market's legs filled the shared 1000 and a quiet market's tape
-        # came up empty though it had traded (fm-server#1029).
+        # came up empty though it had traded.
         legs: list[Order] = []
         for market in self.markets:
             legs.extend(self._flexemarkets.recent_trades(
@@ -638,7 +638,7 @@ class Desk:
 
         The closed session's orders stay its record on the server, so nothing
         removes them here but the desk. Its trades stay on the tape until the
-        next session, as fm-ui shows them.
+        next session, as the web app shows them.
         """
         cleared = False
         # An update with no original id says nothing of which session it is:

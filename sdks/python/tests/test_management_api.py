@@ -218,7 +218,7 @@ def test_allocate_sends_positions_as_grants(fm):
 
 
 def test_allocate_carries_the_credit_line_and_none_sends_nothing(fm):
-    """fm-server#1129: the line as it stands goes as the allotment's creditLimit."""
+    """The line as it stands goes as the allotment's creditLimit."""
     lent = Holding(marketplace_id=1, owner_id=8, name="alice", cash=-300, available_cash=700,
                    initial_credit_limit=1000, adjusted_credit_limit=-200)
     plain = Holding(marketplace_id=1, owner_id=9, name="bob", cash=100, available_cash=100)

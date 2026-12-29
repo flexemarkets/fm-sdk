@@ -3,9 +3,9 @@
 It promised and never sent. The CONNECT frame has always carried
 ``heart-beat:30000,30000`` -- "I will send one every 30s" -- while nothing in
 :mod:`fm.events` wrote to the socket again except SUBSCRIBE. The ``websockets``
-library's own 20s ping kept the connection off Heroku's idle timer, so nothing
-visibly broke; but a ping is not a STOMP heartbeat, and the advertisement was a
-claim this client could not back.
+library's own 20s ping kept the connection off the router's idle timer, so
+nothing visibly broke; but a ping is not a STOMP heartbeat, and the
+advertisement was a claim this client could not back.
 
 Java caught this and fixed it first. Python and TypeScript advertised exactly
 the same thing and were left behind, which is what a Java-only
@@ -13,7 +13,7 @@ StompHeartbeatTest lets happen -- so this is the counterpart, and there is one
 in TypeScript too.
 
 These pin the arithmetic -- which is where the regression worth catching
-lives, because an interval edited past Heroku's timeout silently restores the
+lives, because an interval edited past the router's timeout silently restores the
 original fault. That a heartbeat actually reaches the socket is
 test_events_socket's, against a real WebSocket server with the interval
 shortened.
@@ -22,7 +22,7 @@ shortened.
 from fm.events import (
     _HEARTBEAT_INTERVAL_SECONDS,
     _HEARTBEAT_MS,
-    _HEROKU_IDLE_TIMEOUT_MS,
+    _PROXY_IDLE_TIMEOUT_MS,
 )
 
 
@@ -36,8 +36,7 @@ def test_beats_sooner_than_it_promised_to():
 
 def test_beats_well_before_the_router_reaps_an_idle_connection():
     # The reason any of this exists. A beat at or past 55s leaves an idle
-    # robot's socket to be closed by the platform and recorded as an H15.
-    assert _HEARTBEAT_INTERVAL_SECONDS * 1000 < _HEROKU_IDLE_TIMEOUT_MS / 2, (
-        f"Heroku closes a connection idle for {_HEROKU_IDLE_TIMEOUT_MS}ms "
-        f"and calls it an H15"
+    # robot's socket to be closed by the server's router.
+    assert _HEARTBEAT_INTERVAL_SECONDS * 1000 < _PROXY_IDLE_TIMEOUT_MS / 2, (
+        f"the router closes a connection idle for {_PROXY_IDLE_TIMEOUT_MS}ms"
     )

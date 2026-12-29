@@ -274,7 +274,7 @@ def _parse_security(data: dict[str, Any]) -> Security:
         initial_units=data.get("initialUnits"),
         adjusted_units=data.get("adjustedUnits"),
         adjusted_short_units=data.get("adjustedShortUnits"),
-        # Absent or null: the default, may quote (fm-server#1108).
+        # Absent or null: the default, may quote.
         can_quote=data.get("canQuote") is not False,
     )
 
@@ -1340,7 +1340,7 @@ class Flexemarkets:
         return resp
 
     def _warn_if_superseded(self, resp: httpx.Response) -> None:
-        """Say once per route that the server has superseded it (fm-server#1012).
+        """Say once per route that the server has superseded it.
 
         fm-server marks a route it means to remove with ``Deprecation`` (RFC
         9745) and, where it can name one, a ``Link`` to its successor. The route
@@ -1405,7 +1405,7 @@ class Flexemarkets:
     ) -> httpx.Response:
         """The file as the request body, declared text/csv.
 
-        V1 says what a body is by its Content-Type (API-V1 rule 7), where V0
+        V1 says what a body is by its Content-Type, where V0
         took a multipart upload to a ``.../uploads`` path.
         """
         with open(filename, "rb") as f:
@@ -1431,13 +1431,12 @@ class Flexemarkets:
         """Send what the previous call cost on this one, as ``Client-Timing``.
 
         A round trip is not known until it has finished, by which time its own
-        request has gone, so each figure arrives one call late -- for a robot on
-        an interval, a lag of one tick. Taken rather than read, so a figure is
-        reported once: repeating it would weight one slow call by however many
-        quiet ones followed. The format is the Java SDK's and fm-ui's:
-        ``rtt=<ns>`` and, when the server said what its own share was,
-        ``;net=<ns>`` (fm-server's ApiMetricsFilter). Every request goes through
-        here, sign-in included.
+        request has gone, so each figure arrives one call late -- for a robot
+        on an interval, a lag of one tick. Taken rather than read, so a figure
+        is reported once: repeating it would weight one slow call by however
+        many quiet ones followed. The format is the Java SDK's and the web
+        app's: ``rtt=<ns>`` and, when the server said what its own share was,
+        ``;net=<ns>``. Every request goes through here, sign-in included.
         """
         with self._timing_lock:
             timing, self._last_timing = self._last_timing, None
@@ -1525,10 +1524,7 @@ class Flexemarkets:
             # the token both validates it and returns the account and person
             # behind it.
             #
-            # This is the third time. fm-lib-net carried the branch, an earlier
-            # rewrite dropped it, and the Java SDK restored it with a test. This
-            # SDK and the TypeScript one never had it, so token auth returned
-            # 400 in both from the day it was written.
+            # Covered by a test.
             resp = self._exchange(
             "POST",
                 _v1(self._endpoint, "/tokens/refresh"),
@@ -1902,7 +1898,7 @@ class Flexemarkets:
         levels: int | None = None,
         group: int | None = None,
     ) -> Market:
-        """Add an LMSR market (fm-server#1109): it trades against a house that
+        """Add an LMSR market: it trades against a house that
         prices it on the logarithmic market scoring rule, so it works with one
         participant. Every order fills at once, a unit at a time at each
         unit's price on the curve, as far as its limit allows, and the rest is
@@ -1953,7 +1949,7 @@ class Flexemarkets:
         There is no server-side filter. The route takes no session argument,
         so the ``session_ids`` this used to accept was silently ignored: it
         returned the whole history and looked like it had filtered. Filter the
-        result; fm-ui, fm-manager and capm all already do.
+        result.
 
         On ``GET /api/v1/marketplaces/{id}/sessions``, which answers with the
         same fields as the V0 route it replaces -- verified against a running
@@ -2004,7 +2000,7 @@ class Flexemarkets:
         return self._session_state(marketplace_id, "CLOSED")
 
     def _session_state(self, marketplace_id: int, state: str) -> Session:
-        """A lifecycle is a state, PATCHed onto the current session (API-V1 rule 3)."""
+        """A lifecycle is a state, PATCHed onto the current session."""
         url = _marketplace(self._endpoint, marketplace_id) + "/sessions/current"
         return _parse_session(_json(self._patch(url, {"state": state})))
 
@@ -2043,7 +2039,7 @@ class Flexemarkets:
         arrival: ``filled_units``, ``average_price`` and, for IOC,
         ``cancelled_units``.
 
-        *display_units* makes it a hidden or iceberg order (fm-server#1111):
+        *display_units* makes it a hidden or iceberg order:
         the units the book shows of it at a time, at the same decimals as
         *units* -- 0 shows nothing, fewer than *units* a slice that refills as
         it trades. Left out, every unit shows. The server refuses it where the
@@ -2113,7 +2109,7 @@ class Flexemarkets:
         names its submission, and fm-server answers one it already placed with
         the order it made. A failure of the whole request -- the token, the
         connection -- is raised, as :meth:`submit_limit` raises it. Needs
-        fm-server 4.19. See docs/SUBMIT-RATE.md, section 5.
+        fm-server 4.19. See docs/SUBMIT-RATE.md.
         """
         from .order_stream import PendingOrder
 
@@ -2180,7 +2176,7 @@ class Flexemarkets:
         if time_in_force is not None:
             order["timeInForce"] = str(time_in_force).strip().upper()
         # Left out when not given: an order that shows every unit is sent as it
-        # always was, and a server before fm-server#1111 reads it unchanged.
+        # always was, and an older server reads it unchanged.
         if display_units is not None:
             order["displayUnits"] = display_units
         # Named, so an order whose answer was lost can be sent again without
@@ -2279,7 +2275,7 @@ class Flexemarkets:
         """Cancel what remains of *original_id*, returning the CANCEL order the
         exchange recorded.
 
-        DELETE cancels (API-V1 rule 2). *market_id* is not on the wire: the
+        DELETE cancels. *market_id* is not on the wire: the
         order names its own market. It stays an argument so the three SDKs
         keep one signature.
         """
@@ -2513,7 +2509,7 @@ class Flexemarkets:
         """The holdings CSV, verbatim, for the current session or for given ones.
 
         The same route as :meth:`holdings`, asking for ``text/csv``: V1 picks
-        a format by header, not by path (API-V1 rule 7).
+        a format by header, not by path.
         """
         url = _marketplace(self._endpoint, marketplace_id) + "/holdings"
         if session_ids:
@@ -2643,7 +2639,7 @@ class Flexemarkets:
         Only while a session is open; needs fm-server 4.48. The trades arrive as
         orders on the stream, as every trade does.
         """
-        # A route of its own beside .../calls (fm-server#1054), so each answers one type.
+        # A route of its own beside .../calls, so each answers one type.
         url = _marketplace(self._endpoint, marketplace_id) + "/calls/all"
         return [_parse_market_call(c) for c in _rows(_json(self._create(lambda key: self._post(url, {}, key))))]
 
@@ -2950,7 +2946,7 @@ def _holding_to_allotment(marketplace_id: int, holding: Holding) -> dict[str, An
         },
     }
     # The line as it stands goes with the position; none is left off, so an
-    # older server meets nothing new (fm-server#1129).
+    # older server meets nothing new.
     if holding.credit_line() > 0:
         allotment["assets"]["creditLimit"] = holding.credit_line()
     return allotment

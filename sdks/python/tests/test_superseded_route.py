@@ -1,4 +1,4 @@
-"""A route fm-server has superseded is said once, to the client's logger (fm-server#1012).
+"""A route fm-server has superseded is said once, to the client's logger.
 
 The server marks such a route with ``Deprecation: @<epoch seconds>`` and,
 where it can name one, ``Link: <successor>; rel="successor-version"``. The

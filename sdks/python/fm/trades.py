@@ -30,8 +30,7 @@ class Trade:
     * ``at`` comes from ``aggressor``, because the trade happened when the
       incoming order arrived, not when the quote it took was posted.
 
-    The pairing rule is the one ``TradesSummary`` in fm-manager has always
-    used: an order that is a consumed limit whose consumer is also a limit is
+    The pairing rule: an order that is a consumed limit whose consumer is also a limit is
     one side of a match, and :func:`~fm.order_utils.is_resting` says which
     side. Before this type existed the tape kept only the resting order, so
     "who took this trade" answered with the maker -- a real participant, at a

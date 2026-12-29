@@ -9,9 +9,7 @@ both this SDK and the TypeScript one, from the day each was written.
 A caller holding a token has no account, email or password to present. The
 route that exists for them is ``/tokens/refresh``, which validates the token
 and returns the account and person behind it -- a ``POST`` since fm-server
-4.5.37, where it was a ``GET``. The Java SDK has always used it,
-and says in a comment that fm-lib-net carried the same branch and an earlier
-rewrite dropped it -- this is the third occurrence.
+4.5.37, where it was a ``GET``. The Java SDK has always used it.
 
 Asserted against a loopback server rather than a stubbed transport, because a
 stub is precisely what hid it: a mock answers whatever the test tells it to, and

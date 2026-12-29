@@ -71,7 +71,7 @@ class OrderType(StrEnum):
 
 class TimeInForce(StrEnum):
     """How long what a limit order does not trade at once may rest
-    (fm-server 4.30, fm-server#1035).
+    (fm-server 4.30).
 
     ``GTC``, good till cancelled: the rest rests, as every order did before.
     ``IOC``, immediate or cancel: whatever crosses trades and the exchange
@@ -105,7 +105,7 @@ class OrderRoute(StrEnum):
     as ``POST .../orders/batch``, one request in flight; those sent while it is
     out wait, and go together as the next. For a caller that cannot hold a
     socket open. One route for the client's life, so its orders never take two
-    routes and overtake each other on the way (docs/SUBMIT-RATE.md, section 5).
+    routes and overtake each other on the way (docs/SUBMIT-RATE.md, "Over REST").
     """
 
     SOCKET = "SOCKET"
