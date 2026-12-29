@@ -1,6 +1,6 @@
 {
   "type": "Session",
-  "why": "A session says when it was created and last changed. FMClientLibrary's Session reads both (date_created, date_last_modified); without them a transport on the SDK hands robots a session missing two of its dates.",
+  "why": "A session says when it was created and last changed. Without them a robot is handed a session missing two of its dates.",
   "source": {
     "captured": {
       "path": "/v1/marketplaces/{marketplaceId}/sessions/current",
