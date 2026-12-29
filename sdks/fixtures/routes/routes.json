@@ -489,7 +489,7 @@
         "marketId": 11,
         "size": 200
       },
-      "why": "One market's newest legs, as the Desk seeds each tape: read together, a busy market's legs filled the shared limit and a quiet market's tape came up empty (fm-server#1029).",
+      "why": "One market's newest legs, as the Desk seeds each tape: read together, a busy market's legs filled the shared limit and a quiet market's tape came up empty.",
       "requests": [
         {
           "method": "GET",
@@ -1349,7 +1349,7 @@
       "args": {
         "marketplaceId": 1
       },
-      "why": "A segment is never a filter (rule 5): widgets/all is GET widgets?participant=all. It answers the WidgetsFrame every widgets read answers (fm-server WidgetV1Controller), not widgets/all's bare list: 0.4.0 to 0.11.0 read a list here and failed on every call.",
+      "why": "A segment is never a filter: widgets/all is GET widgets?participant=all. It answers the WidgetsFrame every widgets read answers, not widgets/all's bare list: 0.4.0 to 0.11.0 read a list here and failed on every call.",
       "requests": [
         {
           "method": "GET",
@@ -1388,7 +1388,7 @@
       "args": {
         "marketplaceId": 1
       },
-      "why": "The catalogue a launch form is built from, and what fm-capm reads to see how the MVO robots' penalty is set. A collection under its marketplace, read with GET.",
+      "why": "The catalogue a launch form is built from, and what a settlement tool reads to see how a robot's parameters are set. A collection under its marketplace, read with GET.",
       "requests": [
         {
           "method": "GET",
@@ -1875,7 +1875,7 @@
         "callBook": "INDICATIVE",
         "callRationing": "RANDOM"
       },
-      "why": "A call market that shares its margin pro rata or at random says so in the create (fm-server 4.31, #1073); left out, the server rations by time and nothing says so, and an experiment run on that market tests a different mechanism than the one it describes.",
+      "why": "A call market that shares its margin pro rata or at random says so in the create (fm-server 4.31); left out, the server rations by time and nothing says so, and an experiment run on that market tests a different mechanism than the one it describes.",
       "requests": [
         {
           "method": "POST",
@@ -1930,7 +1930,7 @@
         "depth": 30,
         "levels": 7
       },
-      "why": "An LMSR market says its mechanism, depth and levels in the create, with whole units from 1 (fm-server#1109); a depth left out of the body is the server's 20, and a market made deeper than asked loses its house more than the manager meant to put up.",
+      "why": "An LMSR market says its mechanism, depth and levels in the create, with whole units from 1; a depth left out of the body is the server's 20, and a market made deeper than asked loses its house more than the manager meant to put up.",
       "requests": [
         {
           "method": "POST",
@@ -2118,7 +2118,7 @@
       "args": {
         "marketplaceId": 1
       },
-      "why": "Clear all is a route of its own beside the marketplace's calls (fm-server 4.48, #1054), so each route answers one type: POSTed to .../calls it would need a marketId and answer one call. It answers every call it made, in the marketplace's order, each carrying the group.",
+      "why": "Clear all is a route of its own beside the marketplace's calls (fm-server 4.48), so each route answers one type: POSTed to .../calls it would need a marketId and answer one call. It answers every call it made, in the marketplace's order, each carrying the group.",
       "requests": [
         {
           "method": "POST",
@@ -2196,7 +2196,7 @@
         "marketplaceId": 1,
         "marketId": 14
       },
-      "why": "Where an LMSR market is on its curve is the market's, so it hangs off the market (fm-server#1109), as the indicative price does; a client reads it on subscribe and then applies MARKET-CURVE frames with a higher seq.",
+      "why": "Where an LMSR market is on its curve is the market's, so it hangs off the market, as the indicative price does; a client reads it on subscribe and then applies MARKET-CURVE frames with a higher seq.",
       "requests": [
         {
           "method": "GET",

@@ -1,8 +1,8 @@
 {
   "type": "MarketCurve",
-  "why": "Where an LMSR market is on its curve, which a robot quotes against and fm-ui shows where the book would be. Without seq a client cannot tell a stale value from a new one, since two pushes can arrive out of order; without the rungs' units a client cannot tell what an order at an ask buys.",
+  "why": "Where an LMSR market is on its curve, which a robot quotes against and the web app shows where the book would be. Without seq a client cannot tell a stale value from a new one, since two pushes can arrive out of order; without the rungs' units a client cannot tell what an order at an ask buys.",
   "source": {
-    "constructed": "fm-server's MarketCurve record (#1109) as GET /marketplaces/{id}/markets/{marketId}/curve and the MARKET-CURVE frame both send it: depth 20, ten units bought, the five next prices each way, at with a Z and microseconds, as the server writes it."
+    "constructed": "The server's MarketCurve as GET /marketplaces/{id}/markets/{marketId}/curve and the MARKET-CURVE frame both send it: depth 20, ten units bought, the five next prices each way, at with a Z and microseconds, as the server writes it."
   },
   "payload": {
     "marketplaceId": 3050,

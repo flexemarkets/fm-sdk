@@ -1,8 +1,8 @@
 {
   "type": "Market",
-  "why": "A call-auction market (fm-server#1036). Read without its mechanism, a call market looks continuous: a robot posts into it expecting crossing orders to trade, they rest instead, and it sees a crossed book it cannot explain.",
+  "why": "A call-auction market. Read without its mechanism, a call market looks continuous: a robot posts into it expecting crossing orders to trade, they rest instead, and it sees a crossed book it cannot explain.",
   "source": {
-    "constructed": "the fields as fm-server's MarketplaceV1Controller answers them since call auctions (#1036) for a CALL market with an interval and no carry, an indicative book (fm-server 4.17) and pro-rata rationing (fm-server 4.31), so all five call fields differ from the defaults."
+    "constructed": "The fields as the server answers them for a CALL market with an interval and no carry, an indicative book (fm-server 4.17) and pro-rata rationing (fm-server 4.31), so all five call fields differ from the defaults."
   },
   "payload": {
     "id": 12,

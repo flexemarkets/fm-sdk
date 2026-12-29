@@ -1,8 +1,8 @@
 {
   "type": "Market",
-  "why": "A continuous market that takes hidden and iceberg orders (fm-server#1111). Without it nothing reads hiddenOrders from the wire, and an SDK that drops the field reads every such market as taking none -- which is what market.json, a market from a server without the field, must read as.",
+  "why": "A continuous market that takes hidden and iceberg orders. Without it nothing reads hiddenOrders from the wire, and an SDK that drops the field reads every such market as taking none -- which is what market.json, a market from a server without the field, must read as.",
   "source": {
-    "constructed": "the field as fm-server's spec (MarketCreateDto and Market, boolean) sends it on the hidden-iceberg branch; no released server sends it yet to capture from."
+    "constructed": "The field as the server's spec sends it (Market and the market create body: a boolean)."
   },
   "payload": {
     "id": 13,

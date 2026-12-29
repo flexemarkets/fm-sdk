@@ -1,6 +1,6 @@
 {
   "type": "CurrentSession",
-  "why": "What a marketplace list's live badge reads, in one request where each marketplace's sessions/current was one each: without it a client goes back to a round trip per marketplace on every sign-in (fm-ui#872).",
+  "why": "What a marketplace list's live badge reads, in one request where each marketplace's sessions/current was one each: without it a client goes back to a round trip per marketplace on every sign-in.",
   "source": {
     "captured": {
       "path": "/v1/marketplaces/current-sessions",

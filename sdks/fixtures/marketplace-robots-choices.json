@@ -2,7 +2,7 @@
   "type": "MarketplaceRobots",
   "why": "What a client reads to offer a participant a trader's role: ZI, ZIP, GD and AA declare 'role' with the choices buyer and seller, and fm-server refuses any other pick. Without it nothing holds the three parsers to reading those choices at all, to a parameter fm-server sends with no choices ('choices': []) read as empty, and to a server before 4.61, which sends no 'choices', read as empty too rather than null -- so 'no choices, any value goes' reads the same from every server.",
   "source": {
-    "constructed": "Modelled on fm-server's RobotManifest.RobotParameter (choices never null, an empty list when the robot declares none) and fm-zi's fm-manifest.json in fm-robots 0.68.0 (role: buyer, seller with no default; mode: zi-c, zi-u, default zi-c); the second robot is as a server before 4.61 sent it, with no choices field."
+    "constructed": "The shape of a robot catalogue in the server's spec: choices is never null, and is an empty list when the robot declares none. The first robot's role has no default and its mode defaults to zi-c; the second robot is as a server before 4.61 sent it, with no choices field."
   },
   "payload": [
     {

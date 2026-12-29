@@ -1,8 +1,8 @@
 {
   "type": "MarketplaceRobots",
-  "why": "What fm-capm reads to see whether a manager has fixed or exposed the MVO robots' penalty. Without it nothing holds the three parsers to the manifest's default spelled 'default' (not defaultValue), to a null 'required' read as false, to a parameter group the manifest leaves out read as empty rather than null, to a fixed parameter's absent control read as null, and to a control's decimals read as decimals -- a penalty range 0.001-0.009 read as integers is 0-0 and refuses every study penalty.",
+  "why": "What a settlement tool reads to see whether a manager has fixed a robot's penalty or left it to participants. Without it nothing holds the three parsers to the manifest's default spelled 'default' (not defaultValue), to a null 'required' read as false, to a parameter group the manifest leaves out read as empty rather than null, to a fixed parameter's absent control read as null, and to a control's decimals read as decimals -- a penalty range 0.001-0.009 read as integers is 0-0 and refuses every study penalty.",
   "source": {
-    "constructed": "GET /v1/marketplaces/{marketplaceId}/robots asks the robot host for its catalogue, and the local fm-robots-server did not answer on 2026-10-09. Modelled on fm-server's MarketplaceRobotHandler.MarketplaceRobotView, RobotManifest.RobotParameter and MarketplaceRobotConfig (whose isExposed() serialises as 'exposed'), with the field set checked against fm-server's contract/wire-manifest.json."
+    "constructed": "The shape of a robot catalogue in the server's spec. Recapture from GET /v1/marketplaces/{marketplaceId}/robots."
   },
   "payload": [
     {

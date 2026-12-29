@@ -1,6 +1,6 @@
 {
   "type": "Book",
-  "why": "A pro-rata level (fm-server#1110) takes several resting orders in one match: here a buy of 5 against offers of 4, 1 and 1 splits the 4 (3 traded, 1 resting) and takes the two 1s whole. The split marker comes first by id, and the whole-consumed offers after it. A book that skips every removal after a split once the batch has one keeps those two units and shows 3 where the server holds 1; only the pieces cut from a split order -- supplier the marker -- may be skipped. Rows as fm-server's exchange wrote them for this match (feat/allocation-rules-1110), owners renumbered.",
+  "why": "A pro-rata level takes several resting orders in one match: here a buy of 5 against offers of 4, 1 and 1 splits the 4 (3 traded, 1 resting) and takes the two 1s whole. The split marker comes first by id, and the whole-consumed offers after it. A book that skips every removal after a split once the batch has one keeps those two units and shows 3 where the server holds 1; only the pieces cut from a split order -- supplier the marker -- may be skipped. Rows as the server wrote them for this match, owners renumbered.",
   "market": {
     "id": 7,
     "symbol": "A"

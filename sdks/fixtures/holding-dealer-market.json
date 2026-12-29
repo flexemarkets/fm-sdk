@@ -1,8 +1,8 @@
 {
   "type": "Holding",
-  "why": "fm-server#1108: in a dealer market a participant who may not quote only takes, and the server makes their every LIMIT order immediate or cancel. A holding says so per position as canQuote. An SDK that drops it leaves a robot believing its quotes rest when the server cancels them, and one that reads its absence as false makes every robot on an older server a taker.",
+  "why": "In a dealer market a participant who may not quote only takes, and the server makes their every LIMIT order immediate or cancel. A holding says so per position as canQuote. An SDK that drops it leaves a robot believing its quotes rest when the server cancels them, and one that reads its absence as false makes every robot on an older server a taker.",
   "source": {
-    "constructed": "No production marketplace is a dealer market yet; the shape is fm-server's Asset as WireManifestTest holds it on feat/dealer-market-1108. Recapture from GET /v1/marketplaces/{marketplaceId}/participants/me/holding in a marketplace where one market's grant has canQuote false."
+    "constructed": "Built to the shape in the server's spec. Recapture from GET /v1/marketplaces/{marketplaceId}/participants/me/holding in a marketplace where one market's grant has canQuote false."
   },
   "payload": {
     "allocationId": 78690,

@@ -1,8 +1,8 @@
 {
   "type": "Market",
-  "why": "An LMSR market (fm-server#1109). Read without its mechanism it looks continuous: a robot posts a bid expecting it to rest, it is cancelled at once instead, and it sees an empty book it cannot explain. Without its depth it cannot price a trade before sending it.",
+  "why": "An LMSR market. Read without its mechanism it looks continuous: a robot posts a bid expecting it to rest, it is cancelled at once instead, and it sees an empty book it cannot explain. Without its depth it cannot price a trade before sending it.",
   "source": {
-    "constructed": "the fields as fm-server's MarketplaceV1Controller answers them for an LMSR market (#1109): a binary contract on 0.01 to 0.99 at depth 30 showing 7 prices each way, so both LMSR fields differ from the server's defaults."
+    "constructed": "The fields as the server answers them for an LMSR market: a binary contract on 0.01 to 0.99 at depth 30 showing 7 prices each way, so both LMSR fields differ from the server's defaults."
   },
   "payload": {
     "id": 14,

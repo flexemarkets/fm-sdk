@@ -1,8 +1,8 @@
 {
   "type": "Order",
-  "why": "An iceberg order, read back by its owner (fm-server#1111): 10 units resting, showing 2 at a time, so 8 the book does not show. The server says displayUnits and hiddenUnits only on the caller's own orders or to a manager; an SDK that drops them leaves a robot unable to tell its iceberg from an ordinary order, or how much of it the market can see. order-limit.json, an ordinary order, must read both as null.",
+  "why": "An iceberg order, read back by its owner: 10 units resting, showing 2 at a time, so 8 the book does not show. The server says displayUnits and hiddenUnits only on the caller's own orders or to a manager; an SDK that drops them leaves a robot unable to tell its iceberg from an ordinary order, or how much of it the market can see. order-limit.json, an ordinary order, must read both as null.",
   "source": {
-    "constructed": "fm-server#1111 is unreleased (fm-server feat/hidden-iceberg-1111); the shape is its OrderDto as its spec holds it. Recapture from /v1/marketplaces/{marketplaceId}/orders/active once it is deployed."
+    "constructed": "The shape of an order in the server's spec. Recapture from /v1/marketplaces/{marketplaceId}/orders/active."
   },
   "payload": {
     "createdDate": "2026-12-12T08:30:00.118344Z",
