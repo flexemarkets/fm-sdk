@@ -2,18 +2,8 @@
 """Hold the wire fixtures against a real fm-server.
 
 The fixtures next door are the only thing that compares the three SDKs by
-*value* rather than by name. What nothing compared was the fixtures themselves
-against the server they claim to describe -- they were written by hand, from
-what somebody believed the response looked like, and then frozen.
-
-That is the failure this repo keeps having, and it is the one a parity check is
-structurally blind to: all three SDKs agreeing, and all three being wrong. It
-has happened twice on the same field. `_embedded.orderDtoes` became
-`_embedded.orders` and every SDK kept reading the old name, returning an empty
-book for months while the books filled from live deltas and looked plausible.
-Then the envelope was dropped for a bare array and all three broke at once. Both
-times every suite stayed green, because every suite was asking the SDK to agree
-with a fixture rather than with fm-server.
+*value* rather than by name. A parity check cannot see all three SDKs agreeing
+and all three being wrong, so the fixtures are held to the server they describe.
 
 So: each fixture declares where its payload came from. A `captured` fixture
 names a route, and this script re-fetches it and compares the *shape* -- field

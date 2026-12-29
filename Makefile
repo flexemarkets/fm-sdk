@@ -77,9 +77,7 @@ sync-spec:
 	echo "fm-server $$(git -C $(FM_SERVER) describe --tags --always HEAD) ($$(git -C $(FM_SERVER) rev-parse --short HEAD))" > sdks/contract/SOURCE
 	$(PYTHON) scripts/check-spec.py
 
-# The README quickstart is the first code anyone reads, and nothing was holding
-# it to the API: all three imported Books and Tapes after they were withdrawn,
-# and Java's still named the pre-0.2 packages, so it did not compile. This
+# The examples are the first code anyone reads. This
 # compiles each one against its own SDK. It runs last because the Java check
 # needs fm-sdk/target/classes, which build-java produces.
 check-quickstarts:
@@ -89,11 +87,8 @@ check-quickstarts:
 # or why no live server produces it. Needs no server -- the half that does is
 # `check-fixtures-live`, below, which a release should run.
 #
-# check-parity holds the three SDKs to each other. Nothing held the fixtures to
-# fm-server, and being wrong together is the failure this repo actually has:
-# _embedded.orderDtoes became _embedded.orders, every SDK kept reading the old
-# name, and every suite stayed green because every suite compared the SDK to a
-# fixture rather than to the server.
+# check-parity holds the three SDKs to each other. This holds the fixtures to the
+# server, since three SDKs that agree can all be wrong.
 check-fixtures:
 	$(PYTHON) scripts/capture-fixtures.py --audit
 

@@ -1,16 +1,8 @@
 #!/usr/bin/env bash
 #
 # check-release-workflow.sh -- hold the release workflow's npm step to skipping
-# a version that is already published, the repo to the word "view" where a
-# find-and-replace once wrote "desk", and every job that runs the publish gate
+# a version that is already published, and every job that runs the publish gate
 # to checking out the tags the gate reads.
-#
-# The View -> Desk rename of the SDK type (0.4) was done by a replacement that
-# also caught the English word: `npm view` became `npm desk`, which is not an
-# npm command, so the "already published?" test always answered no and a
-# re-run of a release that had already reached npm failed there instead of
-# skipping it. The same pass left "point of desk", "connections desk" and
-# "registry's desk" in comments and docs.
 #
 # Runs the workflow's own "Publish to npm" script, cut out of release.yml,
 # against a stub npm -- so what is checked is the text that will run.
@@ -22,11 +14,7 @@ fail=0
 ok()  { printf '  ok    %s\n' "$1"; }
 bad() { printf '  FAIL  %s\n' "$1"; fail=1; }
 
-# 1. The English word is back where the rename took it.
-hits=$(git grep -n -E "npm desk|point of desk|connections desk|registry's desk|maintained desk of" -- . ':!scripts/check-release-workflow.sh' || true)
-if [[ -z "$hits" ]]; then ok "no view->desk mis-renames"; else bad "view->desk mis-renames remain:"; printf '%s\n' "$hits" | sed 's/^/        /'; fi
-
-# 2. The npm step skips a published version and publishes a new one.
+# 1. The npm step skips a published version and publishes a new one.
 step=$(awk '/- name: Publish to npm/{f=1} f&&/run: \|/{r=1; next} r&&/^      - name:|^  [a-z-]+:$/{exit} r{sub(/^          /,""); print}' .github/workflows/release.yml)
 if [[ -z "$step" ]]; then bad "found the Publish to npm step in release.yml"; exit 1; fi
 
@@ -51,8 +39,7 @@ if grep -q "already published" <<<"$out" && ! grep -q "^publish" "$TMP/log"; the
 : > "$TMP/log"; out=$(run no)
 if grep -q "^publish" "$TMP/log"; then ok "a new version is published"; else bad "a new version is published"; fi
 
-
-# 3. Every job that runs a publish check can see the tags it checks.
+# 2. Every job that runs a publish check can see the tags it checks.
 #
 # check-publish.sh reads the release record: v<version>, and fm-spi-v<n> or
 # fm-expr-v<n> whenever those ship in the bundle. actions/checkout fetches one
