@@ -378,6 +378,8 @@ ifndef V
 endif
 	sed -i 's|<version>[^<]*</version><!-- spi-version -->|<version>$(V)</version><!-- spi-version -->|' \
 		sdks/java/fm-spi/pom.xml
+	sed -i 's|<version>[^<]*</version><!-- fm-readme-spi-version -->|<version>$(V)</version><!-- fm-readme-spi-version -->|' \
+		docs/FM-ROBOTS.md
 	@echo "fm-spi version set to $(V) (SDK line unchanged at $$(cat VERSION))"
 	@echo "Remember ServiceProvider.SPI_VERSION if the major moved."
 

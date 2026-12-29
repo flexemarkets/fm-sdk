@@ -65,7 +65,7 @@
 
     <name>Flexemarkets SPI</name>
     <description>
-        The plugin contract between Flex-E-Markets service implementations
+        The plugin contract between Flexemarkets service implementations
         (e.g. trading robots) and their hosts. A host discovers a ServiceProvider
         via ServiceLoader and runs the Service it creates, without compiling
         against the implementation.
