@@ -2,7 +2,7 @@
 
 ## Report a problem
 
-Write to [support@flexemarkets.com](mailto:support@flexemarkets.com) with
+Write to [support@adhocmarkets.com](mailto:support@adhocmarkets.com) with
 "Security" in the subject. Please do not open a public issue.
 
 Say what you found, which version you used, and how to reproduce it. We will

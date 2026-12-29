@@ -96,4 +96,4 @@ does, and `fm-sdk` releases do not move it.
 Flexemarkets has a set of robots and command line tools built on this SDK:
 market makers and takers, order generators, and programs that run published
 experiments. They are not open source. To ask for access, write to
-[support@flexemarkets.com](mailto:support@flexemarkets.com).
+[support@adhocmarkets.com](mailto:support@adhocmarkets.com).

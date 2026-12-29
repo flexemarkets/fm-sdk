@@ -177,7 +177,7 @@ the standard `~/.fm/` config files.
 
 - **A question or a bug**: [open an issue](https://github.com/flexemarkets/fm-sdk/issues).
 - **Anything about your account or your data**: write to
-  [support@flexemarkets.com](mailto:support@flexemarkets.com).
+  [support@adhocmarkets.com](mailto:support@adhocmarkets.com).
 - **A security problem**: follow [SECURITY.md](SECURITY.md). Do not open an issue.
 
 To change the SDK, start with [CONTRIBUTING.md](CONTRIBUTING.md). To cite it, use
