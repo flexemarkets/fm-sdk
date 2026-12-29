@@ -49,15 +49,14 @@ final class OrderStream {
      * How many orders may be unanswered at once before {@link #submit} waits for
      * one. Bounds what a burst puts in front of the server and on the user's
      * 4 MB per-session send buffer, where the answers and the marketplace's
-     * fan-out queue together. A first guess; fm-server's W3 load run should set it.
+     * fan-out queue together.
      */
     static final int MAX_IN_FLIGHT = 64;
 
     /**
      * The longest an order socket waits between attempts to come back: five
      * seconds, where a subscription waits up to a minute. Orders are waiting on
-     * it, and every second it waits is a second they sit unsent -- an outage ran
-     * 24-33 s past the server's return on the minute's back-off. It still
+     * it, and every second it waits is a second they sit unsent. It still
      * doubles from 2 s and is drawn from the upper half, so a classroom's robots
      * do not come back in step; and an order socket asks for no history, which
      * is what the minute spares the server.

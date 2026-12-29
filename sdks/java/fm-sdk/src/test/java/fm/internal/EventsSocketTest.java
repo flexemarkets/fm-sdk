@@ -39,9 +39,8 @@ import fm.model.Holding;
  * {@link Events} against a real WebSocket: the handshake, the STOMP frames it
  * sends, the frames it reads, and what a server closing the socket does.
  *
- * <p>StreamReconnectTest stubs {@code connect()}, so before this nothing below
- * it ran in a test -- connect, onText and the frame dispatch were at 0%
- * (test risk map, plan item 5). The server here is the least of RFC 6455 that
+ * <p>StreamReconnectTest stubs {@code connect()}, so connect, onText and the
+ * frame dispatch are tested here. The server here is the least of RFC 6455 that
  * a STOMP client needs: the handshake, text and continuation frames, close.
  */
 class EventsSocketTest {

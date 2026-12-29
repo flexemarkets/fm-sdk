@@ -237,8 +237,7 @@ class DeskTest {
     /**
      * A reconnect is the largest possible gap: whatever happened while the
      * socket was down is missing, so the desk reseeds from the snapshot and
-     * tells its recovery handlers it did. No test reached this before
-     * 2026-10-06 (test risk map, plan item 5).
+     * tells its recovery handlers it did.
      */
     @Test
     @Timeout(20)

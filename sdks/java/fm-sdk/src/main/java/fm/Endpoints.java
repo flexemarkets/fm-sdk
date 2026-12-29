@@ -69,11 +69,10 @@ public final class Endpoints {
                 return trimmed;
             }
 
-            // A bare id is expanded here too. It used to be expanded only when
-            // it arrived as the argument, so "endpoint=1234" in ~/.fm/endpoint
-            // reached the HTTP client as "1234" and failed a long way from the
-            // cause. Only the id form is re-resolved -- a file naming another
-            // file is not followed, so this cannot loop.
+            // A bare id is expanded here too, so "endpoint=1234" in
+            // ~/.fm/endpoint means what "1234" as the argument means. Only the
+            // id form is re-resolved -- a file naming another file is not
+            // followed, so this cannot loop.
             String value = fromFile.trim();
             return MARKETPLACE_ID.matcher(value).matches() ? marketplaceUrl(value) : value;
         }

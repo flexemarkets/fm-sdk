@@ -72,17 +72,9 @@ public record Holding(
     /**
      * Never null, and always in market order.
      *
-     * <p>There used to be two ways to read the positions and they disagreed.
-     * The record accessor {@code securities()} gave whatever the wire sent
-     * -- possibly null, in arrival order -- while {@code getSecurities()}
-     * sorted and substituted an empty list. Which one a caller reached for
-     * decided whether their code could NPE and whether two holdings
-     * compared equal, and nothing in either name said so.
-     *
-     * <p>Normalising here leaves one accessor that is always safe, so the
-     * question cannot be got wrong. It also makes {@code equals} mean what
-     * a reader expects: two holdings with the same positions are equal
-     * regardless of the order the server happened to list them in.
+     * <p>The compact constructor sorts them, and turns an absent list into an
+     * empty one. So two holdings with the same positions are equal whatever
+     * order the server listed them in.
      */
     public Holding {
         securities = null == securities

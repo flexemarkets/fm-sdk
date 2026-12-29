@@ -1139,7 +1139,7 @@ public class HttpFlexemarkets implements Flexemarkets {
         return _send(marketplaceId, submissionId, cancel);
     }
 
-    /** The most orders one {@code POST .../orders/batch} carries: fm-server's OrderBatchV1Controller.MOST_ORDERS. */
+    /** The most orders one {@code POST .../orders/batch} carries, which is fm-server's limit. */
     static final int MOST_BATCHED = 64;
 
     @Override
@@ -2567,13 +2567,9 @@ public class HttpFlexemarkets implements Flexemarkets {
         }
 
         // An endpoint naming only a server gets the API root appended rather
-        // than being handed back as it stands. It used to be returned
-        // unchanged, and every URL built from it was then a segment short: the
-        // sign-in POSTed to <host>/tokens, which the server answers 404 "No
-        // static resource tokens". DEFAULT_HOST is exactly this shape, so a
-        // machine with no endpoint configured -- no -E, no FM_API_URL, no
-        // ~/.fm/endpoint -- failed that way on every command, which made an
-        // endpoint look mandatory when it is not.
+        // than being handed back as it stands: every URL built from it would be
+        // a segment short. DEFAULT_HOST is this shape, so it is what a machine
+        // with no endpoint configured uses.
         //
         // DEFAULT_HOST stays path-less deliberately: marketplaceUrl appends
         // "/api/marketplaces/<id>" to it, so the "/api" cannot live there.

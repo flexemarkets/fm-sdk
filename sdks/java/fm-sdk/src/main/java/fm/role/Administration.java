@@ -210,12 +210,9 @@ public interface Administration {
     /**
      * Add a market to a marketplace.
      *
-     * <p>Both dimensions are the caller's. Unit bounds used to be fixed at
-     * 1/100/1 with no way to say otherwise, and the javadoc sent anyone
-     * needing other sizes off to build the whole marketplace from JSON — for a
-     * market whose price grid this same call would happily set. The server
-     * enforces the two identically, so the API offers them identically;
-     * {@link TickGrid#units()} is the old default for callers who wanted it.
+     * <p>Both dimensions are the caller's. The server enforces units as
+     * it does prices: it refuses an order that is not on the tick.
+     * {@link TickGrid#units()} is 1 to 100 in steps of 1.
      *
      * @param marketplaceId the marketplace to add the market to
      * @param symbol        the market's ticker symbol, unique within the marketplace

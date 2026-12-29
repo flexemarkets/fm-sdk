@@ -265,11 +265,9 @@ public class Book {
     /**
      * The book a side belongs to, refusing anything that does not name one.
      *
-     * <p>This used to be {@code BUY == side ? _buys : _sells}, which is the
-     * complement of buy rather than a test for sell, so a null side fell to
-     * the offer book. A null side is a real value on the wire -- a cancel
-     * carries none -- so that guess was reachable, and a book kept on a guess
-     * is wrong silently: units come off a side the order was never on.
+     * <p>A null side is a real value on the wire -- a cancel carries none -- so
+     * "not a buy" is not "a sell". A book kept on that guess is wrong
+     * silently: units come off a side the order was never on.
      *
      * @param side the side to read
      * @return that side's price levels

@@ -32,13 +32,9 @@ class EndpointsTest {
     }
 
     /**
-     * A defect, reported 2026-08-20: {@code endpoint=1234} in {@code ~/.fm/endpoint}
-     * does not work, though {@code 1234} passed as the argument does.
-     *
-     * <p>A bare id is expanded only when it arrives as the argument. Arriving
-     * from a file it is returned verbatim, because the file branch returns what
-     * it read without resolving it again — so the rest of the SDK is handed
-     * "1234" where it expects a URL.
+     * {@code endpoint=1234} in {@code ~/.fm/endpoint} means what {@code 1234}
+     * passed as the argument means. Returned as it was read, the rest of the SDK
+     * would be handed "1234" where it expects a URL.
      */
     @Test
     void aFileHoldingABareMarketplaceIdResolvesLikeTheIdItself() throws IOException {

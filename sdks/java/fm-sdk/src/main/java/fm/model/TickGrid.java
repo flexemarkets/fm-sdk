@@ -30,9 +30,6 @@ public record TickGrid(long minimum, long maximum, long tick) {
      * The usual unit dimension at the default scale, whole units: one to a
      * hundred.
      *
-     * <p>What {@code createMarket} hardcoded before it took a unit grid, so
-     * this is the value that leaves an existing market unchanged.
-     *
      * @return a grid of 1 to 100, stepping by 1
      */
     public static TickGrid units() {

@@ -19,19 +19,12 @@ import org.junit.jupiter.api.Test;
 /**
  * An endpoint that answers with a redirect.
  *
- * <p>This is a defect, reported 2026-08-20: an endpoint of
- * {@code http://api.adhocmarkets.com/api/marketplaces/1234} did not work while
- * the same URL on another host did. It was read as a network problem and is not.
- * The edge in front of production upgrades plain HTTP to HTTPS with a
- * {@code 301 Moved Permanently} to the very same host, and
- * {@link java.net.http.HttpClient#newHttpClient()} — which is what the SDK
- * builds — defaults to {@link java.net.http.HttpClient.Redirect#NEVER}. So the
- * SDK receives the 301 and the edge's HTML error page, and fails while parsing
- * that as JSON, a long way from the cause.
- *
- * <p>It looked host-specific only because the two hosts gained the upgrade rule
- * at different times. Either host is affected the moment its edge is configured
- * that way, which makes this a property of the client, not of a hostname.
+ * <p>An edge in front of a server may upgrade plain HTTP to HTTPS with a
+ * {@code 301 Moved Permanently} to the same host, and
+ * {@link java.net.http.HttpClient#newHttpClient()} defaults to
+ * {@link java.net.http.HttpClient.Redirect#NEVER}. A client that keeps that
+ * default receives the 301 and the edge's HTML page, and fails while parsing
+ * it as JSON, a long way from the cause.
  *
  * <p>Modelled here the way it actually happens: an <em>edge</em> that redirects
  * every request to an <em>origin</em> serving the API.
