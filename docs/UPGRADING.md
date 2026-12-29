@@ -7,8 +7,8 @@ moving to, oldest first: from the bottom up.
 | Version | Covers |
 |---------|--------|
 | [0.31](#031-from-030x) | additive: replication packages (fm-server 4.76), the public reads papers cite: `replicationPackages()` and `replicationPackage(slug)`; Java implementers of `Reading` inherit defaults that refuse; credit lines (fm-server 4.79): `Holding.creditLine()` and `Assets.creditLimit`; Java record patterns over `Holding` and `Assets` break |
-| [0.30](#030-from-029x) | additive: LMSR outcome groups (fm-server 4.64): `Market.lmsrGroup`, a market's `outcomes`, and a group in `createLmsrMarket`; a required field on TypeScript's `Market`; Java record patterns over `Market` break; study contract 0.9: a study's LMSR markets may be one event's outcomes (`MarketSpec.asLmsr(depth, levels, group)`), and Java record patterns over `MarketSpec` break; hidden and iceberg orders (fm-server#1111): a market's `hiddenOrders` and a limit order's `displayUnits`; required fields on TypeScript's `Order`; Java record patterns over `Order` break; Java implementers of `Writing` inherit a default that refuses display units; a robot parameter's `choices` (fm-server 4.61): a required field on TypeScript's `RobotParameter`, and Java record patterns over it break; Java: a kept sign-in may act as another account (`connectKept` with an account and the administrator's password) |
-| [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break; TypeScript and Python take a host's logger at connect; LMSR markets (fm-server#1109), their curve read and streamed; a required field pair on TypeScript's `Market`; Java record patterns over `Market` break; a superseded route is warned of once; a robot parameter's range may have no starting value (fm-server 4.61); fm-spi 0.0.21: a parameter's `unit` is checked (`price`, `price-width`), and study contract 0.7 adds `shape`, `fills` and `caveat`; contract 0.8: a study's market may trade with a house (`MarketSpec.asLmsr`), and Java record patterns over `MarketSpec` break |
+| [0.30](#030-from-029x) | additive: LMSR outcome groups (fm-server 4.64): `Market.lmsrGroup`, a market's `outcomes`, and a group in `createLmsrMarket`; a required field on TypeScript's `Market`; Java record patterns over `Market` break; study contract 0.9: a study's LMSR markets may be one event's outcomes (`MarketSpec.asLmsr(depth, levels, group)`), and Java record patterns over `MarketSpec` break; hidden and iceberg orders: a market's `hiddenOrders` and a limit order's `displayUnits`; required fields on TypeScript's `Order`; Java record patterns over `Order` break; Java implementers of `Writing` inherit a default that refuses display units; a robot parameter's `choices` (fm-server 4.61): a required field on TypeScript's `RobotParameter`, and Java record patterns over it break; Java: a kept sign-in may act as another account (`connectKept` with an account and the administrator's password) |
+| [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break; TypeScript and Python take a host's logger at connect; LMSR markets, their curve read and streamed; a required field pair on TypeScript's `Market`; Java record patterns over `Market` break; a superseded route is warned of once; a robot parameter's range may have no starting value (fm-server 4.61); fm-spi 0.0.21: a parameter's `unit` is checked (`price`, `price-width`), and study contract 0.7 adds `shape`, `fills` and `caveat`; contract 0.8: a study's market may trade with a house (`MarketSpec.asLmsr`), and Java record patterns over `MarketSpec` break |
 | [0.28](#028-from-027x) | additive: a sign-in kept outside the process renews through the caller (`RefreshTokens`); a robot parameter control with no bounds opens it for participants (fm-server 4.61), and one read back keeps null bounds; acting as another account asks for a token that may write, which fm-server 4.61 requires for a change; TypeScript's `RobotParameterControl` bounds may be null |
 | [0.27](#027-from-026x) | additive: Clear all (`clearAll`) and the calls it groups (`MarketCall.callGroup`), and a marketplace's shared call interval (fm-server 4.48); a close the server never answers lets go after 1 s in Python and TypeScript; TypeScript needs `ws` 8.19 or later; required fields on TypeScript's `MarketCall` and `Marketplace`; Java record patterns over both break |
 | [0.26](#026-from-025x) | additive: `signup` can name the legal documents the owner accepts; a server that publishes Terms of Service (fm-server 4.37) refuses a sign-up that accepts none, so code that signs up must pass them; Java implementers of `Administration` inherit a default that refuses |
@@ -58,7 +58,7 @@ release's verdict on it, read with no account.
 
 ### Credit lines
 
-A participant may have a credit line (fm-server 4.79, fm-server#1129): how far
+A participant may have a credit line (fm-server 4.79): how far
 below zero their cash may go, an integer at the marketplace's cash decimals.
 
 - **A robot or a client:** `Holding.creditLine()` (`credit_line()` in Python,
@@ -78,7 +78,7 @@ below zero their cash may go, an integer at the marketplace's cash decimals.
 
 ## 0.30: from 0.29.x
 
-LMSR outcome groups (fm-server 4.64, fm-server#1109): the LMSR markets of a
+LMSR outcome groups (fm-server 4.64): the LMSR markets of a
 marketplace with the same `lmsrGroup` are n mutually exclusive outcomes priced
 on one curve, opening at 1/n, their prices summing to one.
 
@@ -119,16 +119,13 @@ then fails when it builds its markets: on fm-spi 0.0.21 or earlier,
 - **Hosts must pass the group on, or grouped outcomes run as separate
   contracts.** A host that makes a run's markets from `MarketSpec` has to
   copy `lmsrGroup()` onto each LMSR market it creates, beside `lmsrDepth()`
-  and `lmsrLevels()`. fm-server's `StudyRunHandler` copies depth and levels
-  and, as of fm-server f375c335d, not the group: moving it to this fm-spi
-  without adding `.lmsrGroup(m.lmsrGroup())` there, and a hosted-run test
-  that a grouped study's markets come out in one group, runs every outcome as
-  an independent binary contract opening at one half, with no error.
+  and `lmsrLevels()`. A host that leaves it out runs every outcome as an
+  independent binary contract opening at one half, with no error.
 
 ### Hidden and iceberg orders
 
-A continuous market may take hidden and iceberg orders
-(fm-server#1111): `Market.hiddenOrders`, and a limit order's `displayUnits`,
+A continuous market may take hidden and iceberg orders:
+`Market.hiddenOrders`, and a limit order's `displayUnits`,
 the units the book shows of it at a time -- 0 hidden, fewer than its units an
 iceberg. `Order` reads back `displayUnits` and `hiddenUnits` on the caller's
 own orders, or to a manager; another's order arrives with its shown units
@@ -231,8 +228,8 @@ nothing compiles and runs as before.
 - `caveat()`: one line to read before creating a run, or null.
 
 Study contract 0.8 (`STUDY_SPI_VERSION` 0.8) lets a study's market trade with
-a house: `MarketSpec.asLmsr(depth, levels)` asks the host for an LMSR market
-(fm-server#1109), whose every order trades at once with the host's market
+a house: `MarketSpec.asLmsr(depth, levels)` asks the host for an LMSR market,
+whose every order trades at once with the host's market
 maker at prices from its cost curve. The house is among the study's robots at
 close, under `Close.HOUSE`, so a study that already leaves its own robots
 unpaid leaves it unpaid too. A host that speaks 0.7 refuses a study built for
@@ -255,7 +252,7 @@ host's own logger (fm-sdk#15). Nothing changes for a caller that passes none.
 - **Java:** unchanged. `System.Logger` already writes wherever the application
   configured.
 
-LMSR markets (fm-server#1109): a market whose `mechanism` is `LMSR` trades
+LMSR markets: a market whose `mechanism` is `LMSR` trades
 against a house at the prices of the logarithmic market scoring rule, every
 order filling at once as far as its limit allows and the rest cancelled.
 
@@ -278,7 +275,7 @@ A robot parameter opened with a range may have no starting value (fm-server
 participant picks their own, and a launch without one is refused, naming the
 range. No signature changes; the SDKs already sent the empty value.
 
-A route fm-server has superseded (fm-server#1012) is now said once, as a
+A route fm-server has superseded is now said once, as a
 warning naming the route, the date and its successor, through `System.Logger`
 in Java and the client's logger in Python and TypeScript. Nothing changes for
 a caller; a host that treats warnings as failures should expect one when an
@@ -337,7 +334,7 @@ writing. 0.28 can do both.
 ## 0.27: from 0.26.x
 
 fm-server 4.48 clears every call market of a marketplace together, in one
-transaction at one timestamp (fm-server#1054), and lets a marketplace's call
+transaction at one timestamp, and lets a marketplace's call
 markets share one schedule. 0.27 reads both and can ask for the first.
 
 ### Additive
@@ -410,7 +407,7 @@ Nothing changes for a robot or a client.
 
 A study changes only if it wants to. fm-spi 0.0.20 is study contract 0.6,
 which adds `StudyProvider.facts(parameters)`: what a host's pages need beyond
-the plan (fm-ui docs/EDITOR-AND-STUDY-REDESIGN.md §7.1–7.3).
+the plan.
 
 - **Ownership.** Each setting the study writes that is not the manager's,
   named with `StudyFacts.config(key)`, `market(symbol, field)` or
@@ -424,7 +421,7 @@ the plan (fm-ui docs/EDITOR-AND-STUDY-REDESIGN.md §7.1–7.3).
 A study that does not override it answers `StudyFacts.NONE`: every setting the
 manager's, as before 0.6.
 
-The same contract adds what a run tells its people (§7.4–7.6), each with a
+The same contract adds what a run tells its people, each with a
 default that leaves a study as it was:
 
 - **Result lines.** `Payoff.lines`, how a payoff was reached ("Cash at close",
@@ -457,7 +454,7 @@ No signature changes, but a desk's books and tapes now follow the session.
 A close leaves the closed session's resting orders where they were: they are
 its record. Nothing on the stream removes them, and up to 0.23 a desk kept
 them. A robot then quoted against orders nobody could take, into the next
-session, until a reconnect reseeded it. The desk now does what fm-ui does:
+session, until a reconnect reseeded it. The desk now does what the web app does:
 
 - **While the session is CLOSED, every book is empty**, and the book handlers
   hear it at the close. Neither the closed session's history nor a reseed's
@@ -480,7 +477,7 @@ than the desk.
 ## 0.23: from 0.22.x
 
 fm-server 4.31 lets a call market choose who trades at its margin, the one
-price level of the long side a call cannot fill whole (fm-server#1073). Better
+price level of the long side a call cannot fill whole. Better
 prices still trade whole, and everyone trades at the call's price: the rule
 decides only who at that level gets the units left. `TIME` is how every call
 cleared before; `PRO_RATA` shares them by units, in whole steps of the unit
@@ -533,7 +530,7 @@ flagged on Maven Central, so move off it.
 
 ## 0.22: from 0.21.x
 
-fm-server 4.30 takes a **time-in-force** on a limit order (fm-server#1035):
+fm-server 4.30 takes a **time-in-force** on a limit order:
 `GTC`, good till cancelled, as every order was; `IOC`, immediate or cancel,
 whose rest the exchange cancels at once; `FOK`, fill or kill, every unit now or
 the order is refused and nothing is written. A marketplace takes only what its
@@ -681,7 +678,7 @@ whoever takes part.
   own, so fm-server speaking 0.5 must be deployed before a study built on
   fm-spi 0.0.19.
 
-See `docs/STUDY-SPI-0.5.md` for the design.
+See [the study contract](STUDY-CONTRACT.md).
 
 ---
 
@@ -929,8 +926,8 @@ its orders `OrderOutcomeUnknown` (it may have been placed), never refused.
 
 The route is the client's for its whole life, so its orders never take two
 routes and overtake each other on the way. The socket stays the default and
-the faster route; REST is for a caller that cannot hold a socket open
-(docs/SUBMIT-RATE.md, section 5).
+the faster route; REST is for a caller that cannot hold a socket open. See
+[Sending orders at rate](SUBMIT-RATE.md).
 
 One difference from the socket: over REST, `sendCancel` matches its order by
 the `original` it is given, as the socket did before fm-server 4.19. Pass the
@@ -1037,8 +1034,8 @@ trip instead of one each. It returns one `PendingOrder` per order, already
 answered: the order, or what `submitLimit` would have thrown for its refusal.
 One refusal does not stop the rest. A request whose answer was lost is sent
 once more, whole, which the orders' submission ids make safe. It is the REST
-route for a burst; `sendLimit` over the socket remains the faster one
-(docs/SUBMIT-RATE.md, section 5).
+route for a burst; `sendLimit` over the socket remains the faster one. See
+[Sending orders at rate](SUBMIT-RATE.md).
 
 ```python
 from fm import Limit
@@ -1103,7 +1100,7 @@ and `submitCancel` always did. Code that tested a socket refusal for
 other `Accept`, a browser's included, still gets the CSV. fm-sdk has no call
 for these.
 
-**A market's decimals can be other than 2 and 0** (4.19, fm-server#1059). A
+**A market's decimals can be other than 2 and 0** (fm-server 4.19). A
 manager can now set a market's `priceDecimals` and `unitDecimals` and a
 marketplace's `cashDecimals`, which fm-sdk has read since 0.13 with defaults
 2, 0 and 2. Before 4.19 every market had the defaults, so code that assumed
@@ -1278,7 +1275,7 @@ whose answer is lost when the socket closes fails as
 TypeScript), never as refused, so a robot does not place it twice. Against a
 local server this sent 500 to 1,000 orders a second where `submitLimit`, one
 at a time, sent about 200. `submitLimit` is unchanged.
-The design and the measurements are in [SUBMIT-RATE.md](SUBMIT-RATE.md).
+See [Sending orders at rate](SUBMIT-RATE.md).
 
 An order now carries the `submissionId` (`submission_id`) the client named
 it with, null for one sent without; it is what ties an order arriving on the
@@ -1495,7 +1492,7 @@ server the SDK cannot sign in -- by password, by bearer token or by refresh
 token -- so no call gets as far as its own route, and `managerOtpBundle`
 (`manager_otp_bundle` in Python) and the stream fail too.
 
-fm-server 4.16.0 and later still answer the unversioned paths, so fm-ui and
+fm-server 4.16.0 and later still answer the unversioned paths, so
 SDKs up to 0.11.x keep working against them; only 0.12.0 needs the newer
 server.
 
@@ -1509,7 +1506,7 @@ removed}`. 0.4.0 to 0.11.x read the answer as a bare list -- what the
 reads the frame's `widgets`, and still reads a bare list. It returns a list
 of `Widget`, as before.
 
-**A `CALL-UPDATE` arrives as the call** (fm-server#1036). fm-server sends one
+**A `CALL-UPDATE` arrives as the call**. fm-server sends one
 on the marketplace's topic for each call of a call-auction market, shaped as
 `calls(marketplaceId)` answers each. 0.11.x dropped the frame -- silently in
 Java and TypeScript, with an `Unknown message-type: CALL-UPDATE` warning in
@@ -1530,7 +1527,7 @@ grep -rnE "allWidgets|all_widgets" src/
 
 ## 0.11: from 0.10.x
 
-0.11.0 adds call-auction markets to all three SDKs (fm-server#1036). A
+0.11.0 adds call-auction markets to all three SDKs. A
 market's `mechanism` says whether it trades continuously or as a call
 auction, an administrator can add a call market, a manager can clear one
 and read its calls, and a study can ask for one (study contract 0.4, fm-spi 0.0.18). Code that only
@@ -1683,7 +1680,7 @@ grep -rnE ": Market\b|as Market\b|<Market>" src/
 study can now name the robots it needs -- its own traders, which the host
 gives people of their own and launches for each session, or robots it offers
 participants with parameters it fixes -- and is told at close which holdings
-and orders are its robots' (7cbc42c). The client is unchanged in all three
+and orders are its robots'. The client is unchanged in all three
 SDKs: Python and TypeScript have no study SPI, and in Java only fm-spi's
 `fm.study` package changed.
 
@@ -1784,8 +1781,7 @@ grep -rnE "studySpiVersion|STUDY_SPI_VERSION" src/
 0.2, `fm-spi` 0.0.16 (`StudyProvider.STUDY_SPI_VERSION` is `"0.2"`). A study
 can be handed the session's orders beside its holdings, a carry can end the
 run before the plan's last period, and `setup` can be told who is setting the
-run up (b490f09, 8309c05). The design is
-[STUDY-SPI-0.2.md](STUDY-SPI-0.2.md).
+run up. See [the study contract](STUDY-CONTRACT.md).
 
 The client SDKs are unchanged. Code that **calls** fm-sdk -- in Java,
 TypeScript or Python -- needs nothing; the TypeScript and Python packages
@@ -1895,7 +1891,7 @@ with.
 For callers of the client SDKs, the same server as 0.8.0.
 
 A hosted study that uses any of contract 0.2 needs **fm-server 4.14.0 or
-later**, the first release that hosts it (fm-server 1a8b0dd15). An older
+later**, the first release that hosts it. An older
 fm-server runs fm-spi 0.0.15, contract 0.1, and still loads such a study, but
 the study fails when it reaches what 0.0.15 lacks: `NoClassDefFoundError` on
 `Close`, `SessionOrder` or `Carry.Next`, `NoSuchMethodError` on `Carry.last`,
@@ -1921,11 +1917,10 @@ grep -rn "implements StudyProvider" src/
 ## 0.8: from 0.7.x
 
 0.8.0 is additive. It adds three things: a sign-in with a refresh token,
-which renews as the client runs, in all three SDKs (fm-server#1047; c5c77d9,
-139d3d7, 94f4df6); the person's last sign-in time and method on `Person`, in
-all three (#4; 2b2cf7e, 3897372, fe8a75b); and a step in the Java study SPI
+which renews as the client runs, in all three SDKs; the person's last sign-in time and method on `Person`, in
+all three; and a step in the Java study SPI
 that carries one period of a study into the next, study contract 0.1 in
-fm-spi 0.0.15 (f1fd044). Code that only **calls** the SDK and reads what it
+fm-spi 0.0.15. Code that only **calls** the SDK and reads what it
 returns needs no changes.
 
 Code that **builds** a `Person` itself, mostly test fixtures, may need a
@@ -2066,7 +2061,7 @@ grep -rnE "refresh:|refresh-token=" src/ ~/.fm/ 2>/dev/null
 (`owner_target_id` in Python), the counterparty of a private order by owner
 id, which a session's order history (`GET .../orders?sessions=`) sends in
 place of `ownerTarget`. Before, every private order read from a history had
-no counterparty (3c10c62, 52bc4b9, 384ce18).
+no counterparty.
 
 Reading orders, nothing changes. Code that **builds** an `Order` itself --
 test fixtures, mostly -- may need one more argument:
@@ -2109,7 +2104,7 @@ account from Java, which needs **fm-server 4.7 or later** (below).
 
 ### What answers differently (0.6)
 
-- **Java: acting as another account needs a password** (c337c4f).
+- **Java: acting as another account needs a password**.
   fm-server 4.7 refuses `X-FM-Account` unless `X-FM-Impersonation` carries
   a fifteen-minute token issued to the administrator by
   `POST /api/v1/impersonation`, with their password again. The client asks
@@ -2120,20 +2115,19 @@ account from Java, which needs **fm-server 4.7 or later** (below).
   wrong password, or a caller who is not an administrator, is refused at
   connect.
 - **fm-spi 0.0.14: `CliBuilder` refuses a numeric value outside the robot's
-  own bounds** (7829a88), with `InvalidLaunchException` naming the bounds.
+  own bounds**, with `InvalidLaunchException` naming the bounds.
   fm-server already refused such values; a container launched directly did
   not. Parameters with no bounds admit everything, as before.
 
 ### What is new (0.6)
 
 - **Python and TypeScript report each call's round trip on the next**, as
-  `Client-Timing: rtt=<ns>` (1047887, 43fb10d), as Java already did. Nothing
+  `Client-Timing: rtt=<ns>`, as Java already did. Nothing
   to do.
 - **Java study views:** the Smith62 view shows each participant their own
-  values or costs (f955908, 2ac29f1), and a new
-  `ssw-sequestered-dividends` view shows dividends earned, paid at the end
-  (833ec40, 0977966).
-- **fm-expr** gains `min`, `max`, `round`, `exp`, `ln` and `sqrt` (cc6837c).
+  values or costs, and a new
+  `ssw-sequestered-dividends` view shows dividends earned, paid at the end.
+- **fm-expr** gains `min`, `max`, `round`, `exp`, `ln` and `sqrt`.
 - **A first robot** for each SDK, in [FIRST-ROBOT.md](FIRST-ROBOT.md).
 
 ### Checking your code (0.6)
@@ -2163,8 +2157,7 @@ robot host behind fm-server, so it fails while that host is down.
 ### What was removed, and what to call instead
 
 All three SDKs drop the same methods (they are held to one surface by
-`make check-parity`). None had a caller in any SDK, in fm-robots or in
-fm-server: the Desk reaches a market's Book or Tape and reads it there, and
+`make check-parity`). None had a caller in any SDK: the Desk reaches a market's Book or Tape and reads it there, and
 the `Book` and `Tape` methods those shortcuts forwarded to all remain.
 
 | Removed | Java | Python | TypeScript | Instead |
@@ -2282,8 +2275,7 @@ applies to you, changing the version and rebuilding is the whole upgrade.
 
 ### What you need (0.4)
 
-**fm-server 4.6.3 or later.** 0.4.0 calls only `/api/v1` routes, in the
-model-REST forms of fm-server's `docs/API-V1.md` §4, and two of them —
+**fm-server 4.6.3 or later.** 0.4.0 calls only `/api/v1` routes, and two of them —
 `DELETE /api/v1/marketplaces/{id}` and `GET orders?cancelled=false` — first
 shipped in 4.6.3. Against an older server those two calls answer 404 or 400;
 everything else works from 4.6.0.
@@ -2392,7 +2384,7 @@ overrides it to ask the server for the market's own legs.
 
 **A desk seeds each tape from its own market.** It used to read the newest
 1000 legs of every market together. A busy market filled them, and a quiet
-market's tape came up empty though it had traded (fm-server#1029). It now
+market's tape came up empty though it had traded. It now
 reads each market's newest legs, two for each trade the tape keeps.
 
 **A tape keeps a trade once.** The trades are read after the orders snapshot
@@ -2403,9 +2395,8 @@ already holds, matched on its resting and aggressor order ids.
 
 ### What is not in 0.4.0
 
-The other items in [DESIGN-NEXT.md](DESIGN-NEXT.md) — a TypeScript logger,
-all-markets subscriptions, diagnostics through `System.Logger` — are open and
-not in this release.
+A TypeScript logger, all-markets subscriptions and diagnostics through
+`System.Logger` are not in this release.
 
 ---
 
@@ -2557,11 +2548,10 @@ you *catch*.
 
 0.2.0 groups them, and takes the renames and withdrawals with it deliberately:
 the cost of a mass re-import is paid once, in one release, rather than spread
-over three. If you are migrating a large codebase, that is the trade being made
-on your behalf — one bad afternoon instead of three mediocre ones.
+over three. If you are migrating a large codebase, that is why.
 
-The measured size of the largest migration, fm-robots: 625 imports across 369
-files, plus 322 call sites naming `Side`.
+For scale, the largest migration so far changed 625 imports across 369 files,
+and 322 call sites naming `Side`.
 
 ### Java (0.2)
 
@@ -2623,8 +2613,7 @@ were named after the container rather than the thing.
 | `fm.MarketViewHandle` | `fm.internal.DeskHandle` | was already implementation |
 
 `Side` is the expensive one: it is a rename rather than a path move, so
-`Side.BUY` does not fall out of an import rewrite. In fm-robots it was 322 call
-sites — `Side.BUY` 141, `Side.SELL` 90, `Side.BOTH` 29.
+`Side.BUY` does not fall out of an import rewrite.
 
 ```bash
 grep -rl '\bSide\b\|MarketView\|OrderBook\|OrderUtils' \
@@ -2652,9 +2641,7 @@ follow [the section below](#orderbooks-and-marketplacetrades-are-no-longer-yours
 `fm.Trades` → `fm.Tape` by import and fix the use sites the compiler finds.
 
 **Check whether you own a type of the same name.** These are ordinary words, and
-a blanket rename does not know whose they are. fm-robots had its own
-`fm.robot.Books` alongside the SDK's, and a `\bOrderBooks\b` pass would have
-walked into it. Grep your own packages for `Book`, `Books`, `Tape`, `Tapes`,
+a blanket rename does not know whose they are. Grep your own packages for `Book`, `Books`, `Tape`, `Tapes`,
 `Orders` and `Desk` before you run anything.
 
 #### The order helpers agree across the three SDKs
@@ -2725,10 +2712,8 @@ List<Market> markets = flexemarkets.markets(marketplaceId);   // Reading, unchan
 
 What you can no longer do is name one — `void report(Reading books)` stops
 compiling on the module path. They were exported so a signature could narrow to
-one, and in two releases nothing ever did: fm-robots, fm-server and
-fm-robots-server import zero of them between them. Both migrations found
-structural reasons not to narrow, a robot holding a `Supplier<Flexemarkets>`
-being the clearest — Java cannot spell an intersection of roles as a field type.
+one, and nothing did: Java cannot spell an intersection of roles as a field
+type.
 
 If you were narrowing, declare `Flexemarkets` instead. Re-exporting is additive,
 so say so if you have a use for it.
@@ -2736,9 +2721,7 @@ so say so if you have a use for it.
 #### `OrderBooks` and `MarketplaceTrades` are no longer yours to construct
 
 Both moved to `fm.internal`, and were renamed there to `BookIndex` and
-`TapeIndex`. Nothing outside the SDK held one any more — the
-tickers and fm-robots' `Taker`, `TakerMvo` and `Venture` all read theirs from a
-desk.
+`TapeIndex`. The ticker examples read theirs from a desk.
 
 If you were building one, the replacement is a desk, which also seeds and
 reseeds it for you:
@@ -2757,8 +2740,7 @@ try (var desk = flexemarkets.desk(marketplaceId)) {
 
 **How firmly this is enforced differs by language, and it is worth being exact.**
 On the Java *module* path `module-info` does not export `fm.internal`, so the
-import does not resolve. On the *classpath* it still does — fm-robots consumes
-the SDK there and could import `fm.internal.BookIndex` if it chose to. Treat the
+import does not resolve. On the *classpath* it still does. Treat the
 withdrawal as the contract regardless of which one your build uses.
 
 `Book` and `Tape` stay public, so a `listen()` consumer can still aggregate. It
@@ -2883,9 +2865,7 @@ from `activeOrders`, record the snapshot's `asOfSeq`, and drop deltas at or
 below it.
 
 A desk does all of that — and re-seeds after a sequence gap, which most
-hand-written versions did not. fm-robots' `Taker` is the worked example: it lost
-its `OrderBooks` field, its `seededAtSeq` field and its `_seedBook` method, and
-gained gap recovery it never had.
+hand-written versions do not.
 
 If you keep your own aggregation off `listen()`, nothing changes for you. If you
 move to a desk, delete your reconciliation rather than porting it.
@@ -2915,8 +2895,8 @@ SUBSCRIBE.
 
 TypeScript was the exposed one: `ws` sends no WebSocket ping of its own unless
 asked, so that client had no keepalive at any layer, and an idle robot's socket
-was Heroku's to reap at 55s and log as an H15. Python was covered by accident —
-the `websockets` library pings every 20s — but a ping is not a STOMP heartbeat.
+was closed by the server's router after 55s. In Python the `websockets` library
+pings every 20s, which kept the socket open, but a ping is not a STOMP heartbeat.
 
 Both now send a bare EOL every 25s, on the same lifecycle as Java. **If you
 built a keepalive of your own to work around this, remove it.**
@@ -3076,10 +3056,8 @@ or `Desk` returns or accepts either:
 
 If you import one, you were reaching past the contract.
 
-**`Books`, `Tapes` and `Version` are unchanged.** A draft of
-this guide listed them here; that was wrong and it never shipped that way.
-`new Books(markets)` is a supported thing to write — `fm-robots` does it
-in four places — and `Version` arrives on your event queue, so you need to be
+**`Books`, `Tapes` and `Version` are unchanged.**
+`new Books(markets)` is a supported thing to write, and `Version` arrives on your event queue, so you need to be
 able to name it. They are still `fm.Books`, `fm.Tapes` and
 `fm.Version`. No import changes.
 
@@ -3202,8 +3180,7 @@ code keeps working.
 works — but compare with `==`, never `is`: `"BUY" is OrderSide.BUY` is `False`.
 
 **`connect_with_token` is gone.** Use `connect(token, endpoint, description)`.
-See [token authentication](#7-token-authentication-never-worked) — this is a
-deletion rather than a rename, because what it did never worked.
+See [token authentication](#7-token-authentication-works-in-python-and-typescript).
 
 `create_market` takes the unit grid it used to hardcode:
 
@@ -3375,17 +3352,14 @@ fm.sessions(1744).stream().filter(s -> wanted.contains(s.id())).toList();
 A connection carries the session it belonged to, so "who was present in that
 run" is a filter on the result.
 
-**Most call sites need no change**, because most already filter client-side:
-fm-ui fetches `/sessions` and `/connections` unfiltered and narrows in the
-component, fm-manager's `_sessions` filters in a stream, and capm carries a
-comment explaining that a marketplace's session list is small enough to read
-whole. Only code that passed the ids and trusted the answer is affected — and
+**Most call sites need no change**, because most already filter client-side: a
+marketplace's session list is small enough to read whole. Only code that passed the ids and trusted the answer is affected — and
 that code was getting the wrong answer.
 
 **`holdings` and `downloadHoldings` are unaffected.** Those routes do take
 `sessions=` and genuinely filter; only these two invented one.
 
-#### 7. Token authentication never worked
+#### 7. Token authentication works in Python and TypeScript
 
 **Python and TypeScript only.** Connecting with a token instead of a password
 has failed since each SDK was written. Both POSTed `/tokens` with the bearer
@@ -3410,7 +3384,7 @@ If your tests stub the transport, they will not have caught any of this — ever
 fake in this SDK asserted the broken request, because that is what the SDK
 sent. Check test fakes answer `GET /api/tokens/refresh`.
 
-#### 8. `createMarketplace` is gone; it could never have worked
+#### 8. `createMarketplace` is gone
 
 `createMarketplace(name, description)` sent exactly that, and the server
 requires at least one market:
@@ -3440,11 +3414,6 @@ var mp = fm.createMarketplaceFromJson("""
 
 `createMarket` still adds a market to a marketplace that exists, and is
 unaffected.
-
-**fm-robots has sixteen call sites**, all in `api-validator` —
-`MarketplaceValidator` (5) and `SessionValidator` (1) plus their helpers. They
-have never succeeded, so whatever those suites were reporting was not what they
-meant to report.
 
 #### 9. The stream restores itself, and says so (Python and TypeScript)
 
