@@ -117,8 +117,8 @@ def _read_version(version_file: Path = _VERSION_FILE, distribution: str = "fm-sd
 
 _FM_NETWORK_CLIENT = f"fm-sdk-python/{_read_version()}"
 
-#: The most orders one ``POST .../orders/batch`` carries: fm-server's limit
-#: (OrderBatchV1Controller.MOST_ORDERS). :meth:`Flexemarkets.submit_limits`
+#: The most orders one ``POST .../orders/batch`` carries: fm-server's limit.
+#: :meth:`Flexemarkets.submit_limits`
 #: sends a longer list as several requests, one after the other.
 MOST_BATCHED = 64
 _DEFAULT_ENDPOINT = "https://api.flexemarkets.com"
@@ -787,9 +787,8 @@ def _server(endpoint: str) -> str:
 def _resource_id(endpoint: str) -> int:
     """The marketplace an endpoint names, from its last path segment.
 
-    With no marketplace configured the endpoint is the bare default host, and
-    this used to fail as ``ValueError: invalid literal for int() with base 10:
-    'api.flexemarkets.com'``, naming neither the problem nor the fix.
+    With no marketplace configured the endpoint is the bare default host. The
+    error says so, and how to name one.
     """
     last = endpoint.rstrip("/").rsplit("/", 1)[-1]
     if last.isascii() and last.isdigit():
@@ -1807,11 +1806,9 @@ class Flexemarkets:
     ) -> Market:
         """Add a market to a marketplace.
 
-        Both dimensions are the caller's. Unit bounds used to be fixed at
-        1/100/1 with no way to say otherwise, on a call that set the price grid
-        three arguments earlier -- and the server enforces the two identically,
-        refusing an order for "units is not on a tic" exactly as for a price.
-        Omitting *units* keeps the old default.
+        Both dimensions are the caller's. The server enforces units as
+        it does prices: it refuses an order that is not on the tick. Omitting
+        *units* gives 1 to 100 in steps of 1.
         """
         units = units if units is not None else TickGrid.units()
         url = _marketplace(self._endpoint, marketplace_id) + "/markets"

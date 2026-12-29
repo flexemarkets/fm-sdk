@@ -287,7 +287,7 @@ def test_consecutive_frames_are_not_a_gap():
 def test_a_reconnect_reseeds_the_book_and_says_so():
     """A reconnect is the largest possible gap: the desk reseeds from the
     snapshot and tells its recovery handlers. Mirrors Java's
-    aReconnectReseedsTheBookAndSaysSo; no test reached this before 2026-10-06."""
+    aReconnectReseedsTheBookAndSaysSo."""
     alpha = _market(1, "ALPHA")
     fake = FakeClient([alpha],
                       Snapshot(body=[_limit(alpha, 101, "BUY", 5, 1000)], as_of_seq=4),

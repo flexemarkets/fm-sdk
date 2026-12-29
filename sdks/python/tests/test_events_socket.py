@@ -1,9 +1,8 @@
 """The EventListener against a real WebSocket.
 
 Mirrors Java's EventsSocketTest. test_stream_reconnect stubs the connection,
-so before this the receive loop, the handshake and what a server closing the
-socket does ran in no test -- events.py was at 54% (test risk map, plan
-item 7). The server is websockets' own synchronous one, which the client
+so the receive loop, the handshake and what a server closing the socket does
+are tested here. The server is websockets' own synchronous one, which the client
 library already brings.
 """
 

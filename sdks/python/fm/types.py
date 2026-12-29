@@ -231,7 +231,7 @@ class TickGrid:
         Whole units, not smallest steps: at three unit decimals this is 1000 to
         100000 by 1000 -- the one to a hundred units a person means -- rather
         than 0.001 to 0.100. At the default of 0 it is 1 to 100 by 1, what
-        ``create_market`` used before it took a unit grid. Raises
+        ``create_market`` uses when given none. Raises
         ``ValueError`` for negative ``unit_decimals``, or one whose grid would
         not fit a signed 64-bit integer, as Java refuses it.
         """
