@@ -1,20 +1,10 @@
 # fm-sdk
 
-Client SDKs for the [Flexemarkets](https://api.flexemarkets.com) trading API — Python, Java, and TypeScript — plus an MCP server that exposes the API as tools for LLMs.
+Client SDKs for the [Flexemarkets](https://flexemarkets.com) trading API — Python, Java, and TypeScript — plus an MCP server that exposes the API as tools for LLMs.
 
-> ### ⚠️ Alpha software — the API is not stable
->
-> fm-sdk is pre-1.0 and under active development. Anything public may be
-> **added, renamed, or removed in any release**, including in ways that break
-> code that compiles and runs today, and without a deprecation period first.
-> Under [semantic versioning](https://semver.org/#spec-item-4) a `0.x` release
-> carries no compatibility promise, and that is how these versions are used:
-> treat every `0.x` bump as potentially breaking.
->
-> Pin an exact version rather than a range, read the upgrade notes for the
-> release you are moving to, and expect to change code when you move.
->
-> Not recommended for production use.
+> **Before 1.0, a minor version may change the API.** Pin an exact version,
+> and read the [upgrade notes](docs/UPGRADING.md)
+> before moving to a new one.
 
 ## Packages
 
@@ -26,20 +16,16 @@ Client SDKs for the [Flexemarkets](https://api.flexemarkets.com) trading API —
 
 ## Documentation
 
-| Document | Covers |
-|----------|--------|
-| [docs/API-REFERENCE.md](docs/API-REFERENCE.md) | The REST and WebSocket (STOMP) surface the SDKs wrap — auth, OTP, error bodies, endpoints, the snapshot/sequence contract |
-| [docs/FIRST-ROBOT.md](docs/FIRST-ROBOT.md) | Your first trading robot: the smallest one that trades well, in Python and TypeScript |
-| [docs/ORDER-MODEL.md](docs/ORDER-MODEL.md) | The order model from the SDK side — fills, partial fills and cancellations as orders referring to orders |
-| [docs/FM-ROBOTS.md](docs/FM-ROBOTS.md) | The `fm-manager` CLI, the robot agents, and the `fm-spi` plugin contract |
-| [docs/STUDY-SPI-0.2.md](docs/STUDY-SPI-0.2.md) | Study contract 0.2: the session's orders, early endings, and robots |
-| [docs/STUDY-SPI-PERIODS.md](docs/STUDY-SPI-PERIODS.md) | Multi-period studies in the study SPI (SSW first) |
-| [docs/DESIGN-NEXT.md](docs/DESIGN-NEXT.md) | Public API changes under consideration for the next releases, and the ones already rejected |
-
-### Upgrade notes
-
-[docs/UPGRADING.md](docs/UPGRADING.md), newest first: one section per release that
-changed something a consumer may have to act on.
+| Page | What it covers |
+|------|----------------|
+| [Your first trading robot](docs/FIRST-ROBOT.md) | the smallest robot that trades well, in Python and TypeScript |
+| [The order model](docs/ORDER-MODEL.md) | how fills, partial fills and cancellations reach you, with a worked example |
+| [Sending orders at rate](docs/SUBMIT-RATE.md) | placing several orders without waiting for each |
+| [API reference](docs/API-REFERENCE.md) | the REST and WebSocket API under the SDKs |
+| [Panel expressions](docs/PANEL-EXPRESSIONS.md) | the language of a marketplace's `score` panel |
+| [Writing a robot plugin](docs/FM-ROBOTS.md) | the `fm-spi` contract between a robot and its host |
+| [The study contract](docs/STUDY-CONTRACT.md) | how an experiment describes itself so a host can run it |
+| [Upgrade notes](docs/UPGRADING.md) | what each release asks you to change, newest first |
 
 Per-language quickstarts are in each SDK's README, linked from [Usage](#usage)
 below.
@@ -108,7 +94,7 @@ To drive **many participants at once** — running robots or replaying a session
 1. `POST /api/v1/otp/manager` (requires the **MANAGER** role) with a list of user IDs returns a bundle of per-user OTPs, valid for about five minutes.
 2. `GET /api/v1/otp?otp=…` redeems each OTP for that user's session, so a tool can submit and cancel orders as that participant. Each OTP is single-use.
 
-Impersonation is scoped to the manager's own account, and no participant password is ever exposed. The platform's in-app **Authentication & OTP** guide (`/documentation/AUTH-AND-OTP`) covers the concept for non-developers.
+Impersonation is scoped to the manager's own account, and no participant password is ever exposed. The app's **Authentication & OTP** guide explains it for managers.
 
 ## Usage
 
@@ -132,12 +118,13 @@ See [sdks/python/README.md](sdks/python/README.md) for full documentation.
 
 ```java
 import fm.Flexemarkets;
+import fm.model.OrderSide;
 
 // connect(null, null, ...) falls back to ~/.fm/credential and ~/.fm/endpoint
 try (var fm = Flexemarkets.connect(null, null, "my-bot")) {
     var marketplaceId = fm.endpointMarketplaceId();
     var markets = fm.markets(marketplaceId);
-    var order = fm.submitLimit(marketplaceId, markets.get(0).id(), "BUY", 1, 950);
+    var order = fm.submitLimit(marketplaceId, markets.get(0).id(), OrderSide.BUY, 1, 950);
 }
 ```
 
@@ -182,3 +169,17 @@ The MCP server exposes the FM API as tools for LLMs:
 
 Configure it via the `FM_CREDENTIAL` and `FM_ENDPOINT` environment variables, or
 the standard `~/.fm/` config files.
+
+## Support
+
+- **A question or a bug**: [open an issue](https://github.com/flexemarkets/fm-sdk/issues).
+- **Anything about your account or your data**: write to
+  [support@flexemarkets.com](mailto:support@flexemarkets.com).
+- **A security problem**: follow [SECURITY.md](SECURITY.md). Do not open an issue.
+
+To change the SDK, start with [CONTRIBUTING.md](CONTRIBUTING.md). To cite it, use
+[CITATION.cff](CITATION.cff).
+
+## License
+
+[MIT](LICENSE)

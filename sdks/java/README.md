@@ -1,25 +1,14 @@
 # fm-sdk-java
 
-Java SDK for the [Flexemarkets](https://api.flexemarkets.com) API.
+Java SDK for the [Flexemarkets](https://flexemarkets.com) API.
 
-> ### ⚠️ Alpha software — the API is not stable
->
-> fm-sdk is pre-1.0 and under active development. Anything public may be
-> **added, renamed, or removed in any release**, including in ways that break
-> code that compiles and runs today, and without a deprecation period first.
-> Under [semantic versioning](https://semver.org/#spec-item-4) a `0.x` release
-> carries no compatibility promise, and that is how these versions are used:
-> treat every `0.x` bump as potentially breaking.
->
-> Pin an exact `<version>` rather than a range, read the
-> [upgrade notes](https://github.com/flexemarkets/fm-sdk/blob/main/docs/UPGRADING.md) for the
-> release you are moving to, and expect to change code when you move.
->
-> Not recommended for production use.
+> **Before 1.0, a minor version may change the API.** Pin an exact version,
+> and read the [upgrade notes](https://github.com/flexemarkets/fm-sdk/blob/main/docs/UPGRADING.md)
+> before moving to a new one.
 
 ## Requirements
 
-- Java 21 or later. The artifact is built for 21 (`<java.version>` in `sdks/java/pom.xml`) and uses no preview features, so it needs no `--enable-preview`.
+- Java 21 or later. No preview features, so no flags.
 
 ## Install
 
@@ -120,8 +109,8 @@ manager (or admin) credentials — the server answers 401/403 otherwise.
 
 ```java
 import fm.Flexemarkets;
-import fm.Holding;
-import fm.Person;
+import fm.model.Holding;
+import fm.model.Person;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -164,7 +153,7 @@ fm.pushWidgets(marketplaceId, List.of(
 boolean removed = fm.removeWidget(marketplaceId, "role", 8123L);
 ```
 
-See the widgets section of [API-REFERENCE.md](../../docs/API-REFERENCE.md) for
+See the widgets section of [API-REFERENCE.md](https://github.com/flexemarkets/fm-sdk/blob/main/docs/API-REFERENCE.md) for
 the content kinds and rate limits.
 
 These methods are `default` on `Flexemarkets` and throw
@@ -176,8 +165,11 @@ fake, a read-only provider — stays valid without stubbing them.
 The SDK includes a ticker example — a live terminal display of order book best
 bid/ask, spread, and recent trade prices.
 
+From a checkout of the repository:
+
 ```bash
-java -jar fm-ticker-0.1.1.jar -C ~/.fm/credential -E 123
+make build-java
+make ticker-java ARGS="-C ~/.fm/credential -E 123"
 ```
 
 Options:
@@ -199,3 +191,13 @@ fm-ticker                                              OPEN
 ```
 
 The display refreshes on each order book update. Press `Ctrl-C` to stop.
+
+## More
+
+- [Your first trading robot](https://github.com/flexemarkets/fm-sdk/blob/main/docs/FIRST-ROBOT.md)
+- [The order model](https://github.com/flexemarkets/fm-sdk/blob/main/docs/ORDER-MODEL.md): how fills and cancellations reach you
+- [Sending orders at rate](https://github.com/flexemarkets/fm-sdk/blob/main/docs/SUBMIT-RATE.md)
+- [API reference](https://github.com/flexemarkets/fm-sdk/blob/main/docs/API-REFERENCE.md)
+
+For help, [open an issue](https://github.com/flexemarkets/fm-sdk/issues) or write
+to [support@flexemarkets.com](mailto:support@flexemarkets.com).

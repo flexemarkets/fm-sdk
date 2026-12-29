@@ -1,21 +1,10 @@
 # fm-sdk-python
 
-Python SDK for the [Flexemarkets](https://api.flexemarkets.com) API.
+Python SDK for the [Flexemarkets](https://flexemarkets.com) API.
 
-> ### ⚠️ Alpha software — the API is not stable
->
-> fm-sdk is pre-1.0 and under active development. Anything public may be
-> **added, renamed, or removed in any release**, including in ways that break
-> code that compiles and runs today, and without a deprecation period first.
-> Under [semantic versioning](https://semver.org/#spec-item-4) a `0.x` release
-> carries no compatibility promise, and that is how these versions are used:
-> treat every `0.x` bump as potentially breaking.
->
-> Pin an exact version rather than a range (`fm-sdk==0.2.0`, not `>=0.2`),
-> read the [upgrade notes](https://github.com/flexemarkets/fm-sdk/blob/main/docs/UPGRADING.md)
-> for the release you are moving to, and expect to change code when you move.
->
-> Not recommended for production use.
+> **Before 1.0, a minor version may change the API.** Pin an exact version (`fm-sdk==0.31.0`),
+> and read the [upgrade notes](https://github.com/flexemarkets/fm-sdk/blob/main/docs/UPGRADING.md)
+> before moving to a new one.
 
 ## Requirements
 
@@ -109,8 +98,10 @@ with Flexemarkets.connect(credential, endpoint, "my-bot") as fm:
 
 Live terminal display of order book best bid/ask, spread, and recent trade prices.
 
+From a checkout of the repository:
+
 ```bash
-python3.11 ticker.py -C ~/.fm/credential -E 123
+make ticker-python ARGS="-C ~/.fm/credential -E 123"
 ```
 
 Options:
@@ -132,3 +123,13 @@ fm-ticker                                              OPEN
 ```
 
 The display refreshes on each order book update. Press `Ctrl-C` to stop.
+
+## More
+
+- [Your first trading robot](https://github.com/flexemarkets/fm-sdk/blob/main/docs/FIRST-ROBOT.md)
+- [The order model](https://github.com/flexemarkets/fm-sdk/blob/main/docs/ORDER-MODEL.md): how fills and cancellations reach you
+- [Sending orders at rate](https://github.com/flexemarkets/fm-sdk/blob/main/docs/SUBMIT-RATE.md)
+- [API reference](https://github.com/flexemarkets/fm-sdk/blob/main/docs/API-REFERENCE.md)
+
+For help, [open an issue](https://github.com/flexemarkets/fm-sdk/issues) or write
+to [support@flexemarkets.com](mailto:support@flexemarkets.com).

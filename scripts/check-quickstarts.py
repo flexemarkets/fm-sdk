@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
-"""Assert each SDK's README quickstart still compiles against that SDK.
+"""Assert each example in the documentation still compiles against its SDK.
 
-The quickstarts are the first code anyone reads, and nothing was holding them to
-the API. All three had rotted at once: every one imported `Books` and `Tapes`,
-withdrawn to `fm.internal`, and taught the hand-rolled aggregation loop a desk
-replaced. Java's was worse -- its imports still said `fm.Holding` and `fm.Market`,
-so the quickstart for the release being cut did not compile at all.
-
-Every other check in this repo compares the SDKs to each other. This one
-compares each SDK to its own documentation, which is the direction the failure
-came from: the code moved and the prose did not.
+The examples are the first code anyone reads. Every other check in this repo
+compares the SDKs to each other. This one compares each SDK to its own
+documentation: every block that imports the SDK, in the READMEs and in docs/.
 
 **What this proves, per language, being exact rather than claiming one story for
 all three.**
@@ -52,21 +46,34 @@ TYPESCRIPT = ROOT / "sdks/typescript"
 PYTHON_VENV = ROOT / "sdks/python/.venv/bin/python"
 
 
-def block(readme: Path, language: str) -> str:
-    """The first fenced block of `language` in a README."""
-    match = re.search(rf"```{language}\n(.*?)```", readme.read_text(), re.S)
-    if not match:
-        raise SystemExit(f"{readme}: no ```{language} block found")
-    return match.group(1)
+IMPORTS = {"java": r"^import fm\.", "typescript": r"@flexemarkets/fm-sdk", "python": r"^(from fm |import fm)"}
+
+
+def blocks(language: str) -> list[tuple[str, str]]:
+    """Every fenced block of `language` that imports the SDK, and where it is.
+
+    The upgrade notes are left out: their examples are of older versions.
+    """
+    pages = [ROOT / "README.md", ROOT / f"sdks/{language}/README.md",
+             *sorted(p for p in (ROOT / "docs").glob("*.md") if p.name != "UPGRADING.md")]
+    found = []
+    for page in pages:
+        text = page.read_text()
+        for match in re.finditer(rf"```{language}\n(.*?)```", text, re.S):
+            if re.search(IMPORTS[language], match.group(1), re.M):
+                line = text.count("\n", 0, match.start()) + 1
+                found.append((f"{page.relative_to(ROOT)}:{line}", match.group(1)))
+    if not any(where.startswith("sdks/") for where, _ in found):
+        raise SystemExit(f"sdks/{language}/README.md: no {language} example found")
+    return found
 
 
 # --------------------------------------------------------------------- java ---
 
-def check_java(verbose: bool) -> list[str]:
+def check_java(where: str, source: str, verbose: bool) -> list[str]:
     if not (JAVA_CLASSES / "fm/Flexemarkets.class").exists():
         return ["java quickstart: fm-sdk is not built; run `make build-java` first"]
 
-    source = block(ROOT / "sdks/java/README.md", "java")
     imports = [l for l in source.splitlines() if l.startswith("import ")]
     body = [l for l in source.splitlines() if not l.startswith("import ")]
 
@@ -90,17 +97,15 @@ def check_java(verbose: bool) -> list[str]:
 
     if result.returncode != 0:
         lines = [l for l in result.stderr.splitlines() if "error" in l.lower()]
-        return [f"java quickstart does not compile: {l.strip()}" for l in lines[:6]]
+        return [f"{where} does not compile: {l.strip()}" for l in lines[:6]]
     if verbose:
-        print(f"  java:       {len(body)} lines compiled against target/classes")
+        print(f"  {where}: {len(body)} lines compiled against target/classes")
     return []
 
 
 # --------------------------------------------------------------- typescript ---
 
-def check_typescript(verbose: bool) -> list[str]:
-    source = block(ROOT / "sdks/typescript/README.md", "typescript")
-
+def check_typescript(where: str, source: str, verbose: bool) -> list[str]:
     # PREAMBLE: top-level await needs a function, and the README imports by
     # package name, which only resolves once published.
     unit = source.replace('from "@flexemarkets/fm-sdk"', 'from "./src/index.js"')
@@ -128,16 +133,16 @@ def check_typescript(verbose: bool) -> list[str]:
 
     if result.returncode != 0:
         lines = [l for l in result.stdout.splitlines() if "error" in l]
-        return [f"typescript quickstart does not type-check: {l.strip()}"
+        return [f"{where} does not type-check: {l.strip()}"
                 for l in lines[:6]]
     if verbose:
-        print(f"  typescript: {len(unit.splitlines())} lines type-checked --strict")
+        print(f"  {where}: {len(unit.splitlines())} lines type-checked --strict")
     return []
 
 
 # ------------------------------------------------------------------- python ---
 
-def check_python(verbose: bool) -> list[str]:
+def check_python(where: str, source: str, verbose: bool) -> list[str]:
     """
     Resolve the example against the real package.
 
@@ -145,11 +150,10 @@ def check_python(verbose: bool) -> list[str]:
     from `fm` must exist, and every attribute reached on an object the example
     obtained from the SDK must exist on that type with a compatible arity.
     """
-    source = block(ROOT / "sdks/python/README.md", "python")
     try:
         tree = ast.parse(source)
     except SyntaxError as e:
-        return [f"python quickstart is not valid Python: {e}"]
+        return [f"{where} is not valid Python: {e}"]
 
     probe = f"""
 import ast, inspect, json, sys
@@ -170,7 +174,7 @@ for node in ast.walk(tree):
                 problems.append(f"`from fm import {{alias.name}}` -- fm exports no such name")
 
 # 2. Every name the example uses must be bound somewhere in it.
-bound = {{"print", "range", "len", "int", "str", "list", "dict", "queue", "__name__"}}
+bound = {{"fm", "marketplace_id", "market_id", "print", "range", "len", "int", "str", "list", "dict", "queue", "__name__"}}
 for node in ast.walk(tree):
     if isinstance(node, ast.ImportFrom) or isinstance(node, ast.Import):
         for alias in node.names:
@@ -228,13 +232,19 @@ print(json.dumps(sorted(set(problems))))
     import json
     problems = json.loads(result.stdout)
     if verbose and not problems:
-        print(f"  python:     {len(source.splitlines())} lines resolved against fm")
-    return [f"python quickstart: {p}" for p in problems]
+        print(f"  {where}: {len(source.splitlines())} lines resolved against fm")
+    return [f"{where}: {p}" for p in problems]
 
 
 def main() -> int:
     verbose = "--verbose" in sys.argv
-    problems = check_java(verbose) + check_typescript(verbose) + check_python(verbose)
+    checks = {"java": check_java, "typescript": check_typescript, "python": check_python}
+    problems: list[str] = []
+    count = 0
+    for language, check in checks.items():
+        for where, source in blocks(language):
+            problems += check(where, source, verbose)
+            count += 1
 
     if problems:
         print(f"\nquickstarts: {len(problems)} problem(s):\n", file=sys.stderr)
@@ -249,8 +259,8 @@ def main() -> int:
         )
         return 1
 
-    print("quickstarts ok: java compiles, typescript type-checks, "
-          "python resolves against fm")
+    print(f"examples ok: {count} in the documentation -- java compiles, "
+          "typescript type-checks, python resolves against fm")
     return 0
 
 
