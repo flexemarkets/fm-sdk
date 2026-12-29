@@ -6,7 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
-| [0.31](#031-from-030x) | additive: replication packages (fm-server 4.76), the public reads papers cite: `replicationPackages()` and `replicationPackage(slug)`; Java implementers of `Reading` inherit defaults that refuse |
+| [0.31](#031-from-030x) | additive: replication packages (fm-server 4.76), the public reads papers cite: `replicationPackages()` and `replicationPackage(slug)`; Java implementers of `Reading` inherit defaults that refuse; credit lines (fm-server 4.79): `Holding.creditLine()` and `Assets.creditLimit`; Java record patterns over `Holding` and `Assets` break |
 | [0.30](#030-from-029x) | additive: LMSR outcome groups (fm-server 4.64): `Market.lmsrGroup`, a market's `outcomes`, and a group in `createLmsrMarket`; a required field on TypeScript's `Market`; Java record patterns over `Market` break; study contract 0.9: a study's LMSR markets may be one event's outcomes (`MarketSpec.asLmsr(depth, levels, group)`), and Java record patterns over `MarketSpec` break; hidden and iceberg orders (fm-server#1111): a market's `hiddenOrders` and a limit order's `displayUnits`; required fields on TypeScript's `Order`; Java record patterns over `Order` break; Java implementers of `Writing` inherit a default that refuses display units; a robot parameter's `choices` (fm-server 4.61): a required field on TypeScript's `RobotParameter`, and Java record patterns over it break; Java: a kept sign-in may act as another account (`connectKept` with an account and the administrator's password) |
 | [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break; TypeScript and Python take a host's logger at connect; LMSR markets (fm-server#1109), their curve read and streamed; a required field pair on TypeScript's `Market`; Java record patterns over `Market` break; a superseded route is warned of once; a robot parameter's range may have no starting value (fm-server 4.61); fm-spi 0.0.21: a parameter's `unit` is checked (`price`, `price-width`), and study contract 0.7 adds `shape`, `fills` and `caveat`; contract 0.8: a study's market may trade with a house (`MarketSpec.asLmsr`), and Java record patterns over `MarketSpec` break |
 | [0.28](#028-from-027x) | additive: a sign-in kept outside the process renews through the caller (`RefreshTokens`); a robot parameter control with no bounds opens it for participants (fm-server 4.61), and one read back keeps null bounds; acting as another account asks for a token that may write, which fm-server 4.61 requires for a change; TypeScript's `RobotParameterControl` bounds may be null |
@@ -55,6 +55,26 @@ release's verdict on it, read with no account.
 - **Java implementers of `Reading`:** both reads are default methods that
   throw `UnsupportedOperationException`, so an implementation that predates
   them still compiles.
+
+### Credit lines
+
+A participant may have a credit line (fm-server 4.79, fm-server#1129): how far
+below zero their cash may go, an integer at the marketplace's cash decimals.
+
+- **A robot or a client:** `Holding.creditLine()` (`credit_line()` in Python,
+  the function `creditLine(holding)` in TypeScript) is the line as it stands:
+  `initialCreditLimit`, what the allotment gave, plus `adjustedCreditLimit`,
+  what adjustments changed. 0 is none, which is also the answer from a server
+  without credit lines. Code that takes negative cash for an error should
+  compare it with the line.
+- **A manager's code:** `Assets.creditLimit` (`credit_limit`) gives a line in
+  an allotment, null for none. `allocate` carries each holding's line as it
+  stands into the new allotment, and sends nothing when there is none.
+- **Java:** `Holding` has two more components and `Assets` one, at the end.
+  The constructors of the old arity remain, so code that builds one compiles
+  as before; a record pattern over either does not, and must name them.
+- **TypeScript:** the new fields are optional, so object literals still
+  compile.
 
 ## 0.30: from 0.29.x
 
