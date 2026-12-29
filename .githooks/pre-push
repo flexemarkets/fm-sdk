@@ -6,6 +6,9 @@
 #
 # A machine without gitleaks is warned, not refused.
 #
+# Then hold the files and those commits' messages to scripts/check-hygiene.py: a
+# message cannot be reworded once it is public.
+#
 # Turn it on with `git config core.hooksPath .githooks`. `git push --no-verify`
 # skips it.
 
@@ -65,4 +68,27 @@ scan_secrets() {
     return $found
 }
 
-scan_secrets
+check_hygiene() {
+    local top check local_ref local_sha remote_ref remote_sha commit range
+    top=$(git rev-parse --show-toplevel) || return 0
+    check="$top/scripts/check-hygiene.py"
+    [[ -f "$check" ]] && command -v python3 >/dev/null 2>&1 || return 0
+    while read -r local_ref local_sha remote_ref remote_sha; do
+        [[ -z "$local_sha" || "$local_sha" =~ ^0+$ ]] && continue
+        commit=$(git rev-parse --verify --quiet "${local_sha}^{commit}") || continue
+        if [[ ! "$remote_sha" =~ ^0+$ ]] && git cat-file -e "${remote_sha}^{commit}" 2>/dev/null; then
+            range="$remote_sha..$commit"
+        elif [[ -n "$remote_name" ]] && git remote get-url "$remote_name" >/dev/null 2>&1; then
+            range="$commit --not --remotes=$remote_name"
+        else
+            continue
+        fi
+        if ! python3 "$check" --messages "$range" >/dev/null || ! python3 "$check" >/dev/null; then
+            echo "" >&2
+            echo "REFUSING to push $local_ref to $remote_name (above). Reword it first." >&2
+            return 1
+        fi
+    done <<< "$updates"
+}
+
+scan_secrets && check_hygiene
