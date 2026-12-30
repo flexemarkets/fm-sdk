@@ -10,8 +10,8 @@ authors:
     affiliation: "Ad Hoc Markets"
   - name: "Ad Hoc Markets LLC"
     website: "https://adhocmarkets.com"
-version: "0.31.0"
-date-released: "2026-12-28"
+version: "0.32.0"
+date-released: "2026-12-30"
 url: "https://flexemarkets.com"
 repository-code: "https://github.com/flexemarkets/fm-sdk"
 license: MIT
