@@ -6,6 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
+| [0.32](#032-from-031x) | no change for a robot or a client; for a study, fm-spi 0.0.23 (contract 0.10) adds `StudyProvider.draw`, for a draw made in front of the room, and a carry's line for each participant; the contract's minor has two digits; the `ssw-sequestered-dividends` view reads two more state fields; Java record patterns over `Carry` break |
 | [0.31](#031-from-030x) | additive: replication packages (fm-server 4.76), the public reads papers cite: `replicationPackages()` and `replicationPackage(slug)`; Java implementers of `Reading` inherit defaults that refuse; credit lines (fm-server 4.79): `Holding.creditLine()` and `Assets.creditLimit`; Java record patterns over `Holding` and `Assets` break |
 | [0.30](#030-from-029x) | additive: LMSR outcome groups (fm-server 4.64): `Market.lmsrGroup`, a market's `outcomes`, and a group in `createLmsrMarket`; a required field on TypeScript's `Market`; Java record patterns over `Market` break; study contract 0.9: a study's LMSR markets may be one event's outcomes (`MarketSpec.asLmsr(depth, levels, group)`), and Java record patterns over `MarketSpec` break; hidden and iceberg orders: a market's `hiddenOrders` and a limit order's `displayUnits`; required fields on TypeScript's `Order`; Java record patterns over `Order` break; Java implementers of `Writing` inherit a default that refuses display units; a robot parameter's `choices` (fm-server 4.61): a required field on TypeScript's `RobotParameter`, and Java record patterns over it break; Java: a kept sign-in may act as another account (`connectKept` with an account and the administrator's password) |
 | [0.29](#029-from-028x) | additive, Java: a robot manifest parameter may declare `choices`, which `CliBuilder` holds every value to; Java record patterns over `ParameterSpec` break; TypeScript and Python take a host's logger at connect; LMSR markets, their curve read and streamed; a required field pair on TypeScript's `Market`; Java record patterns over `Market` break; a superseded route is warned of once; a robot parameter's range may have no starting value (fm-server 4.61); fm-spi 0.0.21: a parameter's `unit` is checked (`price`, `price-width`), and study contract 0.7 adds `shape`, `fills` and `caveat`; contract 0.8: a study's market may trade with a house (`MarketSpec.asLmsr`), and Java record patterns over `MarketSpec` break |
@@ -39,6 +40,28 @@ moving to, oldest first: from the bottom up.
 | [0.1](#01-from-00x) | Migrating a codebase from 0.0.x to 0.1.x, in all three languages |
 
 ---
+
+## 0.32: from 0.31.x
+
+Study contract 0.10 (fm-spi 0.0.23): a draw made in front of the room.
+
+- **A study that draws:** `StudyProvider.draw` says what the urn holds, and
+  `Draws.made` is the result when the draw was made in the room. Both are
+  optional: a study without `draw` goes on drawing from the run's seed.
+- **A carry:** `Carry.withLines` gives each participant one line about the
+  period, such as what a dividend paid them. The constructors of the old arity
+  remain, so code that builds a `Carry` compiles as before; a record pattern
+  over it does not, and must name `lines`.
+- **The contract's version:** 0.10 comes after 0.9. Code that compares
+  `STUDY_SPI_VERSION` as text puts it before 0.2; compare the minor as a number.
+
+A study view that shows more.
+
+- **Java study views:** `ssw-sequestered-dividends` also shows the last dividend
+  paid on a unit, once one has been. It reads two more fields of a participant's
+  private state, `last_dividend` in cents and `dividends_paid`, how many have
+  been paid; a study that uploads only `dividends` with this view gets a panel
+  marked failed. A marketplace made with the earlier view ignores the two.
 
 ## 0.31: from 0.30.x
 

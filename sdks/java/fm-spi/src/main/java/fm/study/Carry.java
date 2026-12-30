@@ -1,5 +1,7 @@
 package fm.study;
 
+import java.util.Map;
+
 /**
  * What {@link StudyProvider#carry} produces when a period closes: what the
  * next period is staged with, what the study keeps for the periods after,
@@ -25,14 +27,21 @@ package fm.study;
  * period closes: "Period 3 paid 0.28 a unit". Null when the study says
  * nothing (contract 0.6); {@link #withEvent} adds one to any carry.
  *
+ * <p>{@code lines} say what the period did for each participant, by their id:
+ * "You held 3 units: $0.75". Only the study can say it, since a change in cash
+ * is not always what the period paid. A host shows a participant their own and
+ * nobody else's. Empty when the study says nothing (contract 0.10);
+ * {@link #withLines} adds them to any carry.
+ *
  * @param holdings the holdings CSV to stage for the next period; null when
  *                 {@code next} is {@link Next#SETTLE}
  * @param state    the private-state CSV to stage, or null when there is none
  * @param carried  the study's state after this period, or null for none
  * @param next     what follows the period this carry stages
  * @param event    what the room is told of the period just closed, or null
+ * @param lines    what each participant is told of it, by their id; empty for nothing
  */
-public record Carry(String holdings, String state, String carried, Next next, String event) {
+public record Carry(String holdings, String state, String carried, Next next, String event, Map<Long, String> lines) {
 
     /** What comes after a carry. */
     public enum Next {
@@ -48,6 +57,7 @@ public record Carry(String holdings, String state, String carried, Next next, St
     public Carry {
         next = next == null ? Next.PERIOD : next;
         event = event == null || event.isBlank() ? null : event;
+        lines = lines == null ? Map.of() : Map.copyOf(lines);
         if (next == Next.SETTLE) {
             if (holdings != null || state != null) {
                 throw new IllegalArgumentException("a carry that settles stages nothing");
@@ -55,6 +65,19 @@ public record Carry(String holdings, String state, String carried, Next next, St
         } else if (holdings == null || holdings.isBlank()) {
             throw new IllegalArgumentException("a carry needs the next period's holdings");
         }
+    }
+
+    /**
+     * A carry that tells nobody anything of their own: contract 0.6's.
+     *
+     * @param holdings the holdings CSV to stage for the next period
+     * @param state    the private-state CSV to stage, or null when there is none
+     * @param carried  the study's state after this period, or null for none
+     * @param next     what follows the period this carry stages
+     * @param event    what the room is told of the period just closed, or null
+     */
+    public Carry(String holdings, String state, String carried, Next next, String event) {
+        this(holdings, state, carried, next, event, Map.of());
     }
 
     /**
@@ -113,6 +136,16 @@ public record Carry(String holdings, String state, String carried, Next next, St
      * @return the same carry with {@code line} as its event
      */
     public Carry withEvent(String line) {
-        return new Carry(holdings, state, carried, next, line);
+        return new Carry(holdings, state, carried, next, line, lines);
+    }
+
+    /**
+     * This carry, telling each participant what the period just closed did for them.
+     *
+     * @param own "You held 3 units: $0.75", by the participant's id
+     * @return the same carry with {@code own} as its lines
+     */
+    public Carry withLines(Map<Long, String> own) {
+        return new Carry(holdings, state, carried, next, event, own);
     }
 }

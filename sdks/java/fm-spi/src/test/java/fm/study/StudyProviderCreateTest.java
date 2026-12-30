@@ -113,6 +113,11 @@ class StudyProviderCreateTest {
     @Test
     void theContractIsAtLeastSeven() {
         assertThat(new Periods().studySpiVersion()).isEqualTo(StudyProvider.STUDY_SPI_VERSION)
-            .isGreaterThanOrEqualTo("0.7");
+            .satisfies(version -> assertThat(minor(version)).isGreaterThanOrEqualTo(minor("0.7")));
+    }
+
+    /** The contract's minor, as a number: 0.10 is after 0.9. */
+    private static int minor(String version) {
+        return Integer.parseInt(version.split("\\.")[1]);
     }
 }

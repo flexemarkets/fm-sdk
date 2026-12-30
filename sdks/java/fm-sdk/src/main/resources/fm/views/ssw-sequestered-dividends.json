@@ -5,9 +5,21 @@
       {
         "panel": "score",
         "opts": {
-          "label": "Dividends earned — paid at the end",
           "format": "cents",
-          "expr": "me.dividends"
+          "as": "rows",
+          "fields": [
+            {
+              "id": "last",
+              "label": "Last dividend, per unit",
+              "expr": "if(me.dividends_paid > 0, me.last_dividend, \"\")",
+              "optional": true
+            },
+            {
+              "id": "total",
+              "label": "Dividends earned — paid at the end",
+              "expr": "me.dividends"
+            }
+          ]
         }
       }
     ],
@@ -21,7 +33,9 @@
   "state": {
     "version": 1,
     "private": {
-      "dividends": { "type": "number", "unit": "cents" }
+      "dividends":      { "type": "number", "unit": "cents" },
+      "last_dividend":  { "type": "number", "unit": "cents" },
+      "dividends_paid": { "type": "number" }
     }
   }
 }

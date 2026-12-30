@@ -74,7 +74,7 @@ class StudyFactsTest {
 
     @Test
     void theContractIsAtLeastSixAndAProviderSaysSo() {
-        assertThat(StudyProvider.STUDY_SPI_VERSION).isGreaterThanOrEqualTo("0.6");
+        assertThat(StudyProvider.STUDY_SPI_VERSION).satisfies(version -> assertThat(minor(version)).isGreaterThanOrEqualTo(minor("0.6")));
         assertThat(new Quiet().studySpiVersion()).isEqualTo(StudyProvider.STUDY_SPI_VERSION);
     }
 
@@ -105,5 +105,10 @@ class StudyFactsTest {
     @Test
     void aBuilderGivenNothingBuildsWhatNoneSays() {
         assertThat(StudyFacts.builder().build()).isEqualTo(StudyFacts.NONE);
+    }
+
+    /** The contract's minor, as a number: 0.10 is after 0.9. */
+    private static int minor(String version) {
+        return Integer.parseInt(version.split("\\.")[1]);
     }
 }

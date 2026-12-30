@@ -53,7 +53,7 @@ class StudyProviderRobotsTest {
 
     @Test
     void theContractIsAtLeastFive() {
-        assertThat(new Planned().studySpiVersion()).isEqualTo(StudyProvider.STUDY_SPI_VERSION).isGreaterThanOrEqualTo("0.5");
+        assertThat(new Planned().studySpiVersion()).isEqualTo(StudyProvider.STUDY_SPI_VERSION).satisfies(version -> assertThat(minor(version)).isGreaterThanOrEqualTo(minor("0.5")));
     }
 
     @Test
@@ -105,5 +105,10 @@ class StudyProviderRobotsTest {
         assertThat(close.isRobot(null)).isFalse();
         assertThat(new Close(List.of(), null).robots()).isEmpty();
         assertThat(new Close(List.of(), List.of(), null).robots()).isEmpty();
+    }
+
+    /** The contract's minor, as a number: 0.10 is after 0.9. */
+    private static int minor(String version) {
+        return Integer.parseInt(version.split("\\.")[1]);
     }
 }

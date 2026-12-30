@@ -57,6 +57,11 @@ class StudyProviderPeriodsTest {
 
     @Test
     void theContractIsAtLeastZeroPointFive() {
-        assertThat(new Planned().studySpiVersion()).isEqualTo(StudyProvider.STUDY_SPI_VERSION).isGreaterThanOrEqualTo("0.5");
+        assertThat(new Planned().studySpiVersion()).isEqualTo(StudyProvider.STUDY_SPI_VERSION).satisfies(version -> assertThat(minor(version)).isGreaterThanOrEqualTo(minor("0.5")));
+    }
+
+    /** The contract's minor, as a number: 0.10 is after 0.9. */
+    private static int minor(String version) {
+        return Integer.parseInt(version.split("\\.")[1]);
     }
 }

@@ -116,6 +116,7 @@ session's orders. It returns a `Carry`:
 | `carried` | text of your own, handed to the next `carry` and to `settle` |
 | `next` | whether the run goes on |
 | `event` | one line for the participants, such as the dividend paid, or null |
+| `lines` | one line for each participant, by their id: what the period paid them |
 
 `next` can end the run before the plan does:
 
@@ -186,6 +187,36 @@ what the preview showed.
 From your own command line, put a seed in the parameters under `Draws.SEED`.
 Without one, each call draws afresh.
 
+### Drawing in front of the room
+
+An instructor may want to make a draw in the room, from an urn. Override `draw` to
+say what is in it, and ask `Draws.made` before you draw:
+
+```java
+@Override
+public Optional<Draw> draw(Map<String, String> parameters, Rotation rotation, Close close, String carried) {
+    int period = rotation.index();
+    if (Draws.made(parameters, "dividend", period).isPresent()) {
+        return Optional.empty();
+    }
+    return Optional.of(new Draw("dividend", "the dividend for period " + period,
+            List.of(new Draw.Ball("0", "$0.00", 1), new Draw.Ball("25", "$0.25", 1)),
+            Long.toString(dividend(parameters, period))));
+}
+
+private long dividend(Map<String, String> parameters, int period) {
+    return Draws.made(parameters, "dividend", period).map(Long::parseLong)
+            .orElseGet(() -> Draws.of(parameters, "dividend", period).nextBoolean() ? 25L : 0L);
+}
+```
+
+The host asks for the draw before it calls `carry` or `settle`, and asks again until
+you answer with none. If the instructor draws, the host shows the urn and passes
+you their result. Otherwise it uses `drawn`, the value the seed gives. It keeps every
+result, so a run can be repeated even when its draws were made by hand.
+
+A study without `draw` draws from the seed, and its instructor is offered nothing.
+
 ## What the host's pages show
 
 All of these have defaults.
@@ -219,3 +250,4 @@ has a default.
 | 0.7 | 0.0.21 | `shape`, `fills`, `caveat` |
 | 0.8 | 0.0.21 | markets with a house |
 | 0.9 | 0.0.22 | outcomes priced together |
+| 0.10 | 0.0.23 | `draw`, for a draw made in the room; a carry's line for each participant |

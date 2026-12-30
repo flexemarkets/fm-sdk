@@ -8,7 +8,7 @@
   {
     "id": "ssw-sequestered-dividends",
     "label": "SSW — dividends earned, paid at the end",
-    "description": "The usual trading panels, and under them the dividends a participant has earned so far, held back until the last period, and the private state they read: a participant's dividends, in cents.",
+    "description": "The usual trading panels, and under them the last dividend paid on a unit and the dividends a participant has earned so far, held back until the last period, and the private state they read: dividends and last_dividend, in cents, and dividends_paid, how many have been paid.",
     "resource": "ssw-sequestered-dividends.json"
   }
 ]
