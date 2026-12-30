@@ -79,4 +79,19 @@ class StudyViewsTest {
         assertThat(bottom.valueStream().map(p -> p.path("opts").path("expr").asString()))
                 .contains("me.valuations");
     }
+
+    /**
+     * The last dividend is guarded by how many have been paid: before the
+     * first there is none, and a row that says nothing is hidden, where one
+     * that cannot be read would mark the whole panel failed. The running
+     * total comes last, which is the row a panel sets off as its total.
+     */
+    @Test
+    void sequesteredDividendsShowTheLastOneOnlyOnceOneIsPaid() {
+        var fields = JsonMapper.builder().build().readTree(StudyViews.of("ssw-sequestered-dividends").orElseThrow().render("STK"))
+                .path("slots").path("sidebar-bottom").get(0).path("opts").path("fields");
+        assertThat(fields.valueStream().map(f -> f.path("expr").asString())).containsExactly(
+                "if(me.dividends_paid > 0, me.last_dividend, \"\")", "me.dividends");
+        assertThat(fields.get(0).path("optional").asBoolean()).isTrue();
+    }
 }
