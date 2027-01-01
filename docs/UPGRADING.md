@@ -6,6 +6,7 @@ moving to, oldest first: from the bottom up.
 
 | Version | Covers |
 |---------|--------|
+| [0.33](#033-from-032x) | no change for a robot or a client; for a study, fm-spi 0.0.24 (contract 0.11) adds `Settlement.state`, what participants' panels show once everyone is paid; Java record patterns over `Settlement` break |
 | [0.32](#032-from-031x) | no change for a robot or a client; for a study, fm-spi 0.0.23 (contract 0.10) adds `StudyProvider.draw`, for a draw made in front of the room, and a carry's line for each participant; the contract's minor has two digits; the `ssw-sequestered-dividends` view reads two more state fields; Java record patterns over `Carry` break |
 | [0.31](#031-from-030x) | additive: replication packages (fm-server 4.76), the public reads papers cite: `replicationPackages()` and `replicationPackage(slug)`; Java implementers of `Reading` inherit defaults that refuse; credit lines (fm-server 4.79): `Holding.creditLine()` and `Assets.creditLimit`; Java record patterns over `Holding` and `Assets` break |
 | [0.30](#030-from-029x) | additive: LMSR outcome groups (fm-server 4.64): `Market.lmsrGroup`, a market's `outcomes`, and a group in `createLmsrMarket`; a required field on TypeScript's `Market`; Java record patterns over `Market` break; study contract 0.9: a study's LMSR markets may be one event's outcomes (`MarketSpec.asLmsr(depth, levels, group)`), and Java record patterns over `MarketSpec` break; hidden and iceberg orders: a market's `hiddenOrders` and a limit order's `displayUnits`; required fields on TypeScript's `Order`; Java record patterns over `Order` break; Java implementers of `Writing` inherit a default that refuses display units; a robot parameter's `choices` (fm-server 4.61): a required field on TypeScript's `RobotParameter`, and Java record patterns over it break; Java: a kept sign-in may act as another account (`connectKept` with an account and the administrator's password) |
@@ -40,6 +41,21 @@ moving to, oldest first: from the bottom up.
 | [0.1](#01-from-00x) | Migrating a codebase from 0.0.x to 0.1.x, in all three languages |
 
 ---
+
+## 0.33: from 0.32.x
+
+Study contract 0.11 (fm-spi 0.0.24): panels that keep their values after the
+last settlement.
+
+- **A study with a view of private state:** `Settlement.withState` gives the
+  values its panels show once everyone has been paid, in the same CSV that a
+  rotation's `state` uses. It is optional: without it, those panels are empty
+  after the last settlement, as before.
+- **Record patterns** over `Settlement` break, and must name `state`. The
+  constructors of the old arity remain, so code that builds a `Settlement`
+  compiles as before.
+- **Hosts:** a host refuses a study whose contract minor is newer than its own,
+  so the host must speak 0.11 before it runs a study built on fm-spi 0.0.24.
 
 ## 0.32: from 0.31.x
 

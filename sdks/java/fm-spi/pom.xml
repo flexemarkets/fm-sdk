@@ -27,7 +27,7 @@
         Set with `make set-spi-version V=x.y.z`. `make set-version` moves the
         parent reference below but leaves this alone.
     -->
-    <version>0.0.23</version><!-- spi-version -->
+    <version>0.0.24</version><!-- spi-version -->
 
     <packaging>jar</packaging>
 

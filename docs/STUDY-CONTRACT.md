@@ -148,6 +148,11 @@ report.
 A `Payoff` can carry `lines` that explain it to the participant who earned it. A
 `Settlement` can carry `reveal`, lines about what was hidden during the run.
 
+If a view shows participants something from their private state, such as a running
+total, give the final values with `withState`. It takes the same CSV that a
+rotation's `state` does. The host uses it when it settles the last rotation in a
+marketplace. Without it, those panels are empty once everyone has been paid.
+
 A study with nothing to settle leaves the default.
 
 If the manager must enter or confirm a number first, such as a dividend rolled in
@@ -251,3 +256,4 @@ has a default.
 | 0.8 | 0.0.21 | markets with a house |
 | 0.9 | 0.0.22 | outcomes priced together |
 | 0.10 | 0.0.23 | `draw`, for a draw made in the room; a carry's line for each participant |
+| 0.11 | 0.0.24 | `Settlement.state`, what the panels show once everyone is paid |
