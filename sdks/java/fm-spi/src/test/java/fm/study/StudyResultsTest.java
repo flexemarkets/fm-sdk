@@ -49,6 +49,16 @@ class StudyResultsTest {
     }
 
     @Test
+    void aSettlementMaySayWhatThePanelsReadOnceEveryoneIsPaid() {
+        Settlement quiet = new Settlement(List.of(), List.of(), List.of(), List.of("Period 3 paid 0.28 a unit."));
+
+        assertThat(quiet.state()).as("contract 0.6's").isNull();
+        assertThat(quiet.withState("email,dividends\na@dev,75\n").state()).isEqualTo("email,dividends\na@dev,75\n");
+        assertThat(quiet.withState("email,dividends\na@dev,75\n").reveal()).isEqualTo(quiet.reveal());
+        assertThat(quiet.withState(" ").state()).as("blank is none").isNull();
+    }
+
+    @Test
     void aCarryTellsTheRoomWhatItsPeriodDid_whicheverWayItWasMade() {
         Carry period = new Carry("h", null, "c").withEvent("Period 3 paid 0.28 a unit");
         Carry last = Carry.last("h", null, "c").withEvent("Period 4 paid nothing");

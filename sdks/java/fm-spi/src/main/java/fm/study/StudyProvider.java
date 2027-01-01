@@ -85,7 +85,7 @@ public interface StudyProvider {
      * The contract's major.minor. A host rejects a provider whose major differs
      * from its own, or whose minor is newer.
      */
-    String STUDY_SPI_VERSION = "0.10";
+    String STUDY_SPI_VERSION = "0.11";
 
     /**
      * The study's id, as its page and its command line name it.

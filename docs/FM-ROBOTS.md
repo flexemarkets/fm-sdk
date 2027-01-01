@@ -12,7 +12,7 @@ You do not need this to write a robot you run yourself. For that, start with
 <dependency>
     <groupId>com.flexemarkets</groupId>
     <artifactId>fm-spi</artifactId>
-    <version>0.0.23</version><!-- fm-readme-spi-version -->
+    <version>0.0.24</version><!-- fm-readme-spi-version -->
 </dependency>
 ```
 
