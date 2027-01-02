@@ -66,6 +66,7 @@ from .types import (
     Approval,
     CallIndicative,
     MarketCurve,
+    MarketPhase,
     Rung,
     CurrentSession,
     ClientConnection,
@@ -314,6 +315,9 @@ def _parse_market(data: dict[str, Any]) -> Market:
         call_rationing=data.get("callRationing") or Market.RATIONING_TIME,
         allocation_rule=data.get("allocationRule") or Market.ALLOCATION_TIME,
         hidden_orders=data.get("hiddenOrders") is True,
+        posting_seconds=data.get("postingSeconds"),
+        shopping_seconds=data.get("shoppingSeconds"),
+        turn_seconds=data.get("turnSeconds"),
         **_lmsr_settings(data),
     )
 
@@ -366,6 +370,25 @@ def _parse_market_curve(data: dict[str, Any]) -> MarketCurve:
         price=data.get("price", 0),
         asks=rungs(data.get("asks")),
         bids=rungs(data.get("bids")),
+        seq=data.get("seq", 0),
+        at=_timestamp(data.get("at")),
+    )
+
+
+@_reads_an_answer
+def _parse_market_phase(data: dict[str, Any]) -> MarketPhase:
+    return MarketPhase(
+        marketplace_id=data.get("marketplaceId", 0),
+        market_id=data.get("marketId", 0),
+        session_id=data.get("sessionId", 0),
+        round=data.get("round", 0),
+        phase=data.get("phase", ""),
+        running=data.get("running") is True,
+        remaining_ms=data.get("remainingMs"),
+        turn=data.get("turn"),
+        turns=data.get("turns", 0),
+        turn_remaining_ms=data.get("turnRemainingMs"),
+        your_turn=data.get("yourTurn"),
         seq=data.get("seq", 0),
         at=_timestamp(data.get("at")),
     )
@@ -1784,6 +1807,36 @@ class Flexemarkets:
         """
         url = _marketplace(self._endpoint, marketplace_id) + f"/markets/{market_id}/curve"
         return _parse_market_curve(_json(self._get(url)))
+
+    def market_phase(self, marketplace_id: int, market_id: int) -> MarketPhase:
+        """Where a posted market is in its round, with the reader's own place in
+        the shoppers' order, read on subscribe and when shopping begins. The
+        stream then delivers each change as a :class:`MarketPhase`; apply those
+        with a higher ``seq`` for the same session.
+
+        Only for a market that :meth:`Market.is_posted`; the server refuses any
+        other market, or a marketplace with no session.
+        """
+        return _parse_market_phase(_json(self._get(self._phase(marketplace_id, market_id))))
+
+    def move_phase(self, marketplace_id: int, market_id: int, phase: str) -> MarketPhase:
+        """Move a posted market on, as a manager: ``MarketPhase.SHOPPING`` ends
+        posting and shows everyone the posts, ``MarketPhase.POSTING`` cancels
+        what is left of them and begins the next round. For a market whose times
+        are not set, or sooner than they say.
+
+        Only while a session is open, and only to the other phase; the server
+        refuses a step already taken.
+        """
+        return _parse_market_phase(_json(self._put(self._phase(marketplace_id, market_id), {"phase": phase})))
+
+    def pass_turn(self, marketplace_id: int, market_id: int) -> MarketPhase:
+        """End your turn in a posted market before its time is up, so the next
+        shopper can begin. The server refuses it when the turn is not yours."""
+        return _parse_market_phase(_json(self._post(self._phase(marketplace_id, market_id) + "/pass", {})))
+
+    def _phase(self, marketplace_id: int, market_id: int) -> str:
+        return _marketplace(self._endpoint, marketplace_id) + f"/markets/{market_id}/phase"
 
     def create_market(
         self,

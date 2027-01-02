@@ -85,6 +85,15 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  *                       may name {@code displayUnits}, the units the book shows
  *                       of it at a time. False when the server does not say,
  *                       as no market took them before
+ * @param postingSeconds for a {@link #isPosted posted} market, how long posting
+ *                       lasts; null when the manager ends it,
+ *                       and for any other market
+ * @param shoppingSeconds for a posted market, how long shopping lasts, then the
+ *                       next round begins; null when the manager begins it, and
+ *                       for any other market
+ * @param turnSeconds    for a posted market, how long each shopper has alone, in
+ *                       a random order; null when everyone shops at once, and
+ *                       for any other market
  */
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -112,7 +121,10 @@ public record Market(
     Integer lmsrLevels,
     Integer lmsrGroup,
     String allocationRule,
-    boolean hiddenOrders) {
+    boolean hiddenOrders,
+    Integer postingSeconds,
+    Integer shoppingSeconds,
+    Integer turnSeconds) {
 
     /** The market trades continuously: an order trades when it crosses. */
     public static final String MECHANISM_CONTINUOUS = "CONTINUOUS";
@@ -128,6 +140,16 @@ public record Market(
      * book would be.
      */
     public static final String MECHANISM_LMSR = "LMSR";
+
+    /**
+     * The market runs in rounds: sellers post a price each,
+     * unseen; the posts are shown together and stand; buyers take them.
+     * {@link MarketPhase} says where a round is.
+     */
+    public static final String MECHANISM_POSTED_OFFER = "POSTED_OFFER";
+
+    /** As {@link #MECHANISM_POSTED_OFFER}, with the sides swapped: buyers post, and sellers sell to them. */
+    public static final String MECHANISM_POSTED_BID = "POSTED_BID";
 
     /** A call market's book shows nothing of others' orders until a call trades them. */
     public static final String CALL_BOOK_SEALED = "SEALED";
@@ -470,6 +492,48 @@ public record Market(
     }
 
     /**
+     * A market before posted offers: it has no posting,
+     * shopping or turn times. Kept so code built against it still compiles.
+     *
+     * @param id                  the market's id
+     * @param marketplaceId       the marketplace it belongs to
+     * @param name                its name
+     * @param description         its description
+     * @param symbol              its symbol
+     * @param privateMarket       whether it is hidden from ordinary participants
+     * @param priceMinimum        the lowest legal price
+     * @param priceMaximum        the highest legal price
+     * @param priceTick           the price step
+     * @param unitMinimum         the smallest legal size
+     * @param unitMaximum         the largest legal size
+     * @param unitTick            the size step
+     * @param mechanism           how it trades; continuous when null
+     * @param callIntervalSeconds for a call market, the seconds between calls
+     * @param callCarry           for a call market, whether what a call leaves
+     *                            unfilled waits for the next one; true when null
+     * @param priceDecimals       the decimal places a price carries; 2 when null
+     * @param unitDecimals        the decimal places units carry; 0 when null
+     * @param callBook            for a call market, sealed or indicative; sealed when null
+     * @param callRationing       for a call market, who trades at the margin; time when null
+     * @param lmsrDepth           for an LMSR market, b in units; 20 when null
+     * @param lmsrLevels          for an LMSR market, the curve's prices shown each way; 5 when null
+     * @param lmsrGroup           for an LMSR market, its outcome group; none when null
+     * @param allocationRule      for a continuous market, who at one price fills first; time when null
+     * @param hiddenOrders        for a continuous market, whether it takes hidden and iceberg orders
+     */
+    public Market(long id, long marketplaceId, String name, String description, String symbol,
+            boolean privateMarket, long priceMinimum, long priceMaximum, long priceTick,
+            long unitMinimum, long unitMaximum, long unitTick, String mechanism,
+            Integer callIntervalSeconds, Boolean callCarry, Integer priceDecimals, Integer unitDecimals,
+            String callBook, String callRationing, Integer lmsrDepth, Integer lmsrLevels, Integer lmsrGroup,
+            String allocationRule, boolean hiddenOrders) {
+        this(id, marketplaceId, name, description, symbol, privateMarket, priceMinimum, priceMaximum, priceTick,
+                unitMinimum, unitMaximum, unitTick, mechanism, callIntervalSeconds, callCarry, priceDecimals,
+                unitDecimals, callBook, callRationing, lmsrDepth, lmsrLevels, lmsrGroup, allocationRule, hiddenOrders,
+                null, null, null);
+    }
+
+    /**
      * Whether this is a call auction, where a crossing order rests until a
      * call rather than trading, and a participant sees only their own resting
      * orders.
@@ -491,6 +555,18 @@ public record Market(
     @JsonIgnore
     public boolean showsIndicative() {
         return isCall() && CALL_BOOK_INDICATIVE.equals(callBook);
+    }
+
+    /**
+     * Whether this market runs in rounds of posting and shopping, a posted
+     * offer or a posted bid: {@link fm.role.Reading#marketPhase} reads where it
+     * is, and the stream delivers each change as a {@link MarketPhase}.
+     *
+     * @return true for a posted offer or posted bid market
+     */
+    @JsonIgnore
+    public boolean isPosted() {
+        return MECHANISM_POSTED_OFFER.equals(mechanism) || MECHANISM_POSTED_BID.equals(mechanism);
     }
 
     /**

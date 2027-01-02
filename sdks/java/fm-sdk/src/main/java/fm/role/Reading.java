@@ -8,6 +8,7 @@ import fm.Snapshot;
 import fm.model.Allotment;
 import fm.model.CallIndicative;
 import fm.model.MarketCurve;
+import fm.model.MarketPhase;
 import fm.model.ClientConnection;
 import fm.model.CurrentSession;
 import fm.model.Holding;
@@ -222,6 +223,27 @@ public interface Reading {
      */
     default MarketCurve curve(long marketplaceId, long marketId) {
         throw new UnsupportedOperationException(getClass().getName() + " does not read LMSR curves");
+    }
+
+    /**
+     * Where a posted market is in its round, with the reader's own place in
+     * the shoppers' order, read on subscribe and when shopping begins. The
+     * stream then delivers each change as a {@link MarketPhase}; apply those
+     * with a higher {@code seq} for the same session.
+     *
+     * <p>Only for a market that {@link Market#isPosted() is posted}; the server
+     * refuses any other market, or a marketplace with no session.
+     *
+     * <p>A default so that an implementation written before posted markets
+     * still compiles; the SDK's own client overrides it.
+     *
+     * @param marketplaceId the marketplace
+     * @param marketId      the posted market
+     * @return where the market is now
+     * @throws UnsupportedOperationException from an implementation that does not override it
+     */
+    default MarketPhase marketPhase(long marketplaceId, long marketId) {
+        throw new UnsupportedOperationException(getClass().getName() + " does not read posted markets");
     }
 
     /**

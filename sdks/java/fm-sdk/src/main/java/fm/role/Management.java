@@ -4,6 +4,7 @@ import fm.Page;
 import fm.model.Holding;
 import fm.model.ParticipantState;
 import fm.model.MarketCall;
+import fm.model.MarketPhase;
 import fm.model.Marketplace;
 import fm.model.RobotParameterConfig;
 import fm.model.RobotParameterControl;
@@ -233,6 +234,28 @@ public interface Management {
      */
     default List<MarketCall> clearAll(long marketplaceId) {
         throw new UnsupportedOperationException(getClass().getSimpleName() + " cannot clear all");
+    }
+
+    /**
+     * Move a posted market on: {@link MarketPhase#SHOPPING} ends posting and
+     * shows everyone the posts, {@link MarketPhase#POSTING} cancels what is
+     * left of them and begins the next round. For a market whose times are not
+     * set, or sooner than they say.
+     *
+     * <p>Only while a session is open, and only to the other phase; the server
+     * refuses a step already taken.
+     *
+     * <p>A default so that an implementation written before posted markets
+     * still compiles; the SDK's own client overrides it.
+     *
+     * @param marketplaceId the marketplace
+     * @param marketId      the posted market
+     * @param phase         the phase to begin
+     * @return where the market is now
+     * @throws UnsupportedOperationException from an implementation that does not override it
+     */
+    default MarketPhase movePhase(long marketplaceId, long marketId, String phase) {
+        throw new UnsupportedOperationException(getClass().getSimpleName() + " cannot move a posted market on");
     }
 
     /**

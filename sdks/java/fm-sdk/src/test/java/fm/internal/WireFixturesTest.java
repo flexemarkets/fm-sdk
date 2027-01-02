@@ -67,6 +67,7 @@ class WireFixturesTest {
             Map.entry("CallIndicative", fm.model.CallIndicative.class),
             Map.entry("ReplicationPackage", fm.model.ReplicationPackage.class),
             Map.entry("MarketCurve", fm.model.MarketCurve.class),
+            Map.entry("MarketPhase", fm.model.MarketPhase.class),
             Map.entry("CurrentSession", fm.model.CurrentSession.class),
             Map.entry("Marketplace", fm.model.Marketplace.class),
             Map.entry("ClientConnection", fm.model.ClientConnection.class),

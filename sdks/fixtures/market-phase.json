@@ -1,0 +1,39 @@
+{
+  "type": "MarketPhase",
+  "why": "Where a posted market is in its round. Without turn and yourTurn a robot cannot tell when it may shop, and sends orders the server refuses; without seq a client cannot tell a stale phase from a new one, since two pushes can arrive out of order.",
+  "source": {
+    "constructed": "fm-server's MarketPhase record as GET /marketplaces/{id}/markets/{marketId}/phase sends it to a shopper, on the posted-offer branch; no released server sends it yet to capture from."
+  },
+  "payload": {
+    "marketplaceId": 1,
+    "marketId": 15,
+    "sessionId": 77,
+    "round": 2,
+    "phase": "SHOPPING",
+    "running": true,
+    "remainingMs": 45000,
+    "turn": 1,
+    "turns": 3,
+    "turnRemainingMs": 15000,
+    "yourTurn": 2,
+    "seq": 4,
+    "at": "2026-12-28T19:45:12.423276Z"
+  },
+  "expect": {
+    "marketplaceId": 1,
+    "marketId": 15,
+    "sessionId": 77,
+    "round": 2,
+    "phase": "SHOPPING",
+    "running": true,
+    "remainingMs": 45000,
+    "turn": 1,
+    "turns": 3,
+    "turnRemainingMs": 15000,
+    "yourTurn": 2,
+    "seq": 4,
+    "at": {
+      "epochMilli": 1798487112423
+    }
+  }
+}

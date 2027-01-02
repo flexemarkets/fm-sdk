@@ -485,6 +485,26 @@ class EventsSocketTest {
         assertThat(uncrossed.seq()).isEqualTo(10L);
     }
 
+    /** Where a posted market's round is arrives as sent: the turns, and no place of the reader's, which a frame cannot know. */
+    @Test
+    @Timeout(20)
+    void aPostedMarketsPhaseArrivesWithItsTurnsAndSeq() throws Exception {
+        connected();
+        _Connection socket = server.connection(0);
+
+        socket.send(message("MARKET-PHASE", null, "{\"marketplaceId\":7,\"marketId\":12,\"sessionId\":30,\"round\":2,\"phase\":\"SHOPPING\",\"running\":true,\"remainingMs\":null"
+                + ",\"turn\":1,\"turns\":3,\"turnRemainingMs\":15000,\"yourTurn\":null,\"seq\":4,\"at\":\"2026-12-28T19:45:12.423Z\"}"));
+
+        var phase = (fm.model.MarketPhase) next();
+        assertThat(phase.phase()).isEqualTo(fm.model.MarketPhase.SHOPPING);
+        assertThat(phase.turn()).isEqualTo(1);
+        assertThat(phase.turns()).isEqualTo(3);
+        assertThat(phase.turnRemainingMs()).isEqualTo(15_000L);
+        assertThat(phase.remainingMs()).isNull();
+        assertThat(phase.yourTurn()).isNull();
+        assertThat(phase.seq()).isEqualTo(4L);
+    }
+
     /** Where an LMSR market is on its curve arrives as sent, its rungs and seq kept. */
     @Test
     @Timeout(20)

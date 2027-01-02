@@ -9,7 +9,7 @@ import { STATUS_CODES } from "node:http";
 import WebSocket from "ws";
 import { toInstant } from "./timestamps.js";
 import { MARKET_RATIONING_TIME } from "./types.js";
-import type { CallIndicative, Holding, MarketCall, MarketCurve, Order, Rung, Session, Version } from "./types.js";
+import type { CallIndicative, Holding, MarketCall, MarketCurve, MarketPhase, Order, Rung, Session, Version } from "./types.js";
 
 const HEARTBEAT_MS = 30_000;
 
@@ -224,6 +224,7 @@ export type FmEvent =
   | MarketCall
   | CallIndicative
   | MarketCurve
+  | MarketPhase
   | OrderAccepted
   | OrderRejected
   | StreamDropped
@@ -313,6 +314,10 @@ export function parseEvent(
     // delivered as sent, so a caller keeps the highest seq it has seen.
     case "MARKET-CURVE":
       return parseMarketCurve(data as Record<string, unknown>);
+    // Where a posted market is in its round, at each change; delivered as
+    // sent, so a caller keeps the highest seq it has seen.
+    case "MARKET-PHASE":
+      return parseMarketPhase(data as Record<string, unknown>);
     default:
       return null;
   }
@@ -374,6 +379,24 @@ export function parseMarketCurve(data: Record<string, unknown>): MarketCurve {
     price: (data.price as number) ?? 0,
     asks: rungs(data.asks),
     bids: rungs(data.bids),
+    seq: (data.seq as number) ?? 0,
+    at: toInstant(data.at as string),
+  };
+}
+
+export function parseMarketPhase(data: Record<string, unknown>): MarketPhase {
+  return {
+    marketplaceId: (data.marketplaceId as number) ?? 0,
+    marketId: (data.marketId as number) ?? 0,
+    sessionId: (data.sessionId as number) ?? 0,
+    round: (data.round as number) ?? 0,
+    phase: (data.phase as string) ?? "",
+    running: data.running === true,
+    remainingMs: (data.remainingMs as number) ?? null,
+    turn: (data.turn as number) ?? null,
+    turns: (data.turns as number) ?? 0,
+    turnRemainingMs: (data.turnRemainingMs as number) ?? null,
+    yourTurn: (data.yourTurn as number) ?? null,
     seq: (data.seq as number) ?? 0,
     at: toInstant(data.at as string),
   };

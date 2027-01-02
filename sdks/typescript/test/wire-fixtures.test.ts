@@ -20,13 +20,13 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  parseAccount, parseConnection, parseHolding, parseMarket, parseMarketCall, parseCallIndicative, parseReplicationPackage, parseMarketCurve, parseCurrentSession, parseMarketplace,
+  parseAccount, parseConnection, parseHolding, parseMarket, parseMarketCall, parseCallIndicative, parseReplicationPackage, parseMarketCurve, parseMarketPhase, parseCurrentSession, parseMarketplace,
   parseOrder, parseParticipantState, parsePerson, parseSecurity, parseSession, parseToken,
   parseWidget,
   parseMarketplaceRobot,
   ordersOf,
 } from "../src/client.ts";
-import { parseCallIndicative as parseCallIndicativeOverWs, parseMarketCurve as parseMarketCurveOverWs, parseMarketCall as parseMarketCallOverWs, parseSession as parseSessionOverWs } from "../src/stomp.ts";
+import { parseCallIndicative as parseCallIndicativeOverWs, parseMarketCurve as parseMarketCurveOverWs, parseMarketPhase as parseMarketPhaseOverWs, parseMarketCall as parseMarketCallOverWs, parseSession as parseSessionOverWs } from "../src/stomp.ts";
 
 type Json = Record<string, unknown>;
 
@@ -47,6 +47,7 @@ const PARSERS: Record<string, [string, (data: Json) => unknown][]> = {
   CallIndicative: [["client", (d) => parseCallIndicative(d)], ["stomp", (d) => parseCallIndicativeOverWs(d)]],
   ReplicationPackage: [["client", (d) => parseReplicationPackage(d)]],
   MarketCurve: [["client", (d) => parseMarketCurve(d)], ["stomp", (d) => parseMarketCurveOverWs(d)]],
+  MarketPhase: [["client", (d) => parseMarketPhase(d)], ["stomp", (d) => parseMarketPhaseOverWs(d)]],
   CurrentSession: [["client", (d) => parseCurrentSession(d)]],
   Marketplace: [["client", (d) => parseMarketplace(d)]],
   ClientConnection: [["client", (d) => parseConnection(d)]],

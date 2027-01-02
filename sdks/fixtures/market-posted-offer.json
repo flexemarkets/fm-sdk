@@ -1,0 +1,32 @@
+{
+  "type": "Market",
+  "why": "A posted offer market with its times. Without it nothing reads the three from the wire, and an SDK that drops one cannot say how long a phase lasts; an absent one must read as none, the manager's to end.",
+  "source": {
+    "constructed": "the fields as fm-server's spec (Market) sends them on the posted-offer branch; no released server sends them yet to capture from."
+  },
+  "payload": {
+    "id": 15,
+    "marketplaceId": 3050,
+    "name": "Posted",
+    "symbol": "PST",
+    "privateMarket": false,
+    "priceMinimum": 0,
+    "priceMaximum": 1000,
+    "priceTick": 1,
+    "unitMinimum": 1,
+    "unitMaximum": 100,
+    "unitTick": 1,
+    "mechanism": "POSTED_OFFER",
+    "postingSeconds": 60,
+    "turnSeconds": 15
+  },
+  "expect": {
+    "id": 15,
+    "symbol": "PST",
+    "mechanism": "POSTED_OFFER",
+    "postingSeconds": 60,
+    "shoppingSeconds": null,
+    "turnSeconds": 15,
+    "hiddenOrders": false
+  }
+}

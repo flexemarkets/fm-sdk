@@ -2262,6 +2262,107 @@
       ]
     },
     {
+      "call": "marketPhase",
+      "args": {
+        "marketplaceId": 1,
+        "marketId": 15
+      },
+      "why": "Where a posted market's round is hangs off the market, as its curve does; it is also the one place a shopper learns their own turn.",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/v1/marketplaces/1/markets/15/phase",
+          "response": {
+            "status": 200,
+            "body": {
+              "marketplaceId": 1,
+              "marketId": 15,
+              "sessionId": 77,
+              "round": 2,
+              "phase": "SHOPPING",
+              "running": true,
+              "remainingMs": 45000,
+              "turn": 1,
+              "turns": 3,
+              "turnRemainingMs": 15000,
+              "yourTurn": 2,
+              "seq": 4,
+              "at": "2026-12-28T19:45:12.423276Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "call": "movePhase",
+      "args": {
+        "marketplaceId": 1,
+        "marketId": 15,
+        "phase": "POSTING"
+      },
+      "why": "A manager puts the market in the phase they name, so a second click names a phase it is already in and is refused, rather than ending the next one too.",
+      "requests": [
+        {
+          "method": "PUT",
+          "path": "/api/v1/marketplaces/1/markets/15/phase",
+          "body": {
+            "phase": "POSTING"
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "marketplaceId": 1,
+              "marketId": 15,
+              "sessionId": 77,
+              "round": 3,
+              "phase": "POSTING",
+              "running": true,
+              "remainingMs": 45000,
+              "turn": null,
+              "turns": 0,
+              "turnRemainingMs": null,
+              "yourTurn": null,
+              "seq": 5,
+              "at": "2026-12-28T19:45:12.423276Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "call": "passTurn",
+      "args": {
+        "marketplaceId": 1,
+        "marketId": 15
+      },
+      "why": "A shopper ends their own turn; the order they are in is the server's to know, so nothing names them.",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/v1/marketplaces/1/markets/15/phase/pass",
+          "body": {},
+          "response": {
+            "status": 200,
+            "body": {
+              "marketplaceId": 1,
+              "marketId": 15,
+              "sessionId": 77,
+              "round": 2,
+              "phase": "SHOPPING",
+              "running": true,
+              "remainingMs": 45000,
+              "turn": 2,
+              "turns": 3,
+              "turnRemainingMs": 15000,
+              "yourTurn": 1,
+              "seq": 5,
+              "at": "2026-12-28T19:45:12.423276Z"
+            }
+          }
+        }
+      ]
+    },
+    {
       "call": "calls",
       "args": {
         "marketplaceId": 1

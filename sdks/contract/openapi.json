@@ -209,6 +209,9 @@
           "canBuy" : {
             "type" : "boolean"
           },
+          "canQuote" : {
+            "type" : "boolean"
+          },
           "canSell" : {
             "type" : "boolean"
           },
@@ -219,6 +222,10 @@
           "createdDate" : {
             "format" : "date-time",
             "type" : "string"
+          },
+          "creditLimit" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "id" : {
             "format" : "int64",
@@ -260,7 +267,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "cash", "shortUnits", "units" ],
+        "required" : [ "cash", "creditLimit", "shortUnits", "units" ],
         "type" : "object"
       },
       "AdjustmentRequest" : {
@@ -268,10 +275,16 @@
           "canBuy" : {
             "type" : "boolean"
           },
+          "canQuote" : {
+            "type" : "boolean"
+          },
           "canSell" : {
             "type" : "boolean"
           },
           "cash" : {
+            "type" : "number"
+          },
+          "creditLimit" : {
             "type" : "number"
           },
           "marketId" : {
@@ -428,6 +441,10 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "creditLimit" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "grants" : {
             "items" : {
               "$ref" : "#/components/schemas/Grant"
@@ -446,7 +463,23 @@
             "type" : "string"
           }
         },
-        "required" : [ "cash" ],
+        "required" : [ "cash", "creditLimit" ],
+        "type" : "object"
+      },
+      "Ball" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "count" ],
         "type" : "object"
       },
       "Boot" : {
@@ -768,6 +801,59 @@
           }
         },
         "required" : [ "connectionCount", "hasAllotments", "hasConnections", "hasCounterpartyOrders", "hasMarketplaceData", "hasOrders", "orderCount" ],
+        "type" : "object"
+      },
+      "Deploy" : {
+        "properties" : {
+          "commit" : {
+            "type" : "string"
+          },
+          "firstStart" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lastStart" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "starts" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "starts" ],
+        "type" : "object"
+      },
+      "DeployRecord" : {
+        "properties" : {
+          "app" : {
+            "type" : "string"
+          },
+          "commit" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DrawRequest" : {
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "rotation" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "EnablementRequest" : {
@@ -1260,6 +1346,10 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "adjustedCreditLimit" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "allocationId" : {
             "format" : "int64",
             "type" : "integer"
@@ -1286,6 +1376,10 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "initialCreditLimit" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "marketplaceId" : {
             "format" : "int64",
             "type" : "integer"
@@ -1302,7 +1396,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "adjustedCash", "availableCash", "cash", "cashDecimals", "initialCash" ],
+        "required" : [ "adjustedCash", "adjustedCreditLimit", "availableCash", "cash", "cashDecimals", "initialCash", "initialCreditLimit" ],
         "type" : "object"
       },
       "HostSubmitLatency" : {
@@ -1644,21 +1738,6 @@
           "state" : {
             "enum" : [ "PENDING", "RUNNING", "STOPPED", "FAILED", "TERMINATED" ],
             "type" : "string"
-          }
-        },
-        "type" : "object"
-      },
-      "LaunchRequest" : {
-        "properties" : {
-          "parameters" : {
-            "additionalProperties" : {
-              "type" : "string"
-            },
-            "type" : "object"
-          },
-          "sessionId" : {
-            "format" : "int64",
-            "type" : "integer"
           }
         },
         "type" : "object"
@@ -2154,6 +2233,10 @@
           "name" : {
             "type" : "string"
           },
+          "postingSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "priceDecimals" : {
             "format" : "int32",
             "type" : "integer"
@@ -2173,8 +2256,16 @@
           "privateMarket" : {
             "type" : "boolean"
           },
+          "shoppingSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "symbol" : {
             "type" : "string"
+          },
+          "turnSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "unitDecimals" : {
             "format" : "int32",
@@ -2318,6 +2409,10 @@
           "name" : {
             "type" : "string"
           },
+          "postingSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "priceDecimals" : {
             "format" : "int32",
             "type" : "integer"
@@ -2337,8 +2432,16 @@
           "privateMarket" : {
             "type" : "boolean"
           },
+          "shoppingSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "symbol" : {
             "type" : "string"
+          },
+          "turnSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "unitDecimals" : {
             "format" : "int32",
@@ -2418,6 +2521,62 @@
         "required" : [ "depth", "marketId", "marketplaceId", "price", "q", "seq", "sessionId" ],
         "type" : "object"
       },
+      "MarketPhase" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "marketId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "marketplaceId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "phase" : {
+            "type" : "string"
+          },
+          "remainingMs" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "round" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "running" : {
+            "type" : "boolean"
+          },
+          "seq" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sessionId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "turn" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "turnRemainingMs" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "turns" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "yourTurn" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "marketId", "marketplaceId", "round", "running", "seq", "sessionId", "turns" ],
+        "type" : "object"
+      },
       "MarketSpec" : {
         "properties" : {
           "callCarry" : {
@@ -2428,6 +2587,10 @@
             "type" : "integer"
           },
           "lmsrDepth" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lmsrGroup" : {
             "format" : "int32",
             "type" : "integer"
           },
@@ -3538,7 +3701,7 @@
             "type" : "string"
           },
           "reason" : {
-            "enum" : [ "ACCOUNT_INVALID_CREDENTIALS", "ACCOUNT_TOKEN_EXPIRED", "REFRESH_TOKEN_INVALID", "ACCESS_DENIED", "ACCOUNT_INVALID", "ACCOUNT_NOT_FOUND", "ACCOUNT_NAME_CONFLICT", "ACCOUNT_NO_OWNER", "ACCOUNT_NO_PASSWORD", "ACCEPTANCE_INVALID", "ORDER_INVALID", "ORDER_INVALID_INSTRUMENT", "ORDER_ALREADY_CANCELLED", "ORDER_INSUFFICIENT_ASSETS", "ORDER_NOT_ALLOWED", "ORDER_RATE_LIMITED", "ORDER_QUEUE_OVERFLOW", "ORDER_NOT_IN_MARKETPLACE", "ORDER_PENDING", "CONSENT_REQUIRED", "CONSENT_NOT_ASKED", "CONSENT_CHANGED", "PERSON_INVALID", "PERSON_PASSWORD_WEAK", "PERSON_NOT_FOUND", "PERSON_HAS_DATA", "PERSON_IS_COUNTERPARTY", "PERSON_IN_OPEN_SESSION", "ALLOTMENT_INVALID", "ALLOTMENT_NOT_FOUND", "ALLOTMENT_CONFLICT", "GRANT_INVALID", "ROBOT_CONFIG_INVALID", "ROBOT_NOT_ENABLED", "ROBOT_HOST_UNAVAILABLE", "ROBOT_LAUNCH_NOT_FOUND", "ROBOT_LAUNCH_LIMIT", "SESSION_INVALID", "SESSION_NOT_FOUND", "SESSION_CLOSED", "SESSION_NOT_ALLOWED", "MARKETPLACE_INVALID", "MARKETPLACE_NOT_FOUND", "MARKET_INVALID", "MARKET_DECIMALS_FIXED", "MARKET_NOT_FOUND", "MARKET_IN_USE", "MARKET_NOT_IN_MARKETPLACE", "HOLDINGS_IMPORT_INVALID", "PARTICIPANT_STATE_IMPORT_INVALID", "STUDY_VALUES_INVALID", "WIDGET_INVALID", "WIDGET_RATE_LIMITED", "SIGN_IN_BUSY", "MAINTENANCE", "SERVER_SUPERSEDED", "SCHEDULED_JOB_FAILED", "SCHEDULED_JOB_OVERDUE", "STUDY_NOT_FOUND", "STUDY_SETUP_INVALID", "STUDY_SETTLEMENT_STALE", "STUDY_WAITING_ROOM_CHANGED", "UNSUPPORTED_MEDIA_TYPE", "CLIENT_RESET", "RESOURCE_NOT_FOUND", "MESSAGE_NOT_WRITABLE", "MESSAGE_NOT_READABLE", "MISSING_REQUIRED_PARAMETER", "AUTHENTICATION_TOKEN_EXPIRED", "APPROVAL_INVALID", "OWNERSHIP_TRANSFER_ALREADY_PENDING", "OWNERSHIP_TRANSFER_NOT_FOUND", "OWNERSHIP_TRANSFER_RECIPIENT_INVALID", "OWNERSHIP_TRANSFER_FORBIDDEN", "REQUEST_INVALID", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "CONFLICT", "PRECONDITION_FAILED", "QUERY_PARAMETER_IGNORED", "SERVER_ERROR" ],
+            "enum" : [ "ACCOUNT_INVALID_CREDENTIALS", "ACCOUNT_TOKEN_EXPIRED", "REFRESH_TOKEN_INVALID", "ACCESS_DENIED", "ACCOUNT_INVALID", "ACCOUNT_NOT_FOUND", "ACCOUNT_NAME_CONFLICT", "ACCOUNT_NO_OWNER", "ACCOUNT_NO_PASSWORD", "ACCEPTANCE_INVALID", "ORDER_INVALID", "ORDER_INVALID_INSTRUMENT", "ORDER_ALREADY_CANCELLED", "ORDER_INSUFFICIENT_ASSETS", "ORDER_NOT_ALLOWED", "ORDER_RATE_LIMITED", "ORDER_QUEUE_OVERFLOW", "ORDER_NOT_IN_MARKETPLACE", "ORDER_PENDING", "CONSENT_REQUIRED", "CONSENT_NOT_ASKED", "CONSENT_CHANGED", "PERSON_INVALID", "PERSON_PASSWORD_WEAK", "PERSON_NOT_FOUND", "PERSON_HAS_DATA", "PERSON_IS_COUNTERPARTY", "PERSON_IN_OPEN_SESSION", "ALLOTMENT_INVALID", "ALLOTMENT_NOT_FOUND", "ALLOTMENT_CONFLICT", "GRANT_INVALID", "ROBOT_CONFIG_INVALID", "ROBOT_NOT_ENABLED", "ROBOT_HOST_UNAVAILABLE", "ROBOT_LAUNCH_NOT_FOUND", "ROBOT_LAUNCH_LIMIT", "SESSION_INVALID", "SESSION_NOT_FOUND", "SESSION_CLOSED", "SESSION_NOT_ALLOWED", "MARKETPLACE_INVALID", "MARKETPLACE_NOT_FOUND", "MARKET_INVALID", "MARKET_DECIMALS_FIXED", "MARKET_NOT_FOUND", "MARKET_IN_USE", "MARKET_NOT_IN_MARKETPLACE", "HOLDINGS_IMPORT_INVALID", "PARTICIPANT_STATE_IMPORT_INVALID", "STUDY_VALUES_INVALID", "WIDGET_INVALID", "WIDGET_RATE_LIMITED", "SIGN_IN_BUSY", "DATABASE_UNAVAILABLE", "SIGN_IN_UNAVAILABLE", "MAINTENANCE", "SERVER_SUPERSEDED", "SCHEDULED_JOB_FAILED", "SCHEDULED_JOB_OVERDUE", "STUDY_ALREADY_DRAWN", "STUDY_NOT_FOUND", "STUDY_SETUP_INVALID", "STUDY_SETTLEMENT_STALE", "STUDY_WAITING_ROOM_CHANGED", "UNSUPPORTED_MEDIA_TYPE", "CLIENT_RESET", "RESOURCE_NOT_FOUND", "MESSAGE_NOT_WRITABLE", "MESSAGE_NOT_READABLE", "MISSING_REQUIRED_PARAMETER", "AUTHENTICATION_TOKEN_EXPIRED", "APPROVAL_INVALID", "OWNERSHIP_TRANSFER_ALREADY_PENDING", "OWNERSHIP_TRANSFER_NOT_FOUND", "OWNERSHIP_TRANSFER_RECIPIENT_INVALID", "OWNERSHIP_TRANSFER_FORBIDDEN", "REQUEST_INVALID", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "CONFLICT", "PRECONDITION_FAILED", "QUERY_PARAMETER_IGNORED", "SERVER_ERROR" ],
             "type" : "string"
           },
           "userId" : {
@@ -3819,6 +3982,14 @@
             "type" : "string"
           },
           "password" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PhaseChange" : {
+        "properties" : {
+          "phase" : {
             "type" : "string"
           }
         },
@@ -4818,6 +4989,9 @@
               "type" : "array"
             },
             "type" : "array"
+          },
+          "state" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -4962,12 +5136,24 @@
       },
       "StudyCarry" : {
         "properties" : {
+          "before" : {
+            "$ref" : "#/components/schemas/StudyCarry"
+          },
           "carried" : {
+            "type" : "string"
+          },
+          "event" : {
             "type" : "string"
           },
           "last" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "lines" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
           },
           "rotation" : {
             "format" : "int32",
@@ -5003,6 +5189,71 @@
           }
         },
         "required" : [ "critical" ],
+        "type" : "object"
+      },
+      "StudyDraw" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "balls" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Ball"
+            },
+            "type" : "array"
+          },
+          "by" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "how" : {
+            "enum" : [ "AUTOMATIC", "PROJECTOR", "HAND", "GIVEN" ],
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "rotation" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "value" : {
+            "type" : "string"
+          },
+          "valueLabel" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "rotation" ],
+        "type" : "object"
+      },
+      "StudyDrawsView" : {
+        "properties" : {
+          "made" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StudyDraw"
+            },
+            "type" : "array"
+          },
+          "manual" : {
+            "type" : "boolean"
+          },
+          "next" : {
+            "$ref" : "#/components/schemas/StudyUrn"
+          },
+          "offered" : {
+            "type" : "boolean"
+          },
+          "rotation" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "manual", "offered" ],
         "type" : "object"
       },
       "StudyDto" : {
@@ -5072,6 +5323,29 @@
           }
         },
         "required" : [ "hidesTotal", "managerHolds", "marketsFixed", "robotsOpen", "showsRank" ],
+        "type" : "object"
+      },
+      "StudyPeriod" : {
+        "properties" : {
+          "ended" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "last" : {
+            "type" : "boolean"
+          },
+          "line" : {
+            "type" : "string"
+          },
+          "next" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "urn" : {
+            "$ref" : "#/components/schemas/StudyUrn"
+          }
+        },
+        "required" : [ "ended", "last" ],
         "type" : "object"
       },
       "StudyPlan" : {
@@ -5293,6 +5567,12 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "draws" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StudyDraw"
+            },
+            "type" : "array"
+          },
           "endedAt" : {
             "format" : "int32",
             "type" : "integer"
@@ -5315,6 +5595,9 @@
               "type" : "integer"
             },
             "type" : "array"
+          },
+          "manualDraws" : {
+            "type" : "boolean"
           },
           "marketIds" : {
             "additionalProperties" : {
@@ -5375,6 +5658,9 @@
             },
             "type" : "object"
           },
+          "seed" : {
+            "type" : "string"
+          },
           "sessions" : {
             "additionalProperties" : {
               "format" : "int64",
@@ -5392,7 +5678,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "rankOff" ],
+        "required" : [ "manualDraws", "rankOff" ],
         "type" : "object"
       },
       "StudyShape" : {
@@ -5414,6 +5700,23 @@
           }
         },
         "required" : [ "atMost", "marketplaces", "robots", "sessions" ],
+        "type" : "object"
+      },
+      "StudyUrn" : {
+        "properties" : {
+          "balls" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Ball"
+            },
+            "type" : "array"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "StudyViewDto" : {
@@ -6670,6 +6973,87 @@
         } ],
         "responses" : {
           "2XX" : {
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/deploys" : {
+      "get" : {
+        "operationId" : "DeploysController_deploys",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "since",
+          "required" : false,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "app",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Deploy"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      },
+      "post" : {
+        "operationId" : "DeploysController_record",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeployRecord"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Deploy"
+                }
+              }
+            },
             "description" : "Success"
           },
           "default" : {
@@ -11013,6 +11397,146 @@
         }
       }
     },
+    "/api/v1/marketplaces/{id}/markets/{marketId}/phase" : {
+      "get" : {
+        "operationId" : "PostedMarketV1Controller_phase",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marketId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MarketPhase"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      },
+      "put" : {
+        "operationId" : "PostedMarketV1Controller_movePhase",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marketId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PhaseChange"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MarketPhase"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
+    "/api/v1/marketplaces/{id}/markets/{marketId}/phase/pass" : {
+      "post" : {
+        "operationId" : "PostedMarketV1Controller_passTurn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "marketId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MarketPhase"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
     "/api/v1/marketplaces/{id}/notifications" : {
       "get" : {
         "operationId" : "NotificationScopeV1Controller_marketplace",
@@ -12987,209 +13511,6 @@
         }
       }
     },
-    "/api/v1/marketplaces/{id}/robots/launches" : {
-      "get" : {
-        "deprecated" : true,
-        "operationId" : "MarketplaceRobotV1Controller_launches",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        } ],
-        "responses" : {
-          "2XX" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/MarketplaceRobotLaunch"
-                  },
-                  "type" : "array"
-                }
-              }
-            },
-            "description" : "Success"
-          },
-          "default" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/FrontEndFailure"
-                }
-              }
-            },
-            "description" : "A refusal or failure"
-          }
-        },
-        "x-superseded" : {
-          "by" : "/api/v1/marketplaces/{id}/robot-launches",
-          "since" : "2026-10-07"
-        }
-      }
-    },
-    "/api/v1/marketplaces/{id}/robots/launches/live" : {
-      "get" : {
-        "deprecated" : true,
-        "operationId" : "MarketplaceRobotV1Controller_live",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        } ],
-        "responses" : {
-          "2XX" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "items" : {
-                    "$ref" : "#/components/schemas/MarketplaceRobotLaunch"
-                  },
-                  "type" : "array"
-                }
-              }
-            },
-            "description" : "Success"
-          },
-          "default" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/FrontEndFailure"
-                }
-              }
-            },
-            "description" : "A refusal or failure"
-          }
-        },
-        "x-superseded" : {
-          "by" : "/api/v1/marketplaces/{id}/robot-launches?state=LIVE",
-          "since" : "2026-10-07"
-        }
-      }
-    },
-    "/api/v1/marketplaces/{id}/robots/launches/{launchId}/stop" : {
-      "post" : {
-        "deprecated" : true,
-        "operationId" : "MarketplaceRobotV1Controller_stop",
-        "parameters" : [ {
-          "in" : "header",
-          "name" : "authorization",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        }, {
-          "in" : "path",
-          "name" : "launchId",
-          "required" : true,
-          "schema" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        } ],
-        "responses" : {
-          "2XX" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/MarketplaceRobotLaunch"
-                }
-              }
-            },
-            "description" : "Success"
-          },
-          "default" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/FrontEndFailure"
-                }
-              }
-            },
-            "description" : "A refusal or failure"
-          }
-        },
-        "x-superseded" : {
-          "by" : "/api/v1/marketplaces/{id}/robot-launches/{launchId}",
-          "since" : "2026-10-07"
-        }
-      }
-    },
-    "/api/v1/marketplaces/{id}/robots/launches/{launchId}/terminated" : {
-      "post" : {
-        "deprecated" : true,
-        "operationId" : "MarketplaceRobotV1Controller_terminated",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        }, {
-          "in" : "path",
-          "name" : "launchId",
-          "required" : true,
-          "schema" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/TerminationRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "2XX" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/MarketplaceRobotLaunch"
-                }
-              }
-            },
-            "description" : "Success"
-          },
-          "default" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/FrontEndFailure"
-                }
-              }
-            },
-            "description" : "A refusal or failure"
-          }
-        },
-        "x-superseded" : {
-          "by" : "/api/v1/marketplaces/{id}/robot-launches/{launchId}/ending",
-          "since" : "2026-10-07"
-        }
-      }
-    },
     "/api/v1/marketplaces/{id}/robots/{robotId}" : {
       "put" : {
         "operationId" : "MarketplaceRobotV1Controller_setEnabled",
@@ -13243,71 +13564,6 @@
         }
       }
     },
-    "/api/v1/marketplaces/{id}/robots/{robotId}/launches" : {
-      "post" : {
-        "deprecated" : true,
-        "operationId" : "MarketplaceRobotV1Controller_launch",
-        "parameters" : [ {
-          "in" : "header",
-          "name" : "authorization",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "in" : "path",
-          "name" : "id",
-          "required" : true,
-          "schema" : {
-            "format" : "int64",
-            "type" : "integer"
-          }
-        }, {
-          "in" : "path",
-          "name" : "robotId",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/LaunchRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "2XX" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/MarketplaceRobotLaunch"
-                }
-              }
-            },
-            "description" : "Success"
-          },
-          "default" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/FrontEndFailure"
-                }
-              }
-            },
-            "description" : "A refusal or failure"
-          }
-        },
-        "x-superseded" : {
-          "by" : "/api/v1/marketplaces/{id}/participants/me/robot-launches",
-          "since" : "2026-10-07"
-        }
-      }
-    },
     "/api/v1/marketplaces/{id}/robots/{robotId}/parameters/{paramName}" : {
       "put" : {
         "operationId" : "MarketplaceRobotV1Controller_configure",
@@ -13358,6 +13614,140 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/MarketplaceRobotConfig"
                 }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
+    "/api/v1/marketplaces/{id}/rounds" : {
+      "get" : {
+        "operationId" : "PostedMarketV1Controller_rounds",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sessionId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sessions",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "before",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Accept",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : { }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
+    "/api/v1/marketplaces/{id}/rounds/turns" : {
+      "get" : {
+        "operationId" : "PostedMarketV1Controller_turns",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sessionId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sessions",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Accept",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : { }
               }
             },
             "description" : "Success"
@@ -13958,6 +14348,42 @@
         "x-superseded" : {
           "by" : "/api/v1/marketplaces/{id}/state",
           "since" : "2026-10-07"
+        }
+      }
+    },
+    "/api/v1/marketplaces/{id}/study-period" : {
+      "get" : {
+        "operationId" : "MarketplaceV1Controller_studyPeriod",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudyPeriod"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
         }
       }
     },
@@ -16070,6 +16496,187 @@
                     "$ref" : "#/components/schemas/StudyChange"
                   },
                   "type" : "array"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/runs/{runId}/draws" : {
+      "get" : {
+        "operationId" : "StudyV1Controller_draws",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "runId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudyDrawsView"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      },
+      "patch" : {
+        "operationId" : "StudyV1Controller_patchDraws",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "runId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : { }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudyDrawsView"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      },
+      "post" : {
+        "operationId" : "StudyV1Controller_makeDraw",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "runId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DrawRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudyDrawsView"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FrontEndFailure"
+                }
+              }
+            },
+            "description" : "A refusal or failure"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/runs/{runId}/draws/{rotation}/{key}" : {
+      "patch" : {
+        "operationId" : "StudyV1Controller_correctDraw",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "runId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "rotation",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : { }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "2XX" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudyDrawsView"
                 }
               }
             },

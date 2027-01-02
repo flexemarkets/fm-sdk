@@ -313,6 +313,15 @@ class Market:
     # it at a time. False when the server does not say, as no
     # market took them before.
     hidden_orders: bool = False
+    # For a posted market (is_posted()), how many seconds posting lasts.
+    # None when the manager ends it, and for any other market.
+    posting_seconds: int | None = None
+    # For a posted market, how many seconds shopping lasts, then the next round
+    # begins. None when the manager begins it, and for any other market.
+    shopping_seconds: int | None = None
+    # For a posted market, how many seconds each shopper has alone, in a random
+    # order. None when everyone shops at once, and for any other market.
+    turn_seconds: int | None = None
 
     MECHANISM_CONTINUOUS = "CONTINUOUS"
     MECHANISM_CALL = "CALL"
@@ -322,6 +331,12 @@ class Market:
     # allows, and the rest is cancelled. Nothing rests; MarketCurve shows the
     # prices where a book would be.
     MECHANISM_LMSR = "LMSR"
+    # The market runs in rounds: sellers post a price each,
+    # unseen; the posts are shown together and stand; buyers take them.
+    # MarketPhase says where a round is.
+    MECHANISM_POSTED_OFFER = "POSTED_OFFER"
+    # The same with the sides swapped: buyers post, and sellers sell to them.
+    MECHANISM_POSTED_BID = "POSTED_BID"
     CALL_BOOK_SEALED = "SEALED"
     CALL_BOOK_INDICATIVE = "INDICATIVE"
     # The earlier order first, the last in part.
@@ -357,6 +372,12 @@ class Market:
         :meth:`Flexemarkets.curve` reads where it is, and the stream delivers
         each move as a :class:`MarketCurve`."""
         return self.mechanism == Market.MECHANISM_LMSR
+
+    def is_posted(self) -> bool:
+        """Whether this market runs in rounds of posting and shopping, a posted
+        offer or a posted bid. :meth:`Flexemarkets.market_phase` reads where it
+        is, and the stream delivers each change as a :class:`MarketPhase`."""
+        return self.mechanism in (Market.MECHANISM_POSTED_OFFER, Market.MECHANISM_POSTED_BID)
 
     def outcomes(self, markets: Iterable[Market]) -> list[Market]:
         """The outcomes this market is priced with, as fm-server groups them
@@ -587,6 +608,49 @@ class MarketCurve:
     seq: int = 0
     # When it was worked out.
     at: "datetime | None" = None
+
+
+@dataclass
+class MarketPhase:
+    """Where a posted market (:meth:`Market.is_posted`) is in its round.
+    While ``POSTING``, one side posts a price each, unseen;
+    while ``SHOPPING``, the posts are shown and stand, and the other side takes
+    them.
+
+    The server publishes it at each change. Two values can arrive out of order,
+    so keep the one with the highest ``seq`` for the session. The stream's says
+    how many shop in turn and whose place it is, never who: read your own place
+    with :meth:`Flexemarkets.market_phase` once shopping begins, and it is your
+    turn when ``turn`` reaches it.
+    """
+    marketplace_id: int = 0
+    market_id: int = 0
+    # The session's original, which a pause and resume share.
+    session_id: int = 0
+    # 1 for the session's first.
+    round: int = 0
+    phase: str = ""
+    # Whether the session is open, so the times count down.
+    running: bool = False
+    # What is left of the phase; None when it has no time set.
+    remaining_ms: int | None = None
+    # The place of whoever shops now; None when all shop at once, or no turn is left.
+    turn: int | None = None
+    # How many shop in turn; 0 when all shop at once.
+    turns: int = 0
+    # What is left of the turn; None when there is none.
+    turn_remaining_ms: int | None = None
+    # The reader's own place; None on the stream, and for someone not in the order.
+    your_turn: int | None = None
+    # Rises with each change.
+    seq: int = 0
+    # When this was so.
+    at: "datetime | None" = None
+
+    # One side posts prices, unseen by the others.
+    POSTING = "POSTING"
+    # The posts are shown and stand; the other side takes them.
+    SHOPPING = "SHOPPING"
 
 
 @dataclass

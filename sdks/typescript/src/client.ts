@@ -19,6 +19,7 @@ import type {
   ReplicationPackage,
   ReplicationRelease,
   MarketCurve,
+  MarketPhase,
   Rung,
   CurrentSession,
   ClientConnection,
@@ -322,6 +323,9 @@ export function parseMarket(data: JsonObject): Market {
     callRationing: (data.callRationing as string) || MARKET_RATIONING_TIME,
     allocationRule: (data.allocationRule as string) || MARKET_ALLOCATION_TIME,
     hiddenOrders: data.hiddenOrders === true,
+    postingSeconds: (data.postingSeconds as number) ?? null,
+    shoppingSeconds: (data.shoppingSeconds as number) ?? null,
+    turnSeconds: (data.turnSeconds as number) ?? null,
     ...lmsrSettings(data),
   };
 }
@@ -410,6 +414,25 @@ export function parseMarketCurve(data: JsonObject): MarketCurve {
     price: (data.price as number) ?? 0,
     asks: rows(data.asks ?? []).map(parseRung),
     bids: rows(data.bids ?? []).map(parseRung),
+    seq: (data.seq as number) ?? 0,
+    at: toInstant(data.at as string),
+  };
+}
+
+export function parseMarketPhase(data: JsonObject): MarketPhase {
+  requireObject(data);
+  return {
+    marketplaceId: (data.marketplaceId as number) ?? 0,
+    marketId: (data.marketId as number) ?? 0,
+    sessionId: (data.sessionId as number) ?? 0,
+    round: (data.round as number) ?? 0,
+    phase: (data.phase as string) ?? "",
+    running: data.running === true,
+    remainingMs: (data.remainingMs as number) ?? null,
+    turn: (data.turn as number) ?? null,
+    turns: (data.turns as number) ?? 0,
+    turnRemainingMs: (data.turnRemainingMs as number) ?? null,
+    yourTurn: (data.yourTurn as number) ?? null,
     seq: (data.seq as number) ?? 0,
     at: toInstant(data.at as string),
   };
@@ -1976,6 +1999,44 @@ export class Flexemarkets {
    */
   async curve(marketplaceId: number, marketId: number): Promise<MarketCurve> {
     return parseMarketCurve(await this._get(`${this._marketplace(marketplaceId)}/markets/${marketId}/curve`));
+  }
+
+  /**
+   * Where a posted market is in its round, with the reader's own place in the
+   * shoppers' order, read on subscribe and when shopping begins. The stream
+   * then delivers each change as a {@link MarketPhase}; apply those with a
+   * higher `seq` for the same session.
+   *
+   * Only for a market that `isPosted()`; the server refuses any other market,
+   * or a marketplace with no session.
+   */
+  async marketPhase(marketplaceId: number, marketId: number): Promise<MarketPhase> {
+    return parseMarketPhase(await this._get(this._phase(marketplaceId, marketId)));
+  }
+
+  /**
+   * Move a posted market on, as a manager: `MARKET_PHASE_SHOPPING` ends posting
+   * and shows everyone the posts, `MARKET_PHASE_POSTING` cancels what is left of
+   * them and begins the next round. For a market whose times are not set, or
+   * sooner than they say.
+   *
+   * Only while a session is open, and only to the other phase; the server
+   * refuses a step already taken.
+   */
+  async movePhase(marketplaceId: number, marketId: number, phase: string): Promise<MarketPhase> {
+    return parseMarketPhase(await this._put(this._phase(marketplaceId, marketId), { phase }));
+  }
+
+  /**
+   * End your turn in a posted market before its time is up, so the next shopper
+   * can begin. The server refuses it when the turn is not yours.
+   */
+  async passTurn(marketplaceId: number, marketId: number): Promise<MarketPhase> {
+    return parseMarketPhase(await this._post(`${this._phase(marketplaceId, marketId)}/pass`, {}));
+  }
+
+  private _phase(marketplaceId: number, marketId: number): string {
+    return `${this._marketplace(marketplaceId)}/markets/${marketId}/phase`;
   }
 
   /**
